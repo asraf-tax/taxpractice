@@ -10,6 +10,11 @@ import {
 import { SESSION_04_TOPICS } from '../data/session04Data';
 import { SESSION_05_SECTIONS } from '../data/session05Data';
 import {
+  AUDIT_CORRECTIONS,
+  MASTER_MATRIX_ROWS,
+} from '../data/taxatlas/auditAndCases';
+import { TAX_NODES } from '../data/taxatlas/taxKnowledgeGraph';
+import {
   GeneratorFn,
   SessionScope,
   getAllGeneratorPools,
@@ -58,6 +63,9 @@ export const QUICK_MICRO_TOPICS: { label: string; query: string }[] = [
   { label: 'EFTPS', query: 'EFTPS' },
   { label: 'HSA / MSA', query: 'HSA' },
   { label: 'ITIN / PTIN', query: 'ITIN' },
+  { label: 'Form 8332 / HOH', query: '8332' },
+  { label: 'MFS Traps', query: 'MFS' },
+  { label: 'FBAR / 8938', query: 'FBAR' },
 ];
 
 function escapeRegex(s: string): string {
@@ -255,6 +263,105 @@ function buildKnowledgeCards(): KnowledgeCard[] {
     });
   }
 
+  // 5. TaxAtlas 1040 (asraf-tax.github.io): 58 Knowledge Nodes, 17 IRS Audits & 18 Decision Matrix Rows
+  for (const node of Object.values(TAX_NODES)) {
+    const facts = [node.summaryBn, ...node.keyRules].filter((f) => f && f.length >= 12);
+    cards.push({
+      id: `atlas-node-${node.id}`,
+      session: 'TaxAtlas 1040',
+      refLabel: `TaxAtlas · ${node.irsRef} (${node.shortMetric})`,
+      titleEn: `${node.titleEn} (${node.shortMetric})`,
+      titleBn: node.titleBn,
+      ruleEn: node.keyRules[0] ?? node.summaryBn,
+      ruleBn: node.summaryBn,
+      extraFactsEn: facts,
+      extraFactsBn: facts,
+      exampleEn: node.practicalExample,
+      exampleBn: node.practicalExample,
+      reviewEn: node.preparerTrap,
+      reviewBn: node.preparerTrap,
+      softwareTipEn: `Trap to avoid: ${node.preparerTrap} Required docs: ${node.documentsRequired.join(', ')}.`,
+      softwareTipBn: `সতর্কতা: ${node.preparerTrap}`,
+      searchBlob: [
+        node.id,
+        node.titleEn,
+        node.titleBn,
+        node.shortMetric,
+        node.irsRef,
+        node.summaryBn,
+        ...node.keyRules,
+        node.practicalExample,
+        node.preparerTrap,
+        ...node.documentsRequired,
+        ...node.crossLinks.map((cl) => `${cl.label} ${cl.reasonBn}`),
+      ]
+        .join(' | ')
+        .toLowerCase(),
+    });
+  }
+
+  for (const audit of AUDIT_CORRECTIONS) {
+    cards.push({
+      id: `atlas-audit-${audit.id}`,
+      session: 'TaxAtlas 1040',
+      refLabel: `TaxAtlas IRS Audit · ${audit.irsRef}`,
+      titleEn: `${audit.topicBn} (${audit.severity})`,
+      titleBn: audit.topicBn,
+      ruleEn: audit.irsCorrectionBn,
+      ruleBn: audit.irsCorrectionBn,
+      extraFactsEn: [audit.irsCorrectionBn, audit.whyItMattersBn],
+      extraFactsBn: [audit.irsCorrectionBn, audit.whyItMattersBn],
+      exampleEn: `Common Pitfall: ${audit.userNoteQuote}`,
+      exampleBn: `সাধারণ ভুল: ${audit.userNoteQuote}`,
+      reviewEn: audit.whyItMattersBn,
+      reviewBn: audit.whyItMattersBn,
+      softwareTipEn: `${audit.whyItMattersBn} (${audit.irsRef})`,
+      softwareTipBn: `${audit.whyItMattersBn} (${audit.irsRef})`,
+      searchBlob: [
+        audit.id,
+        audit.topicBn,
+        audit.severity,
+        audit.userNoteQuote,
+        audit.irsCorrectionBn,
+        audit.whyItMattersBn,
+        audit.irsRef,
+      ]
+        .join(' | ')
+        .toLowerCase(),
+    });
+  }
+
+  for (const row of MASTER_MATRIX_ROWS) {
+    const matrixLine = `Single: ${row.single} | MFJ: ${row.mfj} | MFS: ${row.mfs} | HOH: ${row.hoh} | QSS: ${row.qss}`;
+    cards.push({
+      id: `atlas-matrix-${row.id}`,
+      session: 'TaxAtlas 1040',
+      refLabel: `TaxAtlas Matrix · ${row.domain}`,
+      titleEn: `${row.dimension} (Filing Status Matrix)`,
+      titleBn: row.dimensionBn,
+      ruleEn: `${row.dimension} — ${matrixLine}`,
+      ruleBn: `${row.dimensionBn} — ${row.preparerNoteBn}`,
+      extraFactsEn: [matrixLine, row.preparerNoteBn],
+      extraFactsBn: [row.preparerNoteBn, matrixLine],
+      softwareTipEn: row.preparerNoteBn,
+      softwareTipBn: row.preparerNoteBn,
+      searchBlob: [
+        row.id,
+        row.dimension,
+        row.dimensionBn,
+        row.domain,
+        row.single,
+        row.mfj,
+        row.mfs,
+        row.hoh,
+        row.qss,
+        row.preparerNoteBn,
+      ]
+        .join(' | ')
+        .toLowerCase(),
+    });
+  }
+
   return cards;
 }
 
@@ -318,12 +425,44 @@ function getProbedGenerators(): ProbedGenerator[] {
   return probed;
 }
 
+function normalizeFormQuery(raw: string): string {
+  const q = raw.trim().toLowerCase();
+  const map: Record<string, string> = {
+    '1099g': '1099-g',
+    '1099k': '1099-k',
+    '1099c': '1099-c',
+    '1099r': '1099-r',
+    '1099da': '1099-da',
+    '1099nec': '1099-nec',
+    '1099misc': '1099-misc',
+    '1099int': '1099-int',
+    '1099div': '1099-div',
+    '1099b': '1099-b',
+    '1099s': '1099-s',
+    '1099q': '1099-q',
+    '1099sa': '1099-sa',
+    '1098t': '1098-t',
+    '1040x': '1040-x',
+    '1040nr': '1040-nr',
+    '1040es': '1040-es',
+    w2: 'w-2',
+    w2g: 'w-2g',
+    w3: 'w-3',
+    w4: 'w-4',
+    w7: 'w-7',
+    w9: 'w-9',
+    w10: 'w-10',
+    k1: 'k-1',
+  };
+  return map[q.replace(/\s+/g, '')] ?? q;
+}
+
 function matchesQuery(blob: string, rawQuery: string): boolean {
-  const q = rawQuery.trim().toLowerCase();
+  const q = normalizeFormQuery(rawQuery);
   if (!q) return false;
 
-  // Special smart expansion for cross-sheet queries
-  if (q === 'w-2' || q === 'w2' || q === 'form w-2' || q === 'w2 / w-2') {
+  // Special smart expansion for cross-sheet queries (Notes + TaxAtlas 1040)
+  if (q === 'w-2' || q === 'form w-2' || q === 'w2 / w-2') {
     return /\bw-?2\b|\bw-?3\b|4852|8919|code tt|code tp|code ta|box 14b|stock option/.test(blob);
   }
   if (q === 'before line 1' || q === 'before line1') {
@@ -334,6 +473,21 @@ function matchesQuery(blob: string, rawQuery: string): boolean {
   }
   if (q === 'suta') {
     return /\bsuta\b|state unemployment tax act|\btexas\b/.test(blob);
+  }
+  if (q === '8332' || q === 'form 8332') {
+    return /8332|noncustodial|considered unmarried/.test(blob);
+  }
+  if (q === 'mfs' || q === 'married filing separately') {
+    return /\bmfs\b|married filing separately|8958|community property/.test(blob);
+  }
+  if (q === 'hoh' || q === 'head of household') {
+    return /\bhoh\b|head of household|7703\(b\)/.test(blob);
+  }
+  if (q === 'fbar' || q === '8938') {
+    return /\bfbar\b|8938|fincen 114|foreign bank/.test(blob);
+  }
+  if (q === 'clergy' || q === 'minister' || q === 'parsonage') {
+    return /clergy|minister|parsonage|household employee/.test(blob);
   }
 
   // Handle "Line X" queries accurately so "Line 1" doesn't match "Line 10" or "Line 11"
@@ -376,15 +530,19 @@ function pickDistinctDistractors(
 ): { en: string; bn: string }[] {
   const out: { en: string; bn: string }[] = [];
   const used = new Set(excludeTexts.map((t) => t.toLowerCase()));
-  const pool = shuffle(allCards.filter((c) => !matchedIds.has(c.id)));
-  for (const c of pool) {
-    const picked = extractor(c);
-    const en = picked.en;
-    if (!en || en.length < 6 || en.length > 220) continue;
-    if (used.has(en.toLowerCase())) continue;
-    used.add(en.toLowerCase());
-    out.push({ en, bn: picked.bn || en });
-    if (out.length >= count) break;
+  const nonMatched = shuffle(allCards.filter((c) => !matchedIds.has(c.id)));
+  const matchedFallback = shuffle(allCards.filter((c) => matchedIds.has(c.id)));
+
+  for (const pool of [nonMatched, matchedFallback]) {
+    for (const c of pool) {
+      const picked = extractor(c);
+      const en = picked.en;
+      if (!en || en.length < 6 || en.length > 220) continue;
+      if (used.has(en.toLowerCase())) continue;
+      used.add(en.toLowerCase());
+      out.push({ en, bn: picked.bn || en });
+      if (out.length >= count) return out;
+    }
   }
   return out;
 }
@@ -585,6 +743,15 @@ function synthesizeCardGenerators(matchedCards: KnowledgeCard[]): {
           used.add(uc.ruleEn.toLowerCase());
           pickedWrong.push({ en: uc.ruleEn, bn: uc.ruleBn });
           if (pickedWrong.length >= 4 - numCorrect) break;
+        }
+        if (pickedWrong.length < 4 - numCorrect) {
+          for (const fc of shuffle(KNOWLEDGE_CARDS)) {
+            if (used.has(fc.ruleEn.toLowerCase())) continue;
+            if (fc.ruleEn.length < 16 || fc.ruleEn.length > 220) continue;
+            used.add(fc.ruleEn.toLowerCase());
+            pickedWrong.push({ en: fc.ruleEn, bn: fc.ruleBn });
+            if (pickedWrong.length >= 4 - numCorrect) break;
+          }
         }
         const combined = shuffle([
           ...pickedTrue.map((t) => ({ textEn: t.en, textBn: t.bn, correct: true })),

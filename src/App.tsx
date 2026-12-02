@@ -115,7 +115,7 @@ export default function App() {
       <footer className="border-t border-slate-200 bg-white py-5">
         <div className="mx-auto flex max-w-[1280px] flex-col gap-1 px-4 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <span>U.S. Individual Taxation &amp; Payroll (Tax Year 2026)</span>
-          <span>Prepared strictly from Session 04, Session 05, Schedule 1 Part I &amp; Payroll 2026 sheets</span>
+          <span>Prepared from Session 04, Session 05, Schedule 1 Part I, Payroll 2026 &amp; TaxAtlas 1040</span>
         </div>
       </footer>
     </div>

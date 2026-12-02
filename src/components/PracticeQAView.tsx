@@ -244,7 +244,7 @@ export default function PracticeQAView({ showBengali }: PracticeQAViewProps) {
               ? `Custom Keyword Focus: "${activeCustomQuery}" (Across Matched Sheets)`
               : topicFocus !== 'all' && activeTopicMeta
               ? `Topic Focus: ${activeTopicMeta.labelEn}`
-              : 'Sessions 04, 05, Schedule 1 & Payroll'}
+              : 'Sessions 04, 05, Schedule 1, Payroll & TaxAtlas 1040 Knowledge'}
           </p>
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl text-balance">
             Practice Test Exam &amp; Q&amp;A
@@ -430,7 +430,10 @@ export default function PracticeQAView({ showBengali }: PracticeQAViewProps) {
                 const nextTopic = e.target.value as TopicFocus;
                 const matched = TOPIC_FOCUS_OPTIONS.find((t) => t.id === nextTopic);
                 const nextScope: SessionFilter =
-                  nextTopic === 'all' || !matched || matched.session === 'All'
+                  nextTopic === 'all' ||
+                  !matched ||
+                  matched.session === 'All' ||
+                  matched.session === 'TaxAtlas 1040'
                     ? 'All'
                     : matched.session;
                 startNewTest(testLength, nextScope, nextTopic);

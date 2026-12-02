@@ -1,6 +1,6 @@
 export interface PracticeQA {
   id: string;
-  session: 'Session 05' | 'Session 04' | 'Schedule 1' | 'Payroll';
+  session: 'Session 05' | 'Session 04' | 'Schedule 1' | 'Payroll' | 'TaxAtlas 1040';
   topicTag: string;
   questionEn: string;
   questionBn: string;

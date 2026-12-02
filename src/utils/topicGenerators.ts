@@ -1,6 +1,12 @@
 import { PracticeQA } from '../data/practiceQuestionsData';
 
-export type SessionScope = 'All' | 'Session 05' | 'Session 04' | 'Schedule 1' | 'Payroll';
+export type SessionScope =
+  | 'All'
+  | 'Session 05'
+  | 'Session 04'
+  | 'Schedule 1'
+  | 'Payroll'
+  | 'TaxAtlas 1040';
 
 export type TopicFocus =
   | 'all'
@@ -14,7 +20,8 @@ export type TopicFocus =
   | 'sch1-other'
   | 'payroll-paycheck'
   | 'payroll-eftps'
-  | 'acronyms';
+  | 'acronyms'
+  | 'taxatlas-cases';
 
 export interface TopicFocusOption {
   id: TopicFocus;
@@ -93,8 +100,14 @@ export const TOPIC_FOCUS_OPTIONS: TopicFocusOption[] = [
   {
     id: 'acronyms',
     session: 'All',
-    labelEn: 'Full Forms & Acronyms Mastery (All 5 Sheets)',
+    labelEn: 'Full Forms & Acronyms Mastery (All Sheets)',
     labelBn: 'পূর্ণরূপ ও সংক্ষিপ্ত রূপ (সব শিট মিলিয়ে)',
+  },
+  {
+    id: 'taxatlas-cases',
+    session: 'TaxAtlas 1040',
+    labelEn: 'TaxAtlas 1040: Critical Cases, IRS Audits & Matrix',
+    labelBn: 'TaxAtlas 1040: ক্রিটিক্যাল কেস, IRS অডিট ও ডিসিশন ম্যাট্রিক্স',
   },
 ];
 
