@@ -1,0 +1,123 @@
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+import { useState } from 'react';
+import Session05View from './components/Session05View';
+import Session04View from './components/Session04View';
+import IncomeFlowView from './components/IncomeFlowView';
+import PracticeQAView from './components/PracticeQAView';
+import TricksAndTablesView from './components/TricksAndTablesView';
+import Schedule1Part1View from './components/Schedule1Part1View';
+import PayrollView from './components/PayrollView';
+
+type ActiveTab =
+  | 'practice-qa'
+  | 'session-05'
+  | 'schedule-1'
+  | 'session-04'
+  | 'payroll'
+  | 'income-flow'
+  | 'tricks-tables';
+
+export default function App() {
+  const [activeTab, setActiveTab] = useState<ActiveTab>('practice-qa');
+  const [showBengali, setShowBengali] = useState<boolean>(true);
+
+  const navItems: { id: ActiveTab; label: string }[] = [
+    { id: 'practice-qa', label: 'Practice Q&A' },
+    { id: 'session-05', label: 'Session 05' },
+    { id: 'schedule-1', label: 'Schedule 1' },
+    { id: 'session-04', label: 'Session 04' },
+    { id: 'payroll', label: 'Payroll 2026' },
+    { id: 'income-flow', label: 'Line 9 Flow' },
+    { id: 'tricks-tables', label: 'Tricks & Tables' },
+  ];
+
+  return (
+    <div className="min-h-screen bg-[#F8FAFC] text-slate-900">
+      {/* Top Bar: 3-zone contract (Brand wordmark — 5 nav links — 1 primary action) */}
+      <header className="border-b border-slate-200 bg-white">
+        <div className="mx-auto flex max-w-[1280px] items-center justify-between gap-8 px-4 py-3.5 sm:px-6">
+          <a
+            href="#practice-qa"
+            onClick={(e) => {
+              e.preventDefault();
+              setActiveTab('practice-qa');
+            }}
+            className="font-display text-base font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 sm:text-lg"
+          >
+            Form 1040 · Tax Year 2026
+          </a>
+
+          <nav aria-label="Primary Navigation" className="hidden md:flex items-center gap-6">
+            {navItems.map((item) => {
+              const isActive = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setActiveTab(item.id)}
+                  className={`py-1 text-sm font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 ${
+                    isActive
+                      ? 'text-sky-700 underline decoration-2 underline-offset-8'
+                      : 'text-slate-600 hover:text-slate-900 hover:underline hover:underline-offset-8'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
+          </nav>
+
+          <div className="shrink-0">
+            <button
+              type="button"
+              onClick={() => setShowBengali((prev) => !prev)}
+              className="min-h-[40px] rounded-lg bg-slate-900 px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-slate-800 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600"
+            >
+              {showBengali ? 'English + বাংলা' : 'English Only'}
+            </button>
+          </div>
+        </div>
+
+        {/* Mobile Nav Bar (Single-line scrollable tabs on small viewports) */}
+        <div className="flex items-center gap-2 overflow-x-auto border-t border-slate-100 px-4 py-2 md:hidden">
+          {navItems.map((item) => {
+            const isActive = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setActiveTab(item.id)}
+                className={`min-h-[38px] rounded-md px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 ${
+                  isActive ? 'bg-sky-600 text-white' : 'bg-slate-100 text-slate-700'
+                }`}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-[1280px] px-4 py-6 sm:px-6 sm:py-8">
+        {activeTab === 'practice-qa' && <PracticeQAView showBengali={showBengali} />}
+        {activeTab === 'session-05' && <Session05View showBengali={showBengali} />}
+        {activeTab === 'schedule-1' && <Schedule1Part1View showBengali={showBengali} />}
+        {activeTab === 'session-04' && <Session04View showBengali={showBengali} />}
+        {activeTab === 'payroll' && <PayrollView showBengali={showBengali} />}
+        {activeTab === 'income-flow' && <IncomeFlowView showBengali={showBengali} />}
+        {activeTab === 'tricks-tables' && <TricksAndTablesView showBengali={showBengali} />}
+      </main>
+
+      <footer className="border-t border-slate-200 bg-white py-5">
+        <div className="mx-auto flex max-w-[1280px] flex-col gap-1 px-4 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <span>U.S. Individual Taxation &amp; Payroll (Tax Year 2026)</span>
+          <span>Prepared strictly from Session 04, Session 05, Schedule 1 Part I &amp; Payroll 2026 sheets</span>
+        </div>
+      </footer>
+    </div>
+  );
+}
