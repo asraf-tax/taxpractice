@@ -4006,7 +4006,7 @@ export function generatePracticeTest(
         ? SCHEDULE_1_GENERATORS
         : scope === 'Payroll'
         ? PAYROLL_GENERATORS
-        : scope === 'TaxAtlas 1040'
+        : scope === 'Form 1040 & IRS'
         ? TAXATLAS_SINGLES
         : [
             ...SESSIONS_01_02_03_SINGLES,
@@ -4035,7 +4035,7 @@ export function generatePracticeTest(
       scope === 'All' || scope === 'Sessions 01–03' ? SESSIONS_01_02_03_MULTIS : [];
 
     const taxAtlasMultis =
-      scope === 'All' || scope === 'TaxAtlas 1040' ? TAXATLAS_MULTIS : [];
+      scope === 'All' || scope === 'Form 1040 & IRS' ? TAXATLAS_MULTIS : [];
 
     multiPool = [...baseMultis, ...extraMultis, ...s010203Multis, ...taxAtlasMultis];
   }
@@ -4129,14 +4129,14 @@ export function getAllGeneratorPools(): {
     ...SESSION_04_GENERATORS.map((gen) => ({ session: 'Session 04' as const, gen })),
     ...SCHEDULE_1_GENERATORS.map((gen) => ({ session: 'Schedule 1' as const, gen })),
     ...PAYROLL_GENERATORS.map((gen) => ({ session: 'Payroll' as const, gen })),
-    ...TAXATLAS_SINGLES.map((gen) => ({ session: 'TaxAtlas 1040' as const, gen })),
+    ...TAXATLAS_SINGLES.map((gen) => ({ session: 'Form 1040 & IRS' as const, gen })),
     ...EXTRA_TOPIC_SINGLES.map((item) => ({ session: item.session, gen: item.gen })),
   ];
   const multis: { session: SessionScope; gen: GeneratorFn }[] = [
     ...SESSIONS_01_02_03_MULTIS.map((gen) => ({ session: 'Sessions 01–03' as const, gen })),
     ...MULTI_SELECT_GENERATORS.map((m) => ({ session: m.session, gen: m.gen })),
     ...EXTRA_TOPIC_MULTIS.map((item) => ({ session: item.session, gen: item.gen })),
-    ...TAXATLAS_MULTIS.map((gen) => ({ session: 'TaxAtlas 1040' as const, gen })),
+    ...TAXATLAS_MULTIS.map((gen) => ({ session: 'Form 1040 & IRS' as const, gen })),
   ];
   return { singles, multis };
 }

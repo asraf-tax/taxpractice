@@ -119,7 +119,7 @@ export default function App() {
       <footer className="border-t border-slate-200 bg-white py-5">
         <div className="mx-auto flex max-w-[1280px] flex-col gap-1 px-4 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <span>U.S. Individual Taxation, Business Tax, EA Part 3 &amp; Payroll (2026)</span>
-          <span>Prepared from Sessions 01–05, Schedule 1 Part I, Payroll 2026 &amp; TaxAtlas 1040</span>
+          <span>Prepared from Sessions 01–05, Schedule 1 Part I, Payroll 2026 &amp; Form 1040 IRS Rules</span>
         </div>
       </footer>
     </div>

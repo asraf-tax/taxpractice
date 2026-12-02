@@ -7,7 +7,7 @@ export type SessionScope =
   | 'Session 04'
   | 'Schedule 1'
   | 'Payroll'
-  | 'TaxAtlas 1040';
+  | 'Form 1040 & IRS';
 
 export type TopicFocus =
   | 'all'
@@ -116,7 +116,7 @@ export const TOPIC_FOCUS_OPTIONS: TopicFocusOption[] = [
   },
   {
     id: 'adj-ded-cred-amend',
-    session: 'TaxAtlas 1040',
+    session: 'Form 1040 & IRS',
     labelEn: 'Adjustments (Line 10), Deductions, Credits & Amendments (1040-X)',
     labelBn: 'Adjustments (Line 10), Deductions, Credits ও Amendments (1040-X)',
   },
@@ -134,9 +134,9 @@ export const TOPIC_FOCUS_OPTIONS: TopicFocusOption[] = [
   },
   {
     id: 'taxatlas-cases',
-    session: 'TaxAtlas 1040',
-    labelEn: 'TaxAtlas 1040: Critical Cases, IRS Audits & Matrix',
-    labelBn: 'TaxAtlas 1040: ক্রিটিক্যাল কেস, IRS অডিট ও ডিসিশন ম্যাট্রিক্স',
+    session: 'Form 1040 & IRS',
+    labelEn: 'Form 1040 Critical Cases, IRS Audits & Decision Matrix',
+    labelBn: 'Form 1040 ক্রিটিক্যাল কেস, IRS অডিট ও ডিসিশন ম্যাট্রিক্স',
   },
 ];
 
@@ -2774,7 +2774,7 @@ export const EXTRA_TOPIC_SINGLES: TaggedGenerator[] = [
   },
   {
     topic: 'adj-ded-cred-amend',
-    session: 'TaxAtlas 1040',
+    session: 'Form 1040 & IRS',
     gen: (uid) => {
       const q = pick([
         {
@@ -2802,7 +2802,7 @@ export const EXTRA_TOPIC_SINGLES: TaggedGenerator[] = [
       ]);
       return buildQuestion(
         uid,
-        'TaxAtlas 1040',
+        'Form 1040 & IRS',
         'Adjustments (Line 10) & Std Deduction',
         q.qEn,
         q.qBn,
@@ -2819,7 +2819,7 @@ export const EXTRA_TOPIC_SINGLES: TaggedGenerator[] = [
   },
   {
     topic: 'adj-ded-cred-amend',
-    session: 'TaxAtlas 1040',
+    session: 'Form 1040 & IRS',
     gen: (uid) => {
       const q = pick([
         {
@@ -2847,7 +2847,7 @@ export const EXTRA_TOPIC_SINGLES: TaggedGenerator[] = [
       ]);
       return buildQuestion(
         uid,
-        'TaxAtlas 1040',
+        'Form 1040 & IRS',
         'Credits, Amendments (1040-X) & 2210',
         q.qEn,
         q.qBn,
@@ -2915,7 +2915,7 @@ export const EXTRA_TOPIC_MULTIS: TaggedGenerator[] = [
   // Adjustments, Deductions, Credits & Amendments Multi-Select
   {
     topic: 'adj-ded-cred-amend',
-    session: 'TaxAtlas 1040',
+    session: 'Form 1040 & IRS',
     gen: (uid) => {
       const numCorrect = Math.random() > 0.5 ? 2 : 3;
       const correctPool = [
@@ -2944,7 +2944,7 @@ export const EXTRA_TOPIC_MULTIS: TaggedGenerator[] = [
       ];
       return buildMultiQuestion(
         uid,
-        'TaxAtlas 1040',
+        'Form 1040 & IRS',
         'Multi-Select · Adjustments, Deductions, Credits & 1040-X',
         'Which high-trap rules regarding Adjustments, Deductions, Credits, and Amendments (1040-X) are TRUE? Select all that apply.',
         'Adjustments, Deductions, Credits এবং Amendments (1040-X)-এর কোন নিয়মগুলো সঠিক? সবগুলো সিলেক্ট করুন।',

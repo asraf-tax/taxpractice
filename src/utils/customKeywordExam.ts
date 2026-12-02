@@ -271,19 +271,20 @@ function buildKnowledgeCards(): KnowledgeCard[] {
     });
   }
 
-  // 5. TaxAtlas 1040 (asraf-tax.github.io): 58 Knowledge Nodes, 17 IRS Audits & 18 Decision Matrix Rows
+  // 5. Form 1040 & IRS Mastery: Knowledge Nodes, IRS Audits & Decision Matrix Rows
   for (const node of Object.values(TAX_NODES)) {
-    const facts = [node.summaryBn, ...node.keyRules].filter((f) => f && f.length >= 12);
+    const rawFacts = [node.summaryBn, ...node.keyRules].filter((f) => f && f.length >= 12);
+    const facts = rawFacts.map((f) => `${node.titleEn} (${node.irsRef}): ${f}`);
     cards.push({
       id: `atlas-node-${node.id}`,
-      session: 'TaxAtlas 1040',
-      refLabel: `TaxAtlas · ${node.irsRef} (${node.shortMetric})`,
+      session: 'Form 1040 & IRS',
+      refLabel: `IRS Reference · ${node.irsRef} (${node.shortMetric})`,
       titleEn: `${node.titleEn} (${node.shortMetric})`,
       titleBn: node.titleBn,
-      ruleEn: node.keyRules[0] ?? node.summaryBn,
-      ruleBn: node.summaryBn,
+      ruleEn: facts[0] ?? `${node.titleEn}: ${node.summaryBn}`,
+      ruleBn: `${node.titleBn}: ${node.summaryBn}`,
       extraFactsEn: facts,
-      extraFactsBn: facts,
+      extraFactsBn: rawFacts.map((f) => `${node.titleBn}: ${f}`),
       exampleEn: node.practicalExample,
       exampleBn: node.practicalExample,
       reviewEn: node.preparerTrap,
@@ -311,13 +312,13 @@ function buildKnowledgeCards(): KnowledgeCard[] {
   for (const audit of AUDIT_CORRECTIONS) {
     cards.push({
       id: `atlas-audit-${audit.id}`,
-      session: 'TaxAtlas 1040',
-      refLabel: `TaxAtlas IRS Audit · ${audit.irsRef}`,
+      session: 'Form 1040 & IRS',
+      refLabel: `IRS Rule Audit · ${audit.irsRef}`,
       titleEn: `${audit.topicBn} (${audit.severity})`,
       titleBn: audit.topicBn,
-      ruleEn: audit.irsCorrectionBn,
+      ruleEn: `${audit.irsRef}: ${audit.irsCorrectionBn}`,
       ruleBn: audit.irsCorrectionBn,
-      extraFactsEn: [audit.irsCorrectionBn, audit.whyItMattersBn],
+      extraFactsEn: [`${audit.irsRef}: ${audit.irsCorrectionBn}`, audit.whyItMattersBn],
       extraFactsBn: [audit.irsCorrectionBn, audit.whyItMattersBn],
       exampleEn: `Common Pitfall: ${audit.userNoteQuote}`,
       exampleBn: `সাধারণ ভুল: ${audit.userNoteQuote}`,
@@ -343,8 +344,8 @@ function buildKnowledgeCards(): KnowledgeCard[] {
     const matrixLine = `Single: ${row.single} | MFJ: ${row.mfj} | MFS: ${row.mfs} | HOH: ${row.hoh} | QSS: ${row.qss}`;
     cards.push({
       id: `atlas-matrix-${row.id}`,
-      session: 'TaxAtlas 1040',
-      refLabel: `TaxAtlas Matrix · ${row.domain}`,
+      session: 'Form 1040 & IRS',
+      refLabel: `Filing Status Matrix · ${row.domain}`,
       titleEn: `${row.dimension} (Filing Status Matrix)`,
       titleBn: row.dimensionBn,
       ruleEn: `${row.dimension} — ${matrixLine}`,
@@ -598,6 +599,10 @@ function shuffle<T>(arr: T[]): T[] {
   return copy;
 }
 
+function hasBengaliScript(text: string): boolean {
+  return /[\u0980-\u09FF]/.test(text);
+}
+
 function pickDistinctDistractors(
   matchedIds: Set<string>,
   allCards: KnowledgeCard[],
@@ -607,18 +612,23 @@ function pickDistinctDistractors(
 ): { en: string; bn: string }[] {
   const out: { en: string; bn: string }[] = [];
   const used = new Set(excludeTexts.map((t) => t.toLowerCase()));
+  const targetHasBengali = excludeTexts.some(hasBengaliScript);
   const nonMatched = shuffle(allCards.filter((c) => !matchedIds.has(c.id)));
   const matchedFallback = shuffle(allCards.filter((c) => matchedIds.has(c.id)));
 
-  for (const pool of [nonMatched, matchedFallback]) {
-    for (const c of pool) {
-      const picked = extractor(c);
-      const en = picked.en;
-      if (!en || en.length < 6 || en.length > 220) continue;
-      if (used.has(en.toLowerCase())) continue;
-      used.add(en.toLowerCase());
-      out.push({ en, bn: picked.bn || en });
-      if (out.length >= count) return out;
+  // First pass matches script (English-with-English / Bengali-with-Bengali); second pass allows any script
+  for (const requireMatchingScript of [true, false]) {
+    for (const pool of [nonMatched, matchedFallback]) {
+      for (const c of pool) {
+        const picked = extractor(c);
+        const en = picked.en;
+        if (!en || en.length < 6 || en.length > 220) continue;
+        if (requireMatchingScript && hasBengaliScript(en) !== targetHasBengali) continue;
+        if (used.has(en.toLowerCase())) continue;
+        used.add(en.toLowerCase());
+        out.push({ en, bn: picked.bn || en });
+        if (out.length >= count) return out;
+      }
     }
   }
   return out;
@@ -804,31 +814,35 @@ function synthesizeCardGenerators(matchedCards: KnowledgeCard[]): {
     });
   }
 
-  if (allTrueFacts.length >= 2) {
+  const englishFacts = allTrueFacts.filter((f) => !hasBengaliScript(f.en));
+  const activeFactPool = englishFacts.length >= 2 ? englishFacts : allTrueFacts;
+  const expectBengaliScript = activeFactPool === allTrueFacts && allTrueFacts.every((f) => hasBengaliScript(f.en));
+
+  if (activeFactPool.length >= 2) {
     const matchedIds = new Set(matchedCards.map((c) => c.id));
     const unrelatedCards = KNOWLEDGE_CARDS.filter((c) => !matchedIds.has(c.id));
 
     for (let mVariant = 0; mVariant < 3; mVariant++) {
       multis.push((uid) => {
-        const numCorrect = Math.min(allTrueFacts.length, Math.random() > 0.5 ? 3 : 2);
-        const pickedTrue = shuffle(allTrueFacts).slice(0, numCorrect);
+        const numCorrect = Math.min(activeFactPool.length, Math.random() > 0.5 ? 3 : 2);
+        const pickedTrue = shuffle(activeFactPool).slice(0, numCorrect);
         const pickedWrong: { en: string; bn: string }[] = [];
         const used = new Set(pickedTrue.map((t) => t.en.toLowerCase()));
-        for (const uc of shuffle(unrelatedCards)) {
-          if (used.has(uc.ruleEn.toLowerCase())) continue;
-          if (uc.ruleEn.length < 16 || uc.ruleEn.length > 220) continue;
-          used.add(uc.ruleEn.toLowerCase());
-          pickedWrong.push({ en: uc.ruleEn, bn: uc.ruleBn });
-          if (pickedWrong.length >= 4 - numCorrect) break;
-        }
-        if (pickedWrong.length < 4 - numCorrect) {
-          for (const fc of shuffle(KNOWLEDGE_CARDS)) {
-            if (used.has(fc.ruleEn.toLowerCase())) continue;
-            if (fc.ruleEn.length < 16 || fc.ruleEn.length > 220) continue;
-            used.add(fc.ruleEn.toLowerCase());
-            pickedWrong.push({ en: fc.ruleEn, bn: fc.ruleBn });
+        for (const requireMatchingScript of [true, false]) {
+          for (const pool of [unrelatedCards, KNOWLEDGE_CARDS]) {
+            for (const uc of shuffle(pool)) {
+              if (used.has(uc.ruleEn.toLowerCase())) continue;
+              if (uc.ruleEn.length < 16 || uc.ruleEn.length > 220) continue;
+              if (requireMatchingScript && hasBengaliScript(uc.ruleEn) !== expectBengaliScript) {
+                continue;
+              }
+              used.add(uc.ruleEn.toLowerCase());
+              pickedWrong.push({ en: uc.ruleEn, bn: uc.ruleBn });
+              if (pickedWrong.length >= 4 - numCorrect) break;
+            }
             if (pickedWrong.length >= 4 - numCorrect) break;
           }
+          if (pickedWrong.length >= 4 - numCorrect) break;
         }
         const combined = shuffle([
           ...pickedTrue.map((t) => ({ textEn: t.en, textBn: t.bn, correct: true })),

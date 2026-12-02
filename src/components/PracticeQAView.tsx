@@ -244,7 +244,7 @@ export default function PracticeQAView({ showBengali }: PracticeQAViewProps) {
               ? `Custom Keyword Focus: "${activeCustomQuery}" (Across Matched Sheets)`
               : topicFocus !== 'all' && activeTopicMeta
               ? `Topic Focus: ${activeTopicMeta.labelEn}`
-              : 'Sessions 01–05, Schedule 1, Payroll & TaxAtlas 1040 Knowledge'}
+              : 'Sessions 01–05, Schedule 1, Payroll & Form 1040 IRS Knowledge'}
           </p>
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl text-balance">
             Practice Test Exam &amp; Q&amp;A
@@ -253,7 +253,7 @@ export default function PracticeQAView({ showBengali }: PracticeQAViewProps) {
             <p className="max-w-3xl text-sm leading-relaxed text-slate-600">
               সবগুলো ({testLength}টি) প্রশ্নের উত্তর সিলেক্ট করে শেষে একসাথে <strong>Submit Exam</strong>{' '}
               দিন — অথবা নিচে <strong>Topic Focus</strong> বা <strong>Custom Micro-Topic Search</strong> দিয়ে{' '}
-              <code>Before Line 1</code>, <code>FUTA</code>, বা <code>W-2</code> (সব ৪টি শিট মিলিয়ে) যেকোনো নির্দিষ্ট
+              <code>Before Line 1</code>, <code>FUTA</code>, বা <code>W-2</code> (সবগুলো সেশন ও শিট মিলিয়ে) যেকোনো নির্দিষ্ট
               বিষয়ের ওপর ১৫/২০ প্রশ্নের আলাদা পরীক্ষা দিন।
             </p>
           )}
@@ -433,7 +433,7 @@ export default function PracticeQAView({ showBengali }: PracticeQAViewProps) {
                   nextTopic === 'all' ||
                   !matched ||
                   matched.session === 'All' ||
-                  matched.session === 'TaxAtlas 1040'
+                  matched.session === 'Form 1040 & IRS'
                     ? 'All'
                     : matched.session;
                 startNewTest(testLength, nextScope, nextTopic);
@@ -821,7 +821,11 @@ export default function PracticeQAView({ showBengali }: PracticeQAViewProps) {
 
               <button
                 type="button"
-                onClick={() => startNewTest(testLength, sessionFilter)}
+                onClick={() =>
+                  activeCustomQuery
+                    ? startCustomKeywordExam(activeCustomQuery, testLength)
+                    : startNewTest(testLength, sessionFilter, topicFocus)
+                }
                 className="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg bg-sky-600 px-5 py-2 text-xs font-semibold text-white hover:bg-sky-700 whitespace-nowrap shrink-0"
               >
                 <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1246,7 +1250,11 @@ export default function PracticeQAView({ showBengali }: PracticeQAViewProps) {
               {safeIndex >= filteredQuestions.length - 1 ? (
                 <button
                   type="button"
-                  onClick={() => startNewTest(testLength, sessionFilter)}
+                  onClick={() =>
+                    activeCustomQuery
+                      ? startCustomKeywordExam(activeCustomQuery, testLength)
+                      : startNewTest(testLength, sessionFilter, topicFocus)
+                  }
                   className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-emerald-700 px-4 py-2 text-xs font-medium text-white hover:bg-emerald-800"
                 >
                   <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
