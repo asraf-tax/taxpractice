@@ -30,7 +30,7 @@ interface PracticeQAViewProps {
   showBengali: boolean;
 }
 
-type SessionFilter = 'All' | 'Session 05' | 'Schedule 1' | 'Session 04' | 'Payroll';
+type SessionFilter = 'All' | 'Sessions 01–03' | 'Session 04' | 'Session 05' | 'Schedule 1' | 'Payroll';
 type ViewMode = 'exam' | 'drill' | 'all-qa';
 type ReviewFilter = 'all' | 'wrong' | 'correct';
 type TestLength = 15 | 20;
@@ -244,7 +244,7 @@ export default function PracticeQAView({ showBengali }: PracticeQAViewProps) {
               ? `Custom Keyword Focus: "${activeCustomQuery}" (Across Matched Sheets)`
               : topicFocus !== 'all' && activeTopicMeta
               ? `Topic Focus: ${activeTopicMeta.labelEn}`
-              : 'Sessions 04, 05, Schedule 1, Payroll & TaxAtlas 1040 Knowledge'}
+              : 'Sessions 01–05, Schedule 1, Payroll & TaxAtlas 1040 Knowledge'}
           </p>
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl text-balance">
             Practice Test Exam &amp; Q&amp;A
@@ -353,7 +353,7 @@ export default function PracticeQAView({ showBengali }: PracticeQAViewProps) {
 
             {/* Session Scope */}
             <div className="flex flex-wrap items-center gap-1 rounded-lg bg-slate-100 p-1">
-              {(['All', 'Session 05', 'Schedule 1', 'Session 04', 'Payroll'] as SessionFilter[]).map((tab) => (
+              {(['All', 'Sessions 01–03', 'Session 04', 'Session 05', 'Schedule 1', 'Payroll'] as SessionFilter[]).map((tab) => (
                 <button
                   key={tab}
                   type="button"

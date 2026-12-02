@@ -9,6 +9,7 @@ import {
 } from '../data/schedule1Part1Data';
 import { SESSION_04_TOPICS } from '../data/session04Data';
 import { SESSION_05_SECTIONS } from '../data/session05Data';
+import { SESSIONS_01_02_03_TOPICS } from '../data/sessions010203Data';
 import {
   AUDIT_CORRECTIONS,
   MASTER_MATRIX_ROWS,
@@ -51,21 +52,28 @@ export interface CustomKeywordReport {
 }
 
 export const QUICK_MICRO_TOPICS: { label: string; query: string }[] = [
+  { label: 'Line 8 (Sch 1 Other Inc)', query: 'Line 8' },
   { label: 'Before Line 1 (1099-K)', query: 'Before Line 1' },
+  { label: 'Adjustments (Line 10)', query: 'Adjustments' },
+  { label: 'Deductions (Std/Sch A/QBI)', query: 'Deductions' },
+  { label: 'Credits (CTC/EITC/2441)', query: 'Credits' },
+  { label: 'Amendments (1040-X / 4868)', query: 'Amendments' },
+  { label: 'Safe Harbor (Form 2210)', query: '2210' },
+  { label: 'Due Diligence (8867)', query: '8867' },
+  { label: 'Kiddie & Roth (8615/8606)', query: '8606' },
+  { label: 'W-2 (All Sheets)', query: 'W-2' },
   { label: 'FUTA (Form 940)', query: 'FUTA' },
-  { label: 'W-2 (All 4 Sheets)', query: 'W-2' },
   { label: '1099-G', query: '1099-G' },
   { label: '1099-C (Debt)', query: '1099-C' },
   { label: 'Gambling (W-2G)', query: 'Gambling' },
   { label: 'Crypto (1099-DA)', query: 'Crypto' },
-  { label: 'Alimony', query: 'Alimony' },
   { label: 'Overtime / Code TT', query: 'Overtime' },
   { label: 'EFTPS', query: 'EFTPS' },
-  { label: 'HSA / MSA', query: 'HSA' },
-  { label: 'ITIN / PTIN', query: 'ITIN' },
   { label: 'Form 8332 / HOH', query: '8332' },
   { label: 'MFS Traps', query: 'MFS' },
   { label: 'FBAR / 8938', query: 'FBAR' },
+  { label: 'Form 2848 / EA Part 3', query: '2848' },
+  { label: 'Business Entities (1065/1120S)', query: '1120-S' },
 ];
 
 function escapeRegex(s: string): string {
@@ -362,6 +370,41 @@ function buildKnowledgeCards(): KnowledgeCard[] {
     });
   }
 
+  // 6. Sessions 01–03 (Personal Tax, Business Entities 8832/2553, EA Part 3 Representation)
+  for (const t of SESSIONS_01_02_03_TOPICS) {
+    const allBulletsEn = t.blocks.flatMap((b) => b.bulletsEn);
+    const allBulletsBn = t.blocks.flatMap((b) => b.bulletsBn);
+    cards.push({
+      id: `s0103-${t.id}`,
+      session: 'Sessions 01–03',
+      refLabel: `${t.sessionNumber} · ${t.topicNumber}`,
+      titleEn: t.titleEn,
+      titleBn: t.titleBn,
+      ruleEn: allBulletsEn[0] ?? t.summaryEn,
+      ruleBn: allBulletsBn[0] ?? t.summaryBn,
+      extraFactsEn: allBulletsEn,
+      extraFactsBn: allBulletsBn,
+      exampleEn: t.table ? t.table.rows.map((r) => r.join(' — ')).slice(0, 2).join(' | ') : undefined,
+      exampleBn: t.table ? t.table.rows.map((r) => r.join(' — ')).slice(0, 2).join(' | ') : undefined,
+      reviewEn: t.keyTakeawayEn,
+      reviewBn: t.keyTakeawayBn,
+      softwareTipEn: t.keyTakeawayEn,
+      softwareTipBn: t.keyTakeawayBn,
+      searchBlob: [
+        t.sessionNumber,
+        t.topicNumber,
+        t.titleEn,
+        t.summaryEn,
+        ...allBulletsEn,
+        t.keyTakeawayEn,
+        ...t.refs,
+        t.table ? `${t.table.titleEn} ${t.table.rows.flat().join(' ')}` : '',
+      ]
+        .join(' | ')
+        .toLowerCase(),
+    });
+  }
+
   return cards;
 }
 
@@ -489,12 +532,46 @@ function matchesQuery(blob: string, rawQuery: string): boolean {
   if (q === 'clergy' || q === 'minister' || q === 'parsonage') {
     return /clergy|minister|parsonage|household employee/.test(blob);
   }
+  if (q === '2848' || q === 'form 2848' || q === 'ea part 3' || q === 'representation') {
+    return /2848|8821|9465|656|843|911|circular 230|cp2000|representation|tax pro account|caf number/.test(blob);
+  }
+  if (q === '1120-s' || q === '1120s' || q === 's-corp' || q === 'scorp' || q === '1065' || q === '8832' || q === '2553') {
+    return /1120-s|1120|1065|8832|2553|s-corp|c-corp|smllc|mmllc|hobby|reasonable compensation/.test(blob);
+  }
+  if (q === 'line 8' || q === 'line8' || q === 'sch 1 line 8') {
+    return /\bline\s*8[a-z]?\b|\b8[a-z]\b|schedule 1 part i|schedule 1.*line 10|other income|before line 1/.test(blob);
+  }
+  if (q === 'adjustments' || q === 'adjustment' || q === 'sch 1 part ii') {
+    return /adjustments to income|student loan|1098-e|\bhsa\b|8889|code w|ira deduction|above-the-line|schedule 1 part ii|schedule 1.*line 26|form 1040 line 10/.test(blob);
+  }
+  if (q === 'deductions' || q === 'deduction') {
+    return /standard deduction|itemized|schedule a|\bqbi\b|199a|\bsalt\b|16,100|32,200|24,150|2,050|1,650|1,350|7\.5%/.test(blob);
+  }
+  if (q === 'credits' || q === 'credit') {
+    return /\bctc\b|\bactc\b|\bodc\b|\beitc\b|2441|8863|aotc|\bllc\b|8812|schedule 3|excess social security|foreign tax credit|2,200/.test(blob);
+  }
+  if (q === 'amendments' || q === 'amendment' || q === 'amend' || q === '1040-x') {
+    return /1040-?x|amend|superseding|mfj.*mfs|mfs.*mfj|4868/.test(blob);
+  }
+  if (q === '2210' || q === 'safe harbor' || q === 'estimated tax') {
+    return /2210|1040-es|safe harbor|110%|estimated tax/.test(blob);
+  }
+  if (q === '8867' || q === 'due diligence') {
+    return /8867|due diligence|6695|635/.test(blob);
+  }
+  if (q === '8606' || q === '8615' || q === 'kiddie' || q === 'backdoor roth') {
+    return /8606|8615|kiddie|backdoor roth|pro-rata|wash sale/.test(blob);
+  }
 
-  // Handle "Line X" queries accurately so "Line 1" doesn't match "Line 10" or "Line 11"
+  // Handle "Line X" queries accurately without false-matching bare numbers like "Step 8"
   const lineMatch = q.match(/^(?:sch(?:edule)?\s*1\s*)?line\s*([0-9]+[a-z]?)$/i);
   if (lineMatch) {
-    const lineCode = escapeRegex(lineMatch[1].toLowerCase());
-    const re = new RegExp(`\\bline\\s*${lineCode}\\b|\\b${lineCode}\\b`, 'i');
+    const code = lineMatch[1].toLowerCase();
+    const esc = escapeRegex(code);
+    const re =
+      /^[0-9]+$/.test(code)
+        ? new RegExp(`\\bline\\s*${esc}[a-z]?\\b`, 'i')
+        : new RegExp(`\\bline\\s*${esc}\\b|\\b${esc}\\b`, 'i');
     return re.test(blob);
   }
 

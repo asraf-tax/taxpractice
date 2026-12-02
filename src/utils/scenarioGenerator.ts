@@ -8,6 +8,12 @@ import {
   TopicFocus,
 } from './topicGenerators';
 import { TAXATLAS_MULTIS, TAXATLAS_SINGLES } from './taxAtlasGenerators';
+import {
+  SESSIONS_01_02_03_MULTIS,
+  SESSIONS_01_02_03_SINGLES,
+  SESSIONS_01_02_03_TAGGED_MULTIS,
+  SESSIONS_01_02_03_TAGGED_SINGLES,
+} from './sessions010203Generators';
 
 export type { GeneratorFn, SessionScope, TopicFocus };
 export { TOPIC_FOCUS_OPTIONS };
@@ -3971,11 +3977,17 @@ export function generatePracticeTest(
     EXTRA_TOPIC_SINGLES.forEach((item) => {
       if (item.topic === topicFocus) singlePool.push(item.gen);
     });
+    SESSIONS_01_02_03_TAGGED_SINGLES.forEach((item) => {
+      if (item.topic === topicFocus) singlePool.push(item.gen);
+    });
 
     MULTI_SELECT_GENERATORS.forEach((m, idx) => {
       if (MULTI_TOPIC_MAP[idx] === topicFocus) multiPool.push(m.gen);
     });
     EXTRA_TOPIC_MULTIS.forEach((item) => {
+      if (item.topic === topicFocus) multiPool.push(item.gen);
+    });
+    SESSIONS_01_02_03_TAGGED_MULTIS.forEach((item) => {
       if (item.topic === topicFocus) multiPool.push(item.gen);
     });
     if (topicFocus === 'taxatlas-cases') {
@@ -3984,7 +3996,9 @@ export function generatePracticeTest(
     }
   } else {
     const baseSingles: GeneratorFn[] =
-      scope === 'Session 05'
+      scope === 'Sessions 01–03'
+        ? SESSIONS_01_02_03_SINGLES
+        : scope === 'Session 05'
         ? SESSION_05_GENERATORS
         : scope === 'Session 04'
         ? SESSION_04_GENERATORS
@@ -3995,6 +4009,7 @@ export function generatePracticeTest(
         : scope === 'TaxAtlas 1040'
         ? TAXATLAS_SINGLES
         : [
+            ...SESSIONS_01_02_03_SINGLES,
             ...SESSION_05_GENERATORS,
             ...SCHEDULE_1_GENERATORS,
             ...SESSION_04_GENERATORS,
@@ -4016,10 +4031,13 @@ export function generatePracticeTest(
       (item) => scope === 'All' || item.session === scope
     ).map((item) => item.gen);
 
+    const s010203Multis =
+      scope === 'All' || scope === 'Sessions 01–03' ? SESSIONS_01_02_03_MULTIS : [];
+
     const taxAtlasMultis =
       scope === 'All' || scope === 'TaxAtlas 1040' ? TAXATLAS_MULTIS : [];
 
-    multiPool = [...baseMultis, ...extraMultis, ...taxAtlasMultis];
+    multiPool = [...baseMultis, ...extraMultis, ...s010203Multis, ...taxAtlasMultis];
   }
 
   const results: PracticeQA[] = [];
@@ -4106,6 +4124,7 @@ export function getAllGeneratorPools(): {
   multis: { session: SessionScope; gen: GeneratorFn }[];
 } {
   const singles: { session: SessionScope; gen: GeneratorFn }[] = [
+    ...SESSIONS_01_02_03_SINGLES.map((gen) => ({ session: 'Sessions 01–03' as const, gen })),
     ...SESSION_05_GENERATORS.map((gen) => ({ session: 'Session 05' as const, gen })),
     ...SESSION_04_GENERATORS.map((gen) => ({ session: 'Session 04' as const, gen })),
     ...SCHEDULE_1_GENERATORS.map((gen) => ({ session: 'Schedule 1' as const, gen })),
@@ -4114,6 +4133,7 @@ export function getAllGeneratorPools(): {
     ...EXTRA_TOPIC_SINGLES.map((item) => ({ session: item.session, gen: item.gen })),
   ];
   const multis: { session: SessionScope; gen: GeneratorFn }[] = [
+    ...SESSIONS_01_02_03_MULTIS.map((gen) => ({ session: 'Sessions 01–03' as const, gen })),
     ...MULTI_SELECT_GENERATORS.map((m) => ({ session: m.session, gen: m.gen })),
     ...EXTRA_TOPIC_MULTIS.map((item) => ({ session: item.session, gen: item.gen })),
     ...TAXATLAS_MULTIS.map((gen) => ({ session: 'TaxAtlas 1040' as const, gen })),

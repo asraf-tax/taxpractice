@@ -2,6 +2,7 @@ import { PracticeQA } from '../data/practiceQuestionsData';
 
 export type SessionScope =
   | 'All'
+  | 'Sessions 01–03'
   | 'Session 05'
   | 'Session 04'
   | 'Schedule 1'
@@ -21,6 +22,10 @@ export type TopicFocus =
   | 'payroll-paycheck'
   | 'payroll-eftps'
   | 'acronyms'
+  | 'line8-sch1'
+  | 'adj-ded-cred-amend'
+  | 'business-entities'
+  | 'irs-representation'
   | 'taxatlas-cases';
 
 export interface TopicFocusOption {
@@ -102,6 +107,30 @@ export const TOPIC_FOCUS_OPTIONS: TopicFocusOption[] = [
     session: 'All',
     labelEn: 'Full Forms & Acronyms Mastery (All Sheets)',
     labelBn: 'পূর্ণরূপ ও সংক্ষিপ্ত রূপ (সব শিট মিলিয়ে)',
+  },
+  {
+    id: 'line8-sch1',
+    session: 'Schedule 1',
+    labelEn: 'Tricky 1040 Line 8: Schedule 1 Part I Mastery (Lines 1–10 & 8a–8z)',
+    labelBn: 'Form 1040 Line 8 ও Schedule 1 Part I (Lines 1–10 ও 8a–8z)',
+  },
+  {
+    id: 'adj-ded-cred-amend',
+    session: 'TaxAtlas 1040',
+    labelEn: 'Adjustments (Line 10), Deductions, Credits & Amendments (1040-X)',
+    labelBn: 'Adjustments (Line 10), Deductions, Credits ও Amendments (1040-X)',
+  },
+  {
+    id: 'business-entities',
+    session: 'Sessions 01–03',
+    labelEn: 'Session 02: Business Entities (1065/1120/1120-S, 8832/2553, Hobby & Deadlines)',
+    labelBn: 'Session 02: বিজনেস এনটিটি (1065/1120/1120-S, 8832/2553 ও ডেডলাইন)',
+  },
+  {
+    id: 'irs-representation',
+    session: 'Sessions 01–03',
+    labelEn: 'Session 03: IRS Representation (EA Part 3, 2848/8821/9465/656/843/911)',
+    labelBn: 'Session 03: IRS রিপ্রেজেন্টেশন (EA Part 3, 2848/8821 ও CP2000)',
   },
   {
     id: 'taxatlas-cases',
@@ -2622,9 +2651,313 @@ export const EXTRA_TOPIC_SINGLES: TaggedGenerator[] = [
       );
     },
   },
+  // =========================================================================
+  // TRICKY FORM 1040 LINE 8 + ADJUSTMENTS, DEDUCTIONS, CREDITS & AMENDMENTS
+  // =========================================================================
+  {
+    topic: 'line8-sch1',
+    session: 'Schedule 1',
+    gen: (uid) => {
+      const name = pick(NAMES);
+      const item = pick([
+        {
+          desc: 'Gambling winnings on Form W-2G ($4,200)',
+          descBn: 'Form W-2G-তে জুয়া জয়ের টাকা ($4,200)',
+          right: 'Schedule 1 Line 8b → totals to Line 10 → Form 1040 Line 8',
+          wrongs: [
+            'Form 1040 Line 1a (W-2 wages)',
+            'Schedule 1 Line 1 (State tax refund)',
+            'Form 1040 Line 7a (Capital gains)',
+          ],
+        },
+        {
+          desc: 'Canceled credit card debt on Form 1099-C ($6,500) where client is solvent',
+          descBn: 'সচ্ছল অবস্থায় মওকুফ হওয়া ক্রেডিট কার্ড ঋণ (Form 1099-C $6,500)',
+          right: 'Schedule 1 Line 8c → totals to Line 10 → Form 1040 Line 8',
+          wrongs: [
+            'Schedule 1 Before Line 1 (1099-K adjustment)',
+            'Form 1040 Line 2b (Taxable interest)',
+            'Schedule 1 Line 8b (Gambling income)',
+          ],
+        },
+        {
+          desc: 'Nonqualified stock option wages included in Form W-2 Box 1 but not separately entered earlier ($3,800)',
+          descBn: 'W-2 Box 1-এ থাকা কিন্তু আলাদাভাবে নেওয়া Nonqualified Stock Options ($3,800)',
+          right: 'Schedule 1 Line 8k → totals to Line 10 → Form 1040 Line 8 (watch W-2 double-count)',
+          wrongs: [
+            'Schedule 1 Line 8z (Jury duty & prizes)',
+            'Form 1040 Line 4b (IRA distributions)',
+            'Schedule 1 Line 7 (Unemployment compensation)',
+          ],
+        },
+        {
+          desc: 'Jury duty pay ($280) and sweepstakes prize ($1,500) not reported on Schedule C',
+          descBn: 'জুড়ি ডিউটি পে ($280) ও লটারি/পুরস্কার ($1,500)',
+          right: 'Schedule 1 Line 8z → totals to Line 10 → Form 1040 Line 8',
+          wrongs: [
+            'Form 1040 Line 1h (Other earned income)',
+            'Schedule 1 Line 8a (Net Operating Loss)',
+            'Form 1040 Line 6b (Social Security benefits)',
+          ],
+        },
+        {
+          desc: 'Income from an activity NOT engaged in for profit (Hobby income $2,400)',
+          descBn: 'মুনাফার উদ্দেশ্য ছাড়া করা শখের কাজের আয় (Hobby income $2,400)',
+          right: 'Schedule 1 Line 8j → totals to Line 10 → Form 1040 Line 8',
+          wrongs: [
+            'Schedule C Line 1 with full hobby expense deduction',
+            'Form 1040 Line 3b (Ordinary dividends)',
+            'Schedule 1 Line 8c (Cancellation of debt)',
+          ],
+        },
+      ]);
+      return buildQuestion(
+        uid,
+        'Schedule 1',
+        '1040 Line 8 · Schedule 1 Part I',
+        `Client ${name} has ${item.desc}. Which EXACT Form 1040 / Schedule 1 sub-line does it enter and how does it reach Form 1040?`,
+        `ক্লায়েন্ট ${name}-এর ${item.descBn} আছে। এটি Schedule 1 ও Form 1040-এর ঠিক কোন লাইনে বসবে?`,
+        [
+          { textEn: item.right, textBn: item.right, isCorrect: true },
+          ...item.wrongs.map((w) => ({ textEn: w, textBn: w, isCorrect: false })),
+        ],
+        `Answer: ${item.right}. All Schedule 1 Part I Lines 1–8z sum into Line 9/10 and flow onto Form 1040 Line 8.`,
+        `উত্তর: ${item.right}। Schedule 1 Part I-এর সব লাইন Line 10 হয়ে Form 1040 Line 8-এ যায়।`,
+        'Check Form 1040 Line 8 vs Lines 1–7 carefully so Schedule 1 items are neither placed on Line 1h nor double-counted.',
+        'Form 1040 Line 8 ও Line 1h গুলিয়ে ফেলবেন না; Schedule 1 Part I-এর সব আয় Line 8-এ আসে।'
+      );
+    },
+  },
+  {
+    topic: 'line8-sch1',
+    session: 'Schedule 1',
+    gen: (uid) => {
+      const name = pick(NAMES);
+      const q = pick([
+        {
+          qEn: `Which line on Schedule 1 sums Lines 8a through 8z (NOL, Gambling, 1099-C, Hobby 8j, Stock Options 8k, Crypto/Prizes 8z) before combining with Lines 1–7 on Line 10 → Form 1040 Line 8?`,
+          qBn: `Schedule 1-এ Lines 8a থেকে 8z পর্যন্ত সব অন্যান্য আয় প্রথমে কোন লাইনে যোগ হয়ে তারপর Line 10 → Form 1040 Line 8-এ যায়?`,
+          right: 'Schedule 1 Line 9 (Total Other Income) → adds Lines 1–7 into Line 10 → Form 1040 Line 8',
+          wrongs: [
+            'Schedule 1 Line 1 (State refunds) → Form 1040 Line 1z',
+            'Schedule 1 Line 26 → Form 1040 Line 10',
+            'Schedule 1 Before Line 1 → Form 1040 Line 1a',
+          ],
+        },
+        {
+          qEn: `Client ${name} had a prior-year Net Operating Loss (NOL) carryover of -$12,000 reducing taxable other income. Which Schedule 1 line under Form 1040 Line 8 reports NOL?`,
+          qBn: `ক্লায়েন্ট ${name}-এর পূর্ববর্তী বছরের Net Operating Loss (NOL) ক্যারিওভার -$12,000 আছে। Schedule 1-এর কোন লাইনে এটি বসে?`,
+          right: 'Schedule 1 Line 8a (entered as negative amount) → flows through Line 9 & Line 10 to Form 1040 Line 8',
+          wrongs: [
+            'Form 1040 Line 7a (Capital loss limited to -$3,000)',
+            'Schedule 1 Line 8c (Cancellation of debt)',
+            'Form 1040 Line 10 (Adjustments from Schedule 1 Part II)',
+          ],
+        },
+      ]);
+      return buildQuestion(
+        uid,
+        'Schedule 1',
+        '1040 Line 8 · Flow & NOL',
+        q.qEn,
+        q.qBn,
+        [
+          { textEn: q.right, textBn: q.right, isCorrect: true },
+          ...q.wrongs.map((w) => ({ textEn: w, textBn: w, isCorrect: false })),
+        ],
+        `Answer: ${q.right}.`,
+        `উত্তর: ${q.right}।`,
+        'Map Schedule 1 Part I mentally: Lines 1–7 (Specific Income) + Line 9 (Sum of 8a–8z) = Line 10 → Form 1040 Line 8.',
+        'Lines 1–7 ও Line 9 (8a–8z এর যোগফল) মিলে Line 10 হয়ে Form 1040 Line 8-এ যায়।'
+      );
+    },
+  },
+  {
+    topic: 'adj-ded-cred-amend',
+    session: 'TaxAtlas 1040',
+    gen: (uid) => {
+      const q = pick([
+        {
+          qEn: 'Which Adjustments to Income (Schedule 1 Part II → Form 1040 Line 10) reduce Total Income to AGI, and what is the MFS trap for Student Loan Interest & IRA?',
+          qBn: 'Form 1040 Line 10 (Adjustments) কোন কোন খাতে আসে এবং Student Loan Interest ও IRA-তে MFS-এর কী ফাঁদ আছে?',
+          right: 'Student Loan Interest (max $2,500, Form 1098-E) & HSA (Form 8889 / Code W) & IRA; Filing MFS forces $0 Student Loan Interest & $10k Roth/Trad IRA cap (if living together 1+ day)',
+          wrongs: [
+            'Adjustments increase Taxable Income after Line 15 and allow $5,000 Student Loan Interest in MFS',
+            'Form 8889 HSA Employer Code W can be deducted twice on Line 10 even if already excluded on W-2',
+            'MFS taxpayers who live with their spouse get double the $2,500 Student Loan Interest deduction',
+          ],
+          tip: 'Never double-deduct W-2 Box 12 Code W (HSA) on Form 8889! Also MFS = $0 Student Loan Interest.',
+        },
+        {
+          qEn: 'What are the 2026 Standard Deduction amounts (Single, HOH, MFJ) AND the extra add-on for Age 65+ or Blindness?',
+          qBn: '২০২৬ সালের Standard Deduction কত এবং বয়স ৬৫+ বা Blind হলে অতিরিক্ত কত যোগ হয়?',
+          right: 'Single/MFS $16,100 · HOH $24,150 · MFJ/QSS $32,200; Extra 65+/Blind = +$2,050 (Single/HOH) or +$1,650 (Married per condition)',
+          wrongs: [
+            'Single $12,000 · HOH $18,000 · MFJ $24,000; Extra 65+ = +$500',
+            'Dependents get full $16,100 regardless of unearned income',
+            'Single $16,100 · HOH $24,150 · MFJ $32,200; no extra add-on allowed for 65+ or Blind in 2026',
+          ],
+          tip: 'Dependent Trap: If claimed by someone else, Standard Deduction = Greater of ($1,350 or Earned Income + $450), capped at normal Standard Deduction.',
+        },
+      ]);
+      return buildQuestion(
+        uid,
+        'TaxAtlas 1040',
+        'Adjustments (Line 10) & Std Deduction',
+        q.qEn,
+        q.qBn,
+        [
+          { textEn: q.right, textBn: q.right, isCorrect: true },
+          ...q.wrongs.map((w) => ({ textEn: w, textBn: w, isCorrect: false })),
+        ],
+        `Answer: ${q.right}.`,
+        `উত্তর: ${q.right}।`,
+        q.tip,
+        q.tip
+      );
+    },
+  },
+  {
+    topic: 'adj-ded-cred-amend',
+    session: 'TaxAtlas 1040',
+    gen: (uid) => {
+      const q = pick([
+        {
+          qEn: 'Comparing 2026 Child Tax Credit (CTC), Other Dependents Credit (ODC), Child Care Credit (Form 2441), and EITC — which rule distinction is ACCURATE?',
+          qBn: '২০২৬ CTC, ODC, Child Care Credit (2441) এবং EITC-এর মধ্যে কোন পার্থক্যটি সঠিক?',
+          right: 'CTC ($2,200) requires age ≤16 & valid SSN; age 17+ or ITIN gets $500 nonrefundable ODC; Form 2441 requires age <13; EITC requires valid SSN for everyone (banned with ITIN)',
+          wrongs: [
+            'CTC is $2,200 up to age 24 and accepts ITIN children; ODC is refundable up to $1,400',
+            'Child Care Credit (Form 2441) applies up to age 17 and is allowed in standard MFS returns',
+            'EITC allows claiming a nonrefundable credit even with $50,000 of investment income',
+          ],
+          tip: 'Memorize age cutoffs: Form 2441 < 13 | CTC ≤ 16 | Age 17+ or ITIN dependent → $500 ODC | EITC investment cap ~$12,200.',
+        },
+        {
+          qEn: 'What are the CRITICAL Form 1040-X Amendment (MFS vs. MFJ Switch) and Form 4868 Extension / Form 2210 Safe Harbor rules?',
+          qBn: 'Form 1040-X Amendment (MFJ ও MFS পরিবর্তন), Form 4868 Extension এবং Form 2210 Safe Harbor-এর মূল নিয়ম কী?',
+          right: 'MFS → MFJ allowed within 3 yrs via 1040-X; MFJ → MFS is LOCKED after due date (Superseding return only before due date); 4868 extends filing NOT payment; 2210 high-income Safe Harbor = 110% at AGI >$150k (>$75k MFS)',
+          wrongs: [
+            'MFJ → MFS can be amended freely on Form 1040-X for up to 5 years after April 15',
+            'Form 4868 automatically gives 6 more months to pay taxes owed with zero interest or penalties',
+            'Form 2210 110% Safe Harbor threshold stays at $150,000 even when filing MFS',
+          ],
+          tip: 'MFS halves the 110% Safe Harbor trigger from $150,000 down to $75,000! And Form 4868 extends TIME TO FILE only.',
+        },
+      ]);
+      return buildQuestion(
+        uid,
+        'TaxAtlas 1040',
+        'Credits, Amendments (1040-X) & 2210',
+        q.qEn,
+        q.qBn,
+        [
+          { textEn: q.right, textBn: q.right, isCorrect: true },
+          ...q.wrongs.map((w) => ({ textEn: w, textBn: w, isCorrect: false })),
+        ],
+        `Answer: ${q.right}.`,
+        `উত্তর: ${q.right}।`,
+        q.tip,
+        q.tip
+      );
+    },
+  },
 ];
 
 export const EXTRA_TOPIC_MULTIS: TaggedGenerator[] = [
+  // Form 1040 Line 8 Multi-Select
+  {
+    topic: 'line8-sch1',
+    session: 'Schedule 1',
+    gen: (uid) => {
+      const numCorrect = Math.random() > 0.5 ? 2 : 3;
+      const correctPool = [
+        {
+          textEn: 'Schedule 1 Part I (Lines 1–9 → Line 10) flows onto Form 1040 Line 8 (Additional Income)',
+          textBn: 'Schedule 1 Part I-এর যোগফল Line 10 হয়ে Form 1040 Line 8-এ যায়',
+        },
+        {
+          textEn: 'Line 8b = Gambling winnings (W-2G), Line 8c = Canceled debt (1099-C), Line 8j = Hobby income, Line 8k = Nonqualified stock options',
+          textBn: 'Line 8b = জুয়া (W-2G), 8c = ঋণ মওকুফ (1099-C), 8j = Hobby আয়, 8k = Stock Options',
+        },
+        {
+          textEn: 'Line 8z includes Sweepstakes/Prizes, Jury Duty pay, and Crypto/Digital Asset rewards not on Schedule C, summed into Line 9',
+          textBn: 'Line 8z-তে পুরস্কার, জুড়ি ডিউটি ও ক্রিপ্টো রিওয়ার্ড বসে যা Line 9-এ যোগ হয়',
+        },
+      ];
+      const distractorPool = [
+        {
+          textEn: 'All W-2 Box 1 regular salaries and 1099-INT bank interest must be entered on Form 1040 Line 8',
+          textBn: 'সাধারণ W-2 বেতন ও 1099-INT ব্যাংকের সুদ Form 1040 Line 8-এ বসে',
+        },
+        {
+          textEn: 'Schedule 1 Line 10 flows onto Form 1040 Line 10 (Adjustments to Income)',
+          textBn: 'Schedule 1 Line 10 সরাসরি Form 1040 Line 10-এ যায়',
+        },
+      ];
+      return buildMultiQuestion(
+        uid,
+        'Schedule 1',
+        'Multi-Select · Form 1040 Line 8 Mastery',
+        'Reviewing tricky Form 1040 Line 8 (Schedule 1 Part I) routing, which statements are TRUE? Select all that apply.',
+        'জটিল Form 1040 Line 8 (Schedule 1 Part I) সম্পর্কে নিচের কোন তথ্যগুলো সঠিক? সবগুলো সিলেক্ট করুন।',
+        correctPool,
+        distractorPool,
+        numCorrect,
+        'Answer: Schedule 1 Part I sums Lines 1–7 + Line 9 (Lines 8a–8z) into Line 10, which feeds Form 1040 Line 8. Regular W-2 goes on Line 1a and 1099-INT on Line 2a/2b; Adjustments (Line 26) go to Form 1040 Line 10.',
+        'উত্তর: Schedule 1 Line 10 যায় Form 1040 Line 8-এ (Line 10-এ নয়)। 8b=জুয়া, 8c=1099-C, 8j=Hobby, 8k=Stock Options, 8z=পুরস্কার/জুড়ি ডিউটি।'
+        ,
+        'Always verify whether an item is Schedule 1 Line 10 (→ 1040 Line 8) vs Line 26 (→ 1040 Line 10).',
+        'Schedule 1 Line 10 (→ 1040 Line 8) ও Line 26 (→ 1040 Line 10) আলাদা রাখুন।'
+      );
+    },
+  },
+  // Adjustments, Deductions, Credits & Amendments Multi-Select
+  {
+    topic: 'adj-ded-cred-amend',
+    session: 'TaxAtlas 1040',
+    gen: (uid) => {
+      const numCorrect = Math.random() > 0.5 ? 2 : 3;
+      const correctPool = [
+        {
+          textEn: 'Form 1040-X allows switching MFS → MFJ within 3 years, whereas switching MFJ → MFS is locked after the due date',
+          textBn: 'Form 1040-X দিয়ে ৩ বছরে MFS → MFJ করা যায়, কিন্তু ডিউ ডেটের পর MFJ → MFS সাধারণত বন্ধ থাকে',
+        },
+        {
+          textEn: 'Student Loan Interest (max $2,500) and Education Credits (Form 8863) are disallowed ($0) when filing MFS',
+          textBn: 'MFS ফাইল করলে Student Loan Interest ($2,500) ও Education Credits (Form 8863) পাওয়া যায় না',
+        },
+        {
+          textEn: 'Form 8867 Due Diligence penalty applies separately to each failed credit/status (HOH + EITC + CTC + AOTC = multiple $635+ penalties)',
+          textBn: 'Form 8867 Due Diligence-এ প্রতিটি ভুল ক্রেডিট বা HOH-এর জন্য আলাদা আলাদা $635+ জরিমানা হয়',
+        },
+      ];
+      const distractorPool = [
+        {
+          textEn: 'Form 4868 extends both the deadline to file the return AND the deadline to pay taxes due without interest',
+          textBn: 'Form 4868 রিটার্ন ফাইল ও ট্যাক্স পরিশোধ—উভয় সময়সীমাই ৬ মাস বাড়িয়ে দেয়',
+        },
+        {
+          textEn: 'Medical expenses on Schedule A are 100% deductible starting from the first dollar with no AGI floor',
+          textBn: 'Schedule A-তে কোনো AGI সীমা ছাড়াই পুরো মেডিকেল খরচ ১ ডলার থেকেই কাটা যায়',
+        },
+      ];
+      return buildMultiQuestion(
+        uid,
+        'TaxAtlas 1040',
+        'Multi-Select · Adjustments, Deductions, Credits & 1040-X',
+        'Which high-trap rules regarding Adjustments, Deductions, Credits, and Amendments (1040-X) are TRUE? Select all that apply.',
+        'Adjustments, Deductions, Credits এবং Amendments (1040-X)-এর কোন নিয়মগুলো সঠিক? সবগুলো সিলেক্ট করুন।',
+        correctPool,
+        distractorPool,
+        numCorrect,
+        'Answer: MFS → MFJ allowed within 3 years (MFJ → MFS locked after due date); MFS disqualifies Student Loan Interest & Education Credits; Form 8867 stacks $635+ penalties per failed item. Form 4868 extends filing ONLY, and Schedule A medical deduction only counts amounts exceeding 7.5% of AGI.',
+        'উত্তর: MFS থেকে MFJ যাওয়া যায়, MFS-এ Student Loan/Education Credit বন্ধ থাকে, Form 8867 প্রতি ভুল ক্রেডিটে জরিমানা করে; ৪৮৬৮ শুধু ফাইলিং সময় বাড়ায় এবং মেডিকেল খরচ AGI-এর ৭.৫%-এর অতিরিক্ত হলেই গণ্য হয়।',
+        'Use the Quick Micro-Topics for Line 8, Adjustments, Deductions, Credits, and Amendments (1040-X) whenever reviewing a complex 1040 return.',
+        'জটিল ১০৪০ রিটার্ন রিভিউয়ের আগে এই ৫টি মাইক্রো-টপিক টেস্ট দিয়ে ঝালাই করে নিন।'
+      );
+    },
+  },
   // 1099-G Multi 1: Core Rules (Line 1 vs Line 7, Standard Deduction, Same-Year vs Prior-Year)
   {
     topic: '1099-g',
