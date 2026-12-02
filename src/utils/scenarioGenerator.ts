@@ -2,12 +2,13 @@ import { PracticeQA } from '../data/practiceQuestionsData';
 import {
   EXTRA_TOPIC_MULTIS,
   EXTRA_TOPIC_SINGLES,
+  GeneratorFn,
   SessionScope,
   TOPIC_FOCUS_OPTIONS,
   TopicFocus,
 } from './topicGenerators';
 
-export type { SessionScope, TopicFocus };
+export type { GeneratorFn, SessionScope, TopicFocus };
 export { TOPIC_FOCUS_OPTIONS };
 
 const CLIENT_NAMES = [
@@ -152,7 +153,6 @@ function buildMultiQuestion(
   };
 }
 
-type GeneratorFn = (uid: string) => PracticeQA;
 
 const SESSION_05_GENERATORS: GeneratorFn[] = [
   // 1. Multi-W-2 Line 1a
@@ -4088,4 +4088,22 @@ export function generatePracticeTest(
     [results[i], results[j]] = [results[j], results[i]];
   }
   return results;
+}
+
+export function getAllGeneratorPools(): {
+  singles: { session: SessionScope; gen: GeneratorFn }[];
+  multis: { session: SessionScope; gen: GeneratorFn }[];
+} {
+  const singles: { session: SessionScope; gen: GeneratorFn }[] = [
+    ...SESSION_05_GENERATORS.map((gen) => ({ session: 'Session 05' as const, gen })),
+    ...SESSION_04_GENERATORS.map((gen) => ({ session: 'Session 04' as const, gen })),
+    ...SCHEDULE_1_GENERATORS.map((gen) => ({ session: 'Schedule 1' as const, gen })),
+    ...PAYROLL_GENERATORS.map((gen) => ({ session: 'Payroll' as const, gen })),
+    ...EXTRA_TOPIC_SINGLES.map((item) => ({ session: item.session, gen: item.gen })),
+  ];
+  const multis: { session: SessionScope; gen: GeneratorFn }[] = [
+    ...MULTI_SELECT_GENERATORS.map((m) => ({ session: m.session, gen: m.gen })),
+    ...EXTRA_TOPIC_MULTIS.map((item) => ({ session: item.session, gen: item.gen })),
+  ];
+  return { singles, multis };
 }

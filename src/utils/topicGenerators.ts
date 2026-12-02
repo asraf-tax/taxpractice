@@ -2264,6 +2264,351 @@ export const EXTRA_TOPIC_SINGLES: TaggedGenerator[] = [
       );
     },
   },
+
+  // =========================================================
+  // BEFORE LINE 1 (FORM 1099-K) MICRO-TOPIC GENERATORS
+  // =========================================================
+  {
+    topic: 'business-1099nec-k',
+    session: 'Schedule 1',
+    gen: (uid) => {
+      const name = pick(NAMES);
+      const bizSales = randInt(4000, 14000, 1000);
+      const txnCount = randInt(35, 110, 15);
+      return buildQuestion(
+        uid,
+        'Schedule 1',
+        'Before Line 1 · 1099-K Threshold vs Taxable Income',
+        `In 2026, ${name} sold handmade items online for ${fmt(bizSales)} across ${txnCount} transactions through a payment app (so NO Form 1099-K was issued under the 2026 >$20,000 AND >200 transactions rule). How is the ${fmt(bizSales)} treated?`,
+        `২০২৬ সালে ${name} পেমেন্ট অ্যাপের মাধ্যমে ${txnCount}টি লেনদেনে ${fmt(bizSales)}-এর পণ্য বিক্রি করেছেন (> $20,000 ও > ২০০ লেনদেন সীমার নিচে থাকায় Form 1099-K ইস্যু হয়নি)। এই ${fmt(bizSales)} কীভাবে রিপোর্ট হবে?`,
+        [
+          {
+            textEn: 'Still fully taxable business income on Schedule C (Schedule 1 Line 3) — no Form 1099-K does NOT make income tax-free',
+            textBn: 'Schedule C (Schedule 1 Line 3)-এ সম্পূর্ণ করযোগ্য ব্যবসার আয় — Form 1099-K না আসলেও আয় করমুক্ত হয় না',
+            isCorrect: true,
+          },
+          {
+            textEn: 'Tax-free because 2026 sales under $20,000 do not require reporting',
+            textBn: '২০২৬-এ $20,000-এর নিচে হওয়ায় সম্পূর্ণ করমুক্ত',
+            isCorrect: false,
+          },
+          {
+            textEn: 'Enter in Schedule 1 Before Line 1 adjustment box to subtract all $0 tax',
+            textBn: 'Schedule 1 Before Line 1 ঘরে বসিয়ে $0 করে দেবেন',
+            isCorrect: false,
+          },
+          {
+            textEn: 'Report on Form 1040 Line 1b',
+            textBn: 'Form 1040 Line 1b-তে বসবে',
+            isCorrect: false,
+          },
+        ],
+        `Answer: Even when no Form 1099-K is issued (under the restored 2026 >$20,000 AND >200 transactions reporting threshold), business sales of ${fmt(bizSales)} remain taxable on Schedule C (Line 3).`,
+        `উত্তর: ২০২৬-এ 1099-K সীমা ($20,000+ ও ২০০+ লেনদেন)-এর নিচে থাকলে ফর্ম না আসলেও ব্যবসার ${fmt(bizSales)} আয় Schedule C-তে করযোগ্য।`,
+        'Remind clients that reporting thresholds (1099-K / 1099-NEC) determine form issuance, NOT whether income is taxable.',
+        'ক্লায়েন্টকে বুঝিয়ে বলুন: 1099-K না আসা মানেই আয় করমুক্ত হওয়া নয়।'
+      );
+    },
+  },
+  {
+    topic: 'business-1099nec-k',
+    session: 'Schedule 1',
+    gen: (uid) => {
+      const name = pick(NAMES);
+      const errAmt = randInt(800, 3200, 400);
+      const personalLossSale = randInt(600, 1800, 200);
+      const adjustTotal = errAmt + personalLossSale;
+      return buildQuestion(
+        uid,
+        'Schedule 1',
+        'Before Line 1 · Adjustment Purpose',
+        `${name} received a Form 1099-K containing ${fmt(errAmt)} included in error (friend split rent) and ${fmt(personalLossSale)} from selling a personal couch bought for $2,600. Where do you enter ${fmt(adjustTotal)}, and is it a tax loss deduction?`,
+        `${name}-এর Form 1099-K-তে বন্ধুর ভাড়ার ভুল টাকা ${fmt(errAmt)} এবং $2,600-এ কেনা ব্যক্তিগত সোফা লসে ${fmt(personalLossSale)}-এ বিক্রির টাকা এসেছে। এই ${fmt(adjustTotal)} কোথায় বসবে এবং এটি কি কোনো লস ডিডাকশন?`,
+        [
+          {
+            textEn: 'Enter in Schedule 1 "Before Line 1" Form 1099-K adjustment area; it is an offset only, NOT a deduction for personal losses',
+            textBn: 'Schedule 1 "Before Line 1" 1099-K সমন্বয় ঘরে বসবে; এটি শুধু অফসেট, কোনো লস ডিডাকশন নয়',
+            isCorrect: true,
+          },
+          {
+            textEn: 'Enter on Schedule 1 Line 8a as a negative Net Operating Loss deduction',
+            textBn: 'Schedule 1 Line 8a-তে NOL লস ডিডাকশন হিসেবে বসবে',
+            isCorrect: false,
+          },
+          {
+            textEn: 'Enter on Schedule C and claim the personal furniture loss as cost of goods sold',
+            textBn: 'Schedule C-তে দিয়ে সোফার লস ব্যবসার খরচ দেখাবেন',
+            isCorrect: false,
+          },
+          {
+            textEn: 'Ignore Form 1099-K completely on the return when any part is erroneous',
+            textBn: 'ভুল টাকা থাকলে পুরো 1099-K রিটার্ন থেকেই বাদ দেবেন',
+            isCorrect: false,
+          },
+        ],
+        `Answer: Enter ${fmt(adjustTotal)} in the Schedule 1 Before Line 1 adjustment area (for erroneous 1099-K amounts and proceeds from personal items sold at a loss). It offsets the 1099-K so it isn't taxed, and is NOT a deductible personal loss.`,
+        `উত্তর: ভুল টাকা ও লসে বিক্রি হওয়া ব্যক্তিগত জিনিসের মূল্য Schedule 1-এর Before Line 1 ঘরে সমন্বয় হিসেবে বসবে; এটি কোনো লস ডিডাকশন নয়।`,
+        'Use ProSeries Schedule 1 top Form 1099-K adjustment line only for errors and personal-loss sales.',
+        'ProSeries-এ Schedule 1-এর উপরের Before Line 1 ঘরে শুধু ভুল বা ব্যক্তিগত লসের 1099-K অঙ্ক দেবেন।'
+      );
+    },
+  },
+  {
+    topic: 'business-1099nec-k',
+    session: 'Schedule 1',
+    gen: (uid) => {
+      const name = pick(NAMES);
+      const nec = randInt(5000, 12000, 1000);
+      const kOverlap = nec;
+      const extraPersonal = randInt(900, 2100, 300);
+      return buildQuestion(
+        uid,
+        'Schedule 1',
+        'Before Line 1 · 1099-K + 1099-NEC Double-Count',
+        `Freelancer ${name} billed a client ${fmt(nec)} (paid via PayPal/Stripe), so ${name} got BOTH a Form 1099-NEC for ${fmt(nec)} AND a Form 1099-K for ${fmt(kOverlap + extraPersonal)} (including ${fmt(extraPersonal)} error). If you enter ${fmt(nec)} on Schedule C, how do you handle the overlapping ${fmt(kOverlap)}?`,
+        `ফ্রিল্যান্সার ${name} পেমেন্ট অ্যাপের মাধ্যমে ${fmt(nec)} নেওয়ায় একই কাজের জন্য Form 1099-NEC (${fmt(nec)}) ও Form 1099-K (${fmt(kOverlap + extraPersonal)}, যার ${fmt(extraPersonal)} ভুল) দুটোই পেয়েছেন। Schedule C-তে ${fmt(nec)} দিলে ওভারল্যাপ করা ${fmt(kOverlap)} কীভাবে সামলাবেন?`,
+        [
+          {
+            textEn: `Do NOT double-count ${fmt(kOverlap)} into Schedule C; reconcile bookkeeping and adjust the ${fmt(extraPersonal)} error in Before Line 1`,
+            textBn: `Schedule C-তে ${fmt(kOverlap)} দুবার নেবেন না; বুককিপিং মিলিয়ে শুধু ভুল ${fmt(extraPersonal)} Before Line 1-এ সমন্বয় করবেন`,
+            isCorrect: true,
+          },
+          {
+            textEn: `Report BOTH ${fmt(nec)} + ${fmt(kOverlap)} = ${fmt(nec * 2)} on Schedule C so IRS forms match`,
+            textBn: `ফর্ম মেলাতে Schedule C-তে ${fmt(nec * 2)} দুবারই যোগ করুন`,
+            isCorrect: false,
+          },
+          {
+            textEn: `Ignore Form 1099-NEC and report only on Schedule 1 Line 8z`,
+            textBn: `1099-NEC বাদ দিয়ে Schedule 1 Line 8z-এ দিন`,
+            isCorrect: false,
+          },
+          {
+            textEn: `Report the entire ${fmt(kOverlap + extraPersonal)} on Schedule 1 Line 1`,
+            textBn: `পুরোটা Schedule 1 Line 1-এ বসান`,
+            isCorrect: false,
+          },
+        ],
+        `Answer: Never double-count income reported on both 1099-NEC and 1099-K. Reconcile gross receipts to true ${fmt(nec)} business income on Schedule C and use Before Line 1 for the ${fmt(extraPersonal)} erroneous amount.`,
+        `উত্তর: একই আয় 1099-NEC ও 1099-K দুটোতেই থাকলে কখনোই দুবার গণনা করবেন না; প্রকৃত আয় Schedule C-তে ও ভুল অংশ Before Line 1-এ দেবেন।`,
+        'Always reconcile 1099-K + 1099-NEC against accounting records before filing Schedule C.',
+        'Schedule C চূড়ান্ত করার আগে বুককিপিংয়ের সাথে 1099-K ও 1099-NEC অবশ্যই মিলিয়ে নেবেন।'
+      );
+    },
+  },
+  {
+    topic: 'business-1099nec-k',
+    session: 'Schedule 1',
+    gen: (uid) => {
+      const name = pick(NAMES);
+      const kTotal = randInt(21000, 32000, 1000);
+      const errSplit = randInt(2000, 5000, 1000);
+      const personalLoss = randInt(1000, 3000, 500);
+      const bizPart = kTotal - errSplit - personalLoss;
+      return buildQuestion(
+        uid,
+        'Schedule 1',
+        'Before Line 1 · Mixed 1099-K Breakdown Math',
+        `${name} received a ${fmt(kTotal)} Form 1099-K composed of: ${fmt(errSplit)} roommate utility splits (error), ${fmt(personalLoss)} selling personal furniture at a loss, and ${fmt(bizPart)} side-hustle sales. How much goes into Schedule 1 Before Line 1 adjustment vs Schedule C gross receipts?`,
+        `${name}-এর ${fmt(kTotal)}-এর Form 1099-K-তে রয়েছে: রুমমেটের ইউটিলিটি শেয়ার ${fmt(errSplit)} (ভুল), লোকসানে ব্যক্তিগত আসবাব বিক্রি ${fmt(personalLoss)} এবং সাইড-ব্যবসা বিক্রি ${fmt(bizPart)}। Before Line 1 সমন্বয়ে কত আর Schedule C-তে কত যাবে?`,
+        [
+          {
+            textEn: `Before Line 1 Adjustment = ${fmt(errSplit + personalLoss)}; Schedule C Gross = ${fmt(bizPart)}`,
+            textBn: `Before Line 1 সমন্বয় = ${fmt(errSplit + personalLoss)}; Schedule C আয় = ${fmt(bizPart)}`,
+            isCorrect: true,
+          },
+          {
+            textEn: `Before Line 1 Adjustment = $0; Schedule C Gross = ${fmt(kTotal)}`,
+            textBn: `Before Line 1 = $0; Schedule C = ${fmt(kTotal)}`,
+            isCorrect: false,
+          },
+          {
+            textEn: `Before Line 1 Adjustment = ${fmt(errSplit)}; Schedule C Gross = ${fmt(bizPart + personalLoss)}`,
+            textBn: `Before Line 1 = ${fmt(errSplit)}; Schedule C = ${fmt(bizPart + personalLoss)}`,
+            isCorrect: false,
+          },
+          {
+            textEn: `Before Line 1 Adjustment = ${fmt(kTotal)}; Schedule C Gross = $0`,
+            textBn: `Before Line 1 = ${fmt(kTotal)}; Schedule C = $0`,
+            isCorrect: false,
+          },
+        ],
+        `Answer: Before Line 1 = ${fmt(errSplit)} (error) + ${fmt(personalLoss)} (personal item sold at loss) = ${fmt(errSplit + personalLoss)}. Remaining ${fmt(bizPart)} side-hustle sales go on Schedule C (Line 3).`,
+        `উত্তর: ভুল ${fmt(errSplit)} + ব্যক্তিগত লসে বিক্রি ${fmt(personalLoss)} = ${fmt(errSplit + personalLoss)} যাবে Before Line 1-এ; আর প্রকৃত ব্যবসার ${fmt(bizPart)} যাবে Schedule C-তে।`,
+        'Break every mixed Form 1099-K into 3 buckets: (1) Error/Personal Loss -> Before Line 1; (2) Personal Gain -> Form 8949; (3) Business -> Schedule C.',
+        'মিশ্র 1099-K-কে ৩ ভাগে ভাগ করুন: ভুল/লস -> Before Line 1; ব্যক্তিগত লাভ -> 8949; ব্যবসা -> Schedule C।'
+      );
+    },
+  },
+
+  // =========================================================
+  // FUTA / SUTA / FORM 940 MICRO-TOPIC GENERATORS
+  // =========================================================
+  {
+    topic: 'payroll-eftps',
+    session: 'Payroll',
+    gen: (uid) => {
+      const empCount = randInt(2, 8, 1);
+      const salary = randInt(28000, 52000, 4000);
+      const totalFuta = empCount * 42;
+      return buildQuestion(
+        uid,
+        'Payroll',
+        'FUTA · Multi-Employee Annual Max Math',
+        `A business has ${empCount} full-time employees who each earn ${fmt(salary)} in 2026 (no SUTA credit reduction). How much total annual FUTA tax (0.6% on first $7,000 per employee) must the EMPLOYER pay on Form 940, and how much is withheld from employees?`,
+        `একটি কোম্পানিতে ${empCount} জন ফুল-টাইম কর্মচারী আছেন, প্রত্যেকে ২০২৬-এ ${fmt(salary)} বেতন পান। নিয়োগকর্তাকে মোট কত FUTA (প্রথম $7,000-এ ০.৬%) Form 940-তে দিতে হবে এবং কর্মচারীর বেতন থেকে কত কাটা হবে?`,
+        [
+          {
+            textEn: `Employer pays ${fmt(totalFuta)} (${empCount} × $42 max); Employee pays $0 (FUTA is employer-only)`,
+            textBn: `নিয়োগকর্তা দেবেন ${fmt(totalFuta)} (${empCount} × $42 সর্বোচ্চ); কর্মচারী $0 (FUTA শুধু নিয়োগকর্তার)`,
+            isCorrect: true,
+          },
+          {
+            textEn: `Employer pays ${fmt(totalFuta)} AND employees also have ${fmt(totalFuta)} withheld`,
+            textBn: `নিয়োগকর্তা ${fmt(totalFuta)} দেবেন এবং কর্মচারীর থেকেও ${fmt(totalFuta)} কাটা হবে`,
+            isCorrect: false,
+          },
+          {
+            textEn: `Employer pays ${fmt(Math.round(empCount * salary * 0.006))} (0.6% on full wages with no cap)`,
+            textBn: `কোনো সীমা ছাড়া পুরো বেতনের ০.৬% হিসেবে ${fmt(Math.round(empCount * salary * 0.006))}`,
+            isCorrect: false,
+          },
+          {
+            textEn: `Employer pays ${fmt(empCount * 54)} ($9,000 wage base)`,
+            textBn: `নিয়োগকর্তা দেবেন ${fmt(empCount * 54)} ($9,000 সীমায়)`,
+            isCorrect: false,
+          },
+        ],
+        `Answer: Employer pays ${fmt(totalFuta)} (${empCount} × $7,000 × 0.6% = ${empCount} × $42). Employees pay $0 toward FUTA.`,
+        `উত্তর: নিয়োগকর্তা দেবেন ${fmt(totalFuta)} (${empCount} × $42); কর্মচারীর কাছ থেকে FUTA কাটা যায় না ($0)।`,
+        'FUTA caps at $7,000 per employee ($42/year at 0.6%) and is NEVER withheld from employee paychecks.',
+        'প্রতি কর্মচারীর প্রথম $7,000 বেতনেই FUTA ($42 সর্বোচ্চ) শেষ হয়ে যায় এবং কর্মচারী থেকে কাটা হয় না।'
+      );
+    },
+  },
+  {
+    topic: 'payroll-eftps',
+    session: 'Payroll',
+    gen: (uid) => {
+      const name = pick(NAMES);
+      const q1Wages = randInt(3500, 5500, 500);
+      const q2Wages = randInt(3500, 5500, 500);
+      const remFutaBase = 7000 - q1Wages;
+      const q2Futa = Number((remFutaBase * 0.006).toFixed(2));
+      return buildQuestion(
+        uid,
+        'Payroll',
+        'FUTA · Mid-Year $7,000 Wage Base Cutoff',
+        `New hire ${name} earned ${fmt(q1Wages)} in Q1 2026 and ${fmt(q2Wages)} in Q2 2026. Remember FUTA (0.6%) applies only to the first $7,000 of annual wages per employee. How much FUTA tax does the employer owe specifically on ${name}'s Q2 wages?`,
+        `নতুন কর্মী ${name} Q1-এ ${fmt(q1Wages)} এবং Q2-তে ${fmt(q2Wages)} আয় করেছেন। FUTA (০.৬%) শুধু প্রথম $7,000-এর ওপর বসে। শুধু Q2 বেতনের ওপর নিয়োগকর্তার FUTA ট্যাক্স কত হবে?`,
+        [
+          {
+            textEn: `$${q2Futa.toFixed(2)} (only the remaining ${fmt(remFutaBase)} in Q2 reaches the $7,000 FUTA cap)`,
+            textBn: `$${q2Futa.toFixed(2)} (Q2-র শুধু বাকি ${fmt(remFutaBase)}-এ $7,000 FUTA সীমা পূর্ণ হয়)`,
+            isCorrect: true,
+          },
+          {
+            textEn: `$${(q2Wages * 0.006).toFixed(2)} (0.6% on full Q2 wages ${fmt(q2Wages)})`,
+            textBn: `$${(q2Wages * 0.006).toFixed(2)} (পুরো Q2 বেতনের ০.৬%)`,
+            isCorrect: false,
+          },
+          {
+            textEn: '$42.00 again in Q2',
+            textBn: 'Q2-তেও আবার $42.00',
+            isCorrect: false,
+          },
+          {
+            textEn: '$0 — FUTA only applies to Q1 wages',
+            textBn: '$0 — FUTA শুধু Q1-এ হয়',
+            isCorrect: false,
+          },
+        ],
+        `Answer: $${q2Futa.toFixed(2)}. After ${fmt(q1Wages)} in Q1, only $7,000 − ${fmt(q1Wages)} = ${fmt(remFutaBase)} of Q2 wages remains under the $7,000 FUTA cap (${fmt(remFutaBase)} × 0.6% = $${q2Futa.toFixed(2)}). Once YTD hits $7,000, FUTA stops for the rest of 2026.`,
+        `উত্তর: $${q2Futa.toFixed(2)}। Q1-এ ${fmt(q1Wages)} যাওয়ার পর Q2-তে আর শুধু ${fmt(remFutaBase)} পর্যন্ত ০.৬% FUTA হবে ($7,000 পূর্ণ হলে বাকি বছর $0)।`,
+        'Track YTD wages per employee: FUTA stops at $7,000 (while SUTA stops at the state base, e.g., $9,000 in Texas).',
+        'প্রতি কর্মীর YTD আয় দেখুন: $7,000 হলে FUTA বন্ধ, আর Texas-এ $9,000 হলে SUTA বন্ধ হয়।'
+      );
+    },
+  },
+  {
+    topic: 'payroll-eftps',
+    session: 'Payroll',
+    gen: (uid) => {
+      const contractorPay = randInt(5000, 15000, 2500);
+      return buildQuestion(
+        uid,
+        'Payroll',
+        'FUTA · Form 940 Deadline & Contractor Rule',
+        `A business has W-2 employees plus an independent contractor paid ${fmt(contractorPay)} in 2026. Which form reports annual FUTA tax, when is the 2026 return due, and are contractor payments included in FUTA wages?`,
+        `একটি প্রতিষ্ঠানে W-2 কর্মীর পাশাপাশি এক কন্ট্রাক্টরকে ২০২৬-এ ${fmt(contractorPay)} দেওয়া হয়েছে। বাৎসরিক FUTA কোন ফর্মে জমা হয়, এর ২০২৬ ডেডলাইন কবে এবং কন্ট্রাক্টরের টাকা কি FUTA-তে যুক্ত হবে?`,
+        [
+          {
+            textEn: 'Form 940, due February 1, 2027 (Jan 31 is Sunday); contractor 1099-NEC payments have $0 FUTA',
+            textBn: 'Form 940, ডেডলাইন February 1, 2027 (৩১ জানু রোববার হওয়ায়); কন্ট্রাক্টরের টাকায় $0 FUTA',
+            isCorrect: true,
+          },
+          {
+            textEn: 'Form 941 quarterly, due April 15, 2027; include contractor payments in FUTA',
+            textBn: 'Form 941, ডেডলাইন April 15, 2027; কন্ট্রাক্টরের টাকাও FUTA-তে ধরতে হয়',
+            isCorrect: false,
+          },
+          {
+            textEn: 'Form W-3, due March 31, 2027; contractors pay 0.6% FUTA themselves',
+            textBn: 'Form W-3, ডেডলাইন March 31, 2027',
+            isCorrect: false,
+          },
+          {
+            textEn: 'Schedule C, due October 15, 2027',
+            textBn: 'Schedule C, ডেডলাইন October 15, 2027',
+            isCorrect: false,
+          },
+        ],
+        `Answer: Report annual FUTA on Form 940 (2026 return due Feb 1, 2027 since Jan 31, 2027 falls on Sunday). True 1099-NEC independent contractors are NOT subject to FUTA or SUTA.`,
+        `উত্তর: বাৎসরিক FUTA জমার ফর্ম হলো Form 940 (ডেডলাইন Feb 1, 2027) এবং কন্ট্রাক্টরের পেমেন্টে কোনো FUTA/SUTA নেই।`,
+        'Remember all Form 940 vs Form 941 vs W-3 distinctions before year-end payroll close.',
+        'বছর শেষে Form 940 (FUTA), Form 941 (FIT+FICA) ও W-3 (SSA) আলাদা রাখুন।'
+      );
+    },
+  },
+  {
+    topic: 'payroll-eftps',
+    session: 'Payroll',
+    gen: (uid) => {
+      return buildQuestion(
+        uid,
+        'Payroll',
+        'FUTA · 6.0% Statutory vs 0.6% After SUTA Credit',
+        `Why does the 2026 Payroll sheet show FUTA as "0.6% after credit" ($42 max per employee on $7,000), and how does that relate to SUTA?`,
+        `২০২৬ পেরোল শিটে কেন FUTA হারকে "0.6% after credit" (প্রতি কর্মচারী $7,000-এ সর্বোচ্চ $42) বলা হয়েছে এবং SUTA-র সাথে এর সম্পর্ক কী?`,
+        [
+          {
+            textEn: 'Paying state unemployment tax (SUTA) on time grants up to a 5.4% credit against the 6.0% FUTA rate, lowering net FUTA to 0.6%',
+            textBn: 'সময়মতো স্টেট SUTA দিলে ৬.০% FUTA থেকে ৫.৪% ক্রেডিট পাওয়া যায়, ফলে প্রকৃত FUTA হার দাঁড়ায় ০.৬%',
+            isCorrect: true,
+          },
+          {
+            textEn: 'FUTA is 0.6% because employees pay the other 5.4%',
+            textBn: 'কর্মচারীরা বাকি ৫.৪% দেয় বলে নিয়োগকর্তার জন্য ০.৬%',
+            isCorrect: false,
+          },
+          {
+            textEn: 'States like Texas have 0% SUTA so FUTA is 0% there too',
+            textBn: 'Texas-এ SUTA না থাকায় FUTA-ও ০%',
+            isCorrect: false,
+          },
+          {
+            textEn: 'SUTA replaces FUTA completely after Q1',
+            textBn: 'প্রথম কোয়ার্টারের পর SUTA-ই FUTA-কে বাদ করে দেয়',
+            isCorrect: false,
+          },
+        ],
+        `Answer: Timely SUTA payments earn the standard 5.4% FUTA tax credit, dropping statutory 6.0% down to the net 0.6% rate ($7,000 × 0.6% = $42 max). Both FUTA (Form 940) and SUTA exist in every state (e.g., Texas SUTA wage base is $9,000).`,
+        `উত্তর: সময়মতো SUTA পরিশোধ করলে ৬.০% FUTA থেকে ৫.৪% ছাড় পাওয়া যায়, তাই প্রকৃত FUTA হার হয় ০.৬% ($42)। আর প্রতিটি স্টেটেই SUTA থাকে।`,
+        'Verify SUTA filings are paid on time so the client keeps the full 5.4% FUTA credit on Form 940.',
+        'Form 940-এ ০.৬% হার বজায় রাখতে স্টেট SUTA সময়মতো জমা নিশ্চিত করুন।'
+      );
+    },
+  },
 ];
 
 export const EXTRA_TOPIC_MULTIS: TaggedGenerator[] = [
@@ -2829,6 +3174,116 @@ export const EXTRA_TOPIC_MULTIS: TaggedGenerator[] = [
         'উত্তর: QCD, RMD, PSO, ITIN, ATIN, PTIN, QSS, CTC, ODC এবং ECI—প্রতিটির পূর্ণরূপ ও ব্যবহার সঠিকভাবে মেলানো আছে।',
         'Review the A–Z Acronyms table whenever an unfamiliar tax abbreviation appears on a client slip.',
         'ক্লায়েন্টের কাগজে কোনো সংক্ষিপ্ত রূপ দেখলেই Tricks & Tables-এর A–Z Acronyms তালিকা থেকে মিলিয়ে নিন।'
+      );
+    },
+  },
+
+  // Before Line 1 (Form 1099-K) Multi-Select
+  {
+    topic: 'business-1099nec-k',
+    session: 'Schedule 1',
+    gen: (uid) => {
+      const numCorrect = Math.random() > 0.5 ? 2 : 3;
+      const correctPool = [
+        {
+          textEn: 'Schedule 1 Before Line 1 enters Form 1099-K amounts included in error OR proceeds from personal items sold at a loss',
+          textBn: 'Schedule 1 Before Line 1-এ ভুলবশত আসা 1099-K অথবা লোকসানে ব্যক্তিগত জিনিস বিক্রির টাকা বসে',
+        },
+        {
+          textEn: 'The Before Line 1 entry is an adjustment offset only—it is NOT a tax deduction for personal losses',
+          textBn: 'Before Line 1 এন্ট্রিটি কোনো লস ডিডাকশন নয়—এটি কেবল ভুল/ব্যক্তিগত লস অফসেট করে',
+        },
+        {
+          textEn: 'In 2026, federal Form 1099-K reporting threshold restored to >$20,000 AND >200 transactions (though business sales under it remain taxable)',
+          textBn: '২০২৬-এ 1099-K সীমা >$20,000 ও >২০০ লেনদেন (তবে সীমার নিচের ব্যবসা আয়ও করযোগ্য)',
+        },
+        {
+          textEn: 'Personal items sold at a GAIN on 1099-K produce taxable capital gain (Form 8949/Sch D), while business income goes to Schedule C',
+          textBn: 'ব্যক্তিগত জিনিস লাভে বিক্রি করলে Form 8949/Sch D-তে করযোগ্য লাভ হয়, আর ব্যবসার আয় যায় Schedule C-তে',
+        },
+      ];
+      const distractorPool = [
+        {
+          textEn: 'Always dump 100% of Form 1099-K onto Schedule C even when it duplicates Form 1099-NEC or personal repayments',
+          textBn: 'ব্যক্তিগত টাকা বা 1099-NEC থাকলেও পুরো 1099-K সবসময় Schedule C-তে দিতে হয়',
+        },
+        {
+          textEn: 'Selling a personal sofa at a loss creates a deductible ordinary business loss on Schedule 1 Line 8a',
+          textBn: 'ব্যক্তিগত সোফা লসে বিক্রি করলে Schedule 1 Line 8a-তে ব্যবসার লস কাটা যায়',
+        },
+        {
+          textEn: 'Online business sales under the $20,000 1099-K threshold are completely tax-free in 2026',
+          textBn: '$20,000 সীমার নিচে থাকা সব অনলাইন ব্যবসার আয় ২০২৬-এ করমুক্ত',
+        },
+      ];
+      return buildMultiQuestion(
+        uid,
+        'Schedule 1',
+        'Multi-Select · Before Line 1 (Form 1099-K)',
+        'Reviewing Schedule 1 "Before Line 1" (Form 1099-K Adjustment Area), which statements are TRUE? Select all that apply.',
+        'Schedule 1 "Before Line 1" (Form 1099-K সমন্বয় অংশ) সম্পর্কে নিচের কোন বক্তব্যগুলো সঠিক? সবগুলো সিলেক্ট করুন।',
+        correctPool,
+        distractorPool,
+        numCorrect,
+        'Answer: Before Line 1 removes erroneous 1099-K amounts and personal items sold at a loss (not a personal-loss deduction); 2026 threshold is >$20,000 & >200 txns; personal gains go to Form 8949/Sch D; and business receipts go to Schedule C without double-counting 1099-NEC.',
+        'উত্তর: Before Line 1 ভুল 1099-K ও ব্যক্তিগত লস অফসেট করে (ডিডাকশন নয়), ২০২৬ সীমা >$20,000 ও >২০০ লেনদেন, লাভ হলে Form 8949 এবং ব্যবসা হলে Schedule C।',
+        'Keep receipts/basis notes in ProSeries whenever entering Before Line 1 adjustments.',
+        'Before Line 1 সমন্বয় করার সময় কেনা দামের প্রমাণ সংরক্ষণে রাখুন।'
+      );
+    },
+  },
+
+  // FUTA / Form 940 Multi-Select
+  {
+    topic: 'payroll-eftps',
+    session: 'Payroll',
+    gen: (uid) => {
+      const numCorrect = Math.random() > 0.5 ? 2 : 3;
+      const correctPool = [
+        {
+          textEn: 'FUTA is strictly employer-only (NEVER withheld from employees) at 0.6% after credit on first $7,000 per employee ($42 max)',
+          textBn: 'FUTA শুধু নিয়োগকর্তা দেয় (কর্মচারীর বেতন থেকে কাটা হয় না): প্রথম $7,000-এ ০.৬% (সর্বোচ্চ $42)',
+        },
+        {
+          textEn: 'Annual FUTA is reported on Form 940 (2026 return due February 1, 2027 because Jan 31 falls on Sunday)',
+          textBn: 'বাৎসরিক FUTA জমা হয় Form 940-তে (২০২৬-এর ডেডলাইন February 1, 2027)',
+        },
+        {
+          textEn: 'Timely state SUTA payments provide the 5.4% credit reducing statutory 6.0% FUTA down to 0.6%',
+          textBn: 'সময়মতো স্টেট SUTA দিলে ৬.০% FUTA থেকে ৫.৪% ক্রেডিট পেয়ে হার ০.৬% হয়',
+        },
+        {
+          textEn: 'True 1099-NEC independent contractors incur $0 FUTA and $0 SUTA, while every state has SUTA (TX $9,000 wage base)',
+          textBn: 'স্বাধীন কন্ট্রাক্টরে $0 FUTA/$0 SUTA, আর প্রতিটি স্টেটেই SUTA প্রযোজ্য (Texas-এ $9,000 সীমা)',
+        },
+      ];
+      const distractorPool = [
+        {
+          textEn: 'FUTA is split 50/50 between employee and employer up to the $184,500 wage base',
+          textBn: 'FUTA কর্মচারী ও নিয়োগকর্তা ৫০/৫০ ভাগ করে $184,500 পর্যন্ত দেন',
+        },
+        {
+          textEn: 'FUTA tax is reported quarterly on Form 941 alongside employee federal income tax withholding',
+          textBn: 'FUTA প্রতি কোয়ার্টারে Form 941-এর ভেতরেই রিপোর্ট করা হয়',
+        },
+        {
+          textEn: 'States without personal income tax (such as Texas) are also exempt from SUTA unemployment tax',
+          textBn: 'Texas-এর মতো স্টেটে ইনকাম ট্যাক্স না থাকায় SUTA-ও নেই',
+        },
+      ];
+      return buildMultiQuestion(
+        uid,
+        'Payroll',
+        'Multi-Select · FUTA, Form 940 & SUTA',
+        'Auditing 2026 FUTA (Federal Unemployment Tax Act) and SUTA compliance, which statements are TRUE? Select all that apply.',
+        '২০২৬ FUTA ও SUTA নিয়ম সম্পর্কে নিচের কোন বক্তব্যগুলো সঠিক? সঠিক সবগুলো সিলেক্ট করুন।',
+        correctPool,
+        distractorPool,
+        numCorrect,
+        'Answer: FUTA is employer-only at 0.6% after the 5.4% SUTA credit on the first $7,000/employee ($42/year max), filed annually on Form 940 (due Feb 1, 2027); contractors incur $0 FUTA; and every state has SUTA (Texas $9,000 base).',
+        'উত্তর: FUTA শুধু নিয়োগকর্তার ($7,000-এ ০.৬% = $42), ফর্ম হলো Form 940 (Feb 1, 2027), SUTA সব স্টেটে আছে (Texas $9,000), এবং কন্ট্রাক্টরে FUTA নেই।',
+        'Verify YTD wages stop computing FUTA at $7,000 per employee and SUTA at the state wage base.',
+        'প্রতি কর্মীর $7,000 হলে FUTA এবং স্টেট সীমা (যেমন TX $9,000) হলে SUTA থামে কি না দেখুন।'
       );
     },
   },

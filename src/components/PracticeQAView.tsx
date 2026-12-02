@@ -10,6 +10,7 @@ import {
   RefreshCw,
   Search,
   Send,
+  Sparkles,
   Target,
   XCircle,
 } from 'lucide-react';
@@ -19,6 +20,11 @@ import {
   TOPIC_FOCUS_OPTIONS,
   TopicFocus,
 } from '../utils/scenarioGenerator';
+import {
+  generateCustomKeywordTest,
+  inspectCustomKeyword,
+  QUICK_MICRO_TOPICS,
+} from '../utils/customKeywordExam';
 
 interface PracticeQAViewProps {
   showBengali: boolean;
@@ -48,6 +54,9 @@ export default function PracticeQAView({ showBengali }: PracticeQAViewProps) {
 
   const [sessionFilter, setSessionFilter] = useState<SessionFilter>('All');
   const [topicFocus, setTopicFocus] = useState<TopicFocus>('all');
+  const [customKeywordInput, setCustomKeywordInput] = useState<string>('');
+  const [activeCustomQuery, setActiveCustomQuery] = useState<string>('');
+  const [customError, setCustomError] = useState<string>('');
   const [testLength, setTestLength] = useState<TestLength>(15);
   const [testNumber, setTestNumber] = useState<number>(1);
   const [testQuestions, setTestQuestions] = useState<PracticeQA[]>(() =>
@@ -71,6 +80,42 @@ export default function PracticeQAView({ showBengali }: PracticeQAViewProps) {
 
   const activeTopicMeta = TOPIC_FOCUS_OPTIONS.find((t) => t.id === topicFocus);
 
+  const liveKeywordReport = useMemo(
+    () => inspectCustomKeyword(customKeywordInput),
+    [customKeywordInput]
+  );
+
+  const startCustomKeywordExam = (query: string, nextLength: TestLength = testLength) => {
+    const clean = query.trim();
+    if (!clean) return;
+    if (seenSignaturesRef.current.size > 5000) {
+      seenSignaturesRef.current.clear();
+    }
+    const { questions } = generateCustomKeywordTest(
+      clean,
+      nextLength,
+      seenSignaturesRef.current
+    );
+    if (questions.length === 0) {
+      setCustomError(
+        `No matching tax/payroll rules found for "${clean}". Try W-2, FUTA, Before Line 1, 1099-G, 1099-C, Gambling, HSA, or ITIN.`
+      );
+      return;
+    }
+    setCustomError('');
+    setCustomKeywordInput(clean);
+    setActiveCustomQuery(clean);
+    setTestQuestions(questions);
+    setTestLength(nextLength);
+    setTestNumber((n) => n + 1);
+    setAnswers({});
+    setExamSubmitted(false);
+    setReviewFilter('all');
+    setRevealedIds({});
+    setCurrentIndex(0);
+    setSearchQuery('');
+  };
+
   const startNewTest = (
     nextLength: TestLength,
     nextScope: SessionFilter,
@@ -80,6 +125,8 @@ export default function PracticeQAView({ showBengali }: PracticeQAViewProps) {
       seenSignaturesRef.current.clear();
     }
     const fresh = generatePracticeTest(nextLength, nextScope, seenSignaturesRef.current, nextTopic);
+    setActiveCustomQuery('');
+    setCustomError('');
     setTestQuestions(fresh);
     setTestLength(nextLength);
     setSessionFilter(nextScope);
@@ -193,7 +240,9 @@ export default function PracticeQAView({ showBengali }: PracticeQAViewProps) {
         <div className="space-y-1.5">
           <p className="text-xs font-medium tracking-wide text-slate-500">
             Test #{testNumber} · {testLength} Randomized Scenarios ({multiSelectCount} Multi-Select) ·{' '}
-            {topicFocus !== 'all' && activeTopicMeta
+            {activeCustomQuery
+              ? `Custom Keyword Focus: "${activeCustomQuery}" (Across Matched Sheets)`
+              : topicFocus !== 'all' && activeTopicMeta
               ? `Topic Focus: ${activeTopicMeta.labelEn}`
               : 'Sessions 04, 05, Schedule 1 & Payroll'}
           </p>
@@ -203,8 +252,9 @@ export default function PracticeQAView({ showBengali }: PracticeQAViewProps) {
           {showBengali && (
             <p className="max-w-3xl text-sm leading-relaxed text-slate-600">
               সবগুলো ({testLength}টি) প্রশ্নের উত্তর সিলেক্ট করে শেষে একসাথে <strong>Submit Exam</strong>{' '}
-              দিন (মাঝে মাঝে কিছু প্রশ্নে একাধিক সঠিক উত্তর থাকতে পারে)—অথবা নিচের <strong>Topic Focus</strong>{' '}
-              থেকে নির্দিষ্ট একটি টপিক (যেমন <code>Form 1099-G</code>) বেছে শুধু তার ওপর ১৫/২০ প্রশ্নের আলাদা টেস্ট দিন।
+              দিন — অথবা নিচে <strong>Topic Focus</strong> বা <strong>Custom Micro-Topic Search</strong> দিয়ে{' '}
+              <code>Before Line 1</code>, <code>FUTA</code>, বা <code>W-2</code> (সব ৪টি শিট মিলিয়ে) যেকোনো নির্দিষ্ট
+              বিষয়ের ওপর ১৫/২০ প্রশ্নের আলাদা পরীক্ষা দিন।
             </p>
           )}
         </div>
@@ -225,7 +275,11 @@ export default function PracticeQAView({ showBengali }: PracticeQAViewProps) {
           </div>
           <button
             type="button"
-            onClick={() => startNewTest(testLength, sessionFilter, topicFocus)}
+            onClick={() =>
+              activeCustomQuery
+                ? startCustomKeywordExam(activeCustomQuery, testLength)
+                : startNewTest(testLength, sessionFilter, topicFocus)
+            }
             className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-sky-600 px-4 py-2 text-xs font-medium text-white hover:bg-sky-700 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600"
           >
             <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
@@ -281,7 +335,11 @@ export default function PracticeQAView({ showBengali }: PracticeQAViewProps) {
                 <button
                   key={len}
                   type="button"
-                  onClick={() => startNewTest(len, sessionFilter, topicFocus)}
+                  onClick={() =>
+                    activeCustomQuery
+                      ? startCustomKeywordExam(activeCustomQuery, len)
+                      : startNewTest(len, sessionFilter, topicFocus)
+                  }
                   className={`min-h-[36px] rounded-md px-3 py-1.5 font-mono-tabular text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                     testLength === len
                       ? 'bg-slate-900 text-white'
@@ -301,7 +359,7 @@ export default function PracticeQAView({ showBengali }: PracticeQAViewProps) {
                   type="button"
                   onClick={() => startNewTest(testLength, tab, 'all')}
                   className={`min-h-[36px] rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
-                    topicFocus === 'all' && sessionFilter === tab
+                    !activeCustomQuery && topicFocus === 'all' && sessionFilter === tab
                       ? 'bg-sky-600 text-white'
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
@@ -387,7 +445,7 @@ export default function PracticeQAView({ showBengali }: PracticeQAViewProps) {
             </select>
           </div>
 
-          {topicFocus !== 'all' && activeTopicMeta && (
+          {!activeCustomQuery && topicFocus !== 'all' && activeTopicMeta && (
             <div className="flex items-center gap-2">
               <span className="text-xs font-medium text-sky-700">
                 100% focused ({testLength} Qs · varied patterns)
@@ -401,6 +459,98 @@ export default function PracticeQAView({ showBengali }: PracticeQAViewProps) {
               </button>
             </div>
           )}
+        </div>
+
+        {/* Cross-Sheet Custom Micro-Topic / Keyword Exam Builder */}
+        <div className="space-y-2.5 border-t border-slate-100 pt-2.5">
+          <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                startCustomKeywordExam(customKeywordInput, testLength);
+              }}
+              className="flex flex-1 flex-wrap items-center gap-2"
+            >
+              <label
+                htmlFor="custom-keyword-exam-input"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 whitespace-nowrap"
+              >
+                <Sparkles className="h-3.5 w-3.5 text-amber-600" aria-hidden="true" />
+                Custom Micro-Topic / Cross-Sheet Exam:
+              </label>
+              <input
+                id="custom-keyword-exam-input"
+                type="text"
+                value={customKeywordInput}
+                onChange={(e) => {
+                  setCustomKeywordInput(e.target.value);
+                  setCustomError('');
+                }}
+                placeholder="Type any exact line, form, or topic (e.g. Before Line 1, FUTA, W-2, 1099-C, Gambling)..."
+                className="min-w-[230px] flex-1 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-sky-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-600/20"
+              />
+              <button
+                type="submit"
+                disabled={!customKeywordInput.trim() || liveKeywordReport.totalPatternCount === 0}
+                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500 whitespace-nowrap shrink-0"
+              >
+                Start {testLength}Q Custom Exam
+              </button>
+              {activeCustomQuery && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCustomKeywordInput('');
+                    startNewTest(testLength, 'All', 'all');
+                  }}
+                  className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 whitespace-nowrap"
+                >
+                  Clear Custom Exam
+                </button>
+              )}
+            </form>
+
+            {customKeywordInput.trim() && (
+              <div className="text-xs">
+                {liveKeywordReport.totalPatternCount > 0 ? (
+                  <span className="font-medium text-emerald-700">
+                    Matched across: {liveKeywordReport.matchedSessions.join(' · ')} ({liveKeywordReport.totalPatternCount} patterns)
+                  </span>
+                ) : (
+                  <span className="font-medium text-rose-600">
+                    No match found — try W-2, FUTA, Before Line 1, 1099-G, Gambling, Crypto, HSA
+                  </span>
+                )}
+              </div>
+            )}
+          </div>
+
+          {customError && (
+            <p className="text-xs font-medium text-rose-600">{customError}</p>
+          )}
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-[11px] font-medium text-slate-500 mr-1">
+              Quick Micro-Topics:
+            </span>
+            {QUICK_MICRO_TOPICS.map((chip) => {
+              const isSelected = activeCustomQuery.toLowerCase() === chip.query.toLowerCase();
+              return (
+                <button
+                  key={chip.query}
+                  type="button"
+                  onClick={() => startCustomKeywordExam(chip.query, testLength)}
+                  className={`rounded-md border px-2.5 py-1 text-[11px] font-medium transition-colors whitespace-nowrap ${
+                    isSelected
+                      ? 'border-amber-400 bg-amber-50 text-amber-900'
+                      : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 hover:bg-slate-100'
+                  }`}
+                >
+                  {chip.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
 
