@@ -12,8 +12,14 @@ import { SESSION_05_SECTIONS } from '../data/session05Data';
 import { SESSIONS_01_02_03_TOPICS } from '../data/sessions010203Data';
 import {
   AUDIT_CORRECTIONS,
+  CRITICAL_CASES,
   MASTER_MATRIX_ROWS,
 } from '../data/taxatlas/auditAndCases';
+import {
+  AUDIT_CORRECTIONS_EN,
+  CRITICAL_CASES_EN,
+  MATRIX_NOTES_EN,
+} from '../data/taxatlas/auditAndCasesEn';
 import { TAX_NODES } from '../data/taxatlas/taxKnowledgeGraph';
 import {
   GeneratorFn,
@@ -271,25 +277,31 @@ function buildKnowledgeCards(): KnowledgeCard[] {
     });
   }
 
-  // 5. Form 1040 & IRS Mastery: Knowledge Nodes, IRS Audits & Decision Matrix Rows
+  // 5. Form 1040 & IRS Mastery: Knowledge Nodes, IRS Audits, Critical Cases & Decision Matrix Rows
   for (const node of Object.values(TAX_NODES)) {
-    const rawFacts = [node.summaryBn, ...node.keyRules].filter((f) => f && f.length >= 12);
-    const facts = rawFacts.map((f) => `${node.titleEn} (${node.irsRef}): ${f}`);
+    const rawFactsBn = [node.summaryBn, ...node.keyRules].filter((f) => f && f.length >= 12);
+    const docsStr = node.documentsRequired.join(', ');
+    const factsEn = [
+      `Key benchmark for ${node.titleEn} (${node.irsRef}): ${node.shortMetric}.`,
+      `Required documents for ${node.titleEn}: ${docsStr}.`,
+      ...(node.crossLinks.length > 0
+        ? [`Linked rules for ${node.titleEn}: ${node.crossLinks.map((cl) => cl.label).join('; ')}.`]
+        : []),
+    ];
     cards.push({
       id: `atlas-node-${node.id}`,
       session: 'Form 1040 & IRS',
       refLabel: `IRS Reference · ${node.irsRef} (${node.shortMetric})`,
       titleEn: `${node.titleEn} (${node.shortMetric})`,
       titleBn: node.titleBn,
-      ruleEn: facts[0] ?? `${node.titleEn}: ${node.summaryBn}`,
+      ruleEn: factsEn[0],
       ruleBn: `${node.titleBn}: ${node.summaryBn}`,
-      extraFactsEn: facts,
-      extraFactsBn: rawFacts.map((f) => `${node.titleBn}: ${f}`),
-      exampleEn: node.practicalExample,
+      extraFactsEn: factsEn,
+      extraFactsBn: rawFactsBn.map((f) => `${node.titleBn}: ${f}`),
       exampleBn: node.practicalExample,
-      reviewEn: node.preparerTrap,
+      reviewEn: `Verify ${docsStr} for ${node.titleEn} (${node.shortMetric}) under ${node.irsRef}.`,
       reviewBn: node.preparerTrap,
-      softwareTipEn: `Trap to avoid: ${node.preparerTrap} Required docs: ${node.documentsRequired.join(', ')}.`,
+      softwareTipEn: `In tax prep, verify ${node.titleEn} (${node.shortMetric}) under ${node.irsRef} and collect ${docsStr}.`,
       softwareTipBn: `সতর্কতা: ${node.preparerTrap}`,
       searchBlob: [
         node.id,
@@ -310,24 +322,31 @@ function buildKnowledgeCards(): KnowledgeCard[] {
   }
 
   for (const audit of AUDIT_CORRECTIONS) {
+    const en = AUDIT_CORRECTIONS_EN[audit.id];
+    const cleanTopicBn = audit.topicBn.replace(/^[০-৯]+\.\s*/, '');
     cards.push({
       id: `atlas-audit-${audit.id}`,
       session: 'Form 1040 & IRS',
       refLabel: `IRS Rule Audit · ${audit.irsRef}`,
-      titleEn: `${audit.topicBn} (${audit.severity})`,
-      titleBn: audit.topicBn,
-      ruleEn: `${audit.irsRef}: ${audit.irsCorrectionBn}`,
-      ruleBn: audit.irsCorrectionBn,
-      extraFactsEn: [`${audit.irsRef}: ${audit.irsCorrectionBn}`, audit.whyItMattersBn],
-      extraFactsBn: [audit.irsCorrectionBn, audit.whyItMattersBn],
-      exampleEn: `Common Pitfall: ${audit.userNoteQuote}`,
-      exampleBn: `সাধারণ ভুল: ${audit.userNoteQuote}`,
-      reviewEn: audit.whyItMattersBn,
+      titleEn: en?.topicEn ?? audit.irsRef,
+      titleBn: cleanTopicBn,
+      ruleEn: en ? `${audit.irsRef}: ${en.correctOptionEn}` : audit.irsRef,
+      ruleBn: en?.correctOptionBn ?? audit.irsCorrectionBn,
+      extraFactsEn: en ? [en.correctOptionEn, en.explanationEn] : [],
+      extraFactsBn: [en?.correctOptionBn ?? audit.irsCorrectionBn, audit.whyItMattersBn],
+      exampleEn: en?.questionEn,
+      exampleBn: en?.questionBnClean ?? audit.userNoteQuote,
+      reviewEn: en?.explanationEn ?? audit.irsRef,
       reviewBn: audit.whyItMattersBn,
-      softwareTipEn: `${audit.whyItMattersBn} (${audit.irsRef})`,
+      softwareTipEn: en ? `${en.tipEn} (${audit.irsRef})` : audit.irsRef,
       softwareTipBn: `${audit.whyItMattersBn} (${audit.irsRef})`,
       searchBlob: [
         audit.id,
+        en?.topicEn ?? '',
+        en?.questionEn ?? '',
+        en?.correctOptionEn ?? '',
+        en?.explanationEn ?? '',
+        en?.tipEn ?? '',
         audit.topicBn,
         audit.severity,
         audit.userNoteQuote,
@@ -340,8 +359,49 @@ function buildKnowledgeCards(): KnowledgeCard[] {
     });
   }
 
+  for (const c of CRITICAL_CASES) {
+    const en = CRITICAL_CASES_EN[c.id];
+    if (!en) continue;
+    const cleanTitleEn = c.titleEn.replace(/^Case \d+(?:\s*\([^)]+\))?:\s*/i, '');
+    const cleanTitleBn = c.titleBn.replace(/^কেস [০-৯]+(?:\s*\([^)]+\))?:\s*/, '');
+    const formsStr = c.formsRequired.join(', ');
+    const correctOptEn = en.optionsEn[c.correctIndex] ?? '';
+    const correctOptBn = c.options[c.correctIndex] ?? '';
+    cards.push({
+      id: `atlas-case-${c.id}`,
+      session: 'Form 1040 & IRS',
+      refLabel: `IRS Case · ${c.formsRequired[0] ?? 'Form 1040'}`,
+      titleEn: cleanTitleEn,
+      titleBn: cleanTitleBn,
+      ruleEn: correctOptEn,
+      ruleBn: correctOptBn,
+      extraFactsEn: [correctOptEn, en.deepExplanationEn],
+      extraFactsBn: [correctOptBn, c.deepExplanationBn],
+      exampleEn: `${en.factsEn.join(' ')} ${en.questionEn}`,
+      exampleBn: `${c.clientFactsBn.join(' ')} ${c.questionBn}`,
+      reviewEn: en.deepExplanationEn,
+      reviewBn: c.deepExplanationBn,
+      softwareTipEn: `Verify ${formsStr}: ${en.deepExplanationEn}`,
+      softwareTipBn: `ফর্ম যাচাই (${formsStr}): ${c.deepExplanationBn}`,
+      searchBlob: [
+        c.id,
+        cleanTitleEn,
+        en.factsEn.join(' '),
+        en.questionEn,
+        correctOptEn,
+        en.deepExplanationEn,
+        formsStr,
+        ...c.connectedDomains,
+        c.linkedNodeId,
+      ]
+        .join(' | ')
+        .toLowerCase(),
+    });
+  }
+
   for (const row of MASTER_MATRIX_ROWS) {
     const matrixLine = `Single: ${row.single} | MFJ: ${row.mfj} | MFS: ${row.mfs} | HOH: ${row.hoh} | QSS: ${row.qss}`;
+    const noteEn = MATRIX_NOTES_EN[row.id] ?? matrixLine;
     cards.push({
       id: `atlas-matrix-${row.id}`,
       session: 'Form 1040 & IRS',
@@ -350,9 +410,11 @@ function buildKnowledgeCards(): KnowledgeCard[] {
       titleBn: row.dimensionBn,
       ruleEn: `${row.dimension} — ${matrixLine}`,
       ruleBn: `${row.dimensionBn} — ${row.preparerNoteBn}`,
-      extraFactsEn: [matrixLine, row.preparerNoteBn],
+      extraFactsEn: noteEn !== matrixLine ? [matrixLine, noteEn] : [matrixLine],
       extraFactsBn: [row.preparerNoteBn, matrixLine],
-      softwareTipEn: row.preparerNoteBn,
+      reviewEn: noteEn,
+      reviewBn: row.preparerNoteBn,
+      softwareTipEn: noteEn,
       softwareTipBn: row.preparerNoteBn,
       searchBlob: [
         row.id,
@@ -364,6 +426,7 @@ function buildKnowledgeCards(): KnowledgeCard[] {
         row.mfs,
         row.hoh,
         row.qss,
+        noteEn,
         row.preparerNoteBn,
       ]
         .join(' | ')
@@ -616,19 +679,17 @@ function pickDistinctDistractors(
   const nonMatched = shuffle(allCards.filter((c) => !matchedIds.has(c.id)));
   const matchedFallback = shuffle(allCards.filter((c) => matchedIds.has(c.id)));
 
-  // First pass matches script (English-with-English / Bengali-with-Bengali); second pass allows any script
-  for (const requireMatchingScript of [true, false]) {
-    for (const pool of [nonMatched, matchedFallback]) {
-      for (const c of pool) {
-        const picked = extractor(c);
-        const en = picked.en;
-        if (!en || en.length < 6 || en.length > 220) continue;
-        if (requireMatchingScript && hasBengaliScript(en) !== targetHasBengali) continue;
-        if (used.has(en.toLowerCase())) continue;
-        used.add(en.toLowerCase());
-        out.push({ en, bn: picked.bn || en });
-        if (out.length >= count) return out;
-      }
+  // Never allow Bengali script into English options when target is English
+  for (const pool of [nonMatched, matchedFallback]) {
+    for (const c of pool) {
+      const picked = extractor(c);
+      const en = picked.en;
+      if (!en || en.length < 6 || en.length > 220) continue;
+      if (!targetHasBengali && hasBengaliScript(en)) continue;
+      if (used.has(en.toLowerCase())) continue;
+      used.add(en.toLowerCase());
+      out.push({ en, bn: picked.bn || en });
+      if (out.length >= count) return out;
     }
   }
   return out;
@@ -716,7 +777,7 @@ function synthesizeCardGenerators(matchedCards: KnowledgeCard[]): {
     });
 
     // Pattern C: Example / Practical Case
-    if (card.exampleEn && card.exampleEn.length > 20) {
+    if (card.exampleEn && card.exampleEn.length > 20 && !hasBengaliScript(card.exampleEn)) {
       singles.push((uid) => {
         const correctTextEn = `${card.refLabel}: ${card.ruleEn}`;
         const correctTextBn = `${card.refLabel}: ${card.ruleBn}`;
@@ -742,8 +803,8 @@ function synthesizeCardGenerators(matchedCards: KnowledgeCard[]): {
           id: uid,
           session: card.session,
           topicTag: `${card.refLabel} · Case Application`,
-          questionEn: `Consider this case: "${card.exampleEn}" Which rule & placement applies?`,
-          questionBn: `এই উদাহরণটি দেখুন: "${card.exampleBn ?? card.exampleEn}" — এখানে কোন নিয়ম ও লাইন প্রযোজ্য?`,
+          questionEn: `Case (${card.titleEn}): ${card.exampleEn} — Which rule and form placement applies?`,
+          questionBn: `উদাহরণ (${card.titleBn}): ${card.exampleBn ?? card.exampleEn} — এখানে কোন নিয়ম ও ফর্ম প্রযোজ্য?`,
           options: opts.map((o, idx) => ({
             label: labels[idx],
             textEn: o.textEn,
@@ -828,18 +889,14 @@ function synthesizeCardGenerators(matchedCards: KnowledgeCard[]): {
         const pickedTrue = shuffle(activeFactPool).slice(0, numCorrect);
         const pickedWrong: { en: string; bn: string }[] = [];
         const used = new Set(pickedTrue.map((t) => t.en.toLowerCase()));
-        for (const requireMatchingScript of [true, false]) {
-          for (const pool of [unrelatedCards, KNOWLEDGE_CARDS]) {
-            for (const uc of shuffle(pool)) {
-              if (used.has(uc.ruleEn.toLowerCase())) continue;
-              if (uc.ruleEn.length < 16 || uc.ruleEn.length > 220) continue;
-              if (requireMatchingScript && hasBengaliScript(uc.ruleEn) !== expectBengaliScript) {
-                continue;
-              }
-              used.add(uc.ruleEn.toLowerCase());
-              pickedWrong.push({ en: uc.ruleEn, bn: uc.ruleBn });
-              if (pickedWrong.length >= 4 - numCorrect) break;
-            }
+        for (const pool of [unrelatedCards, KNOWLEDGE_CARDS]) {
+          for (const uc of shuffle(pool)) {
+            if (used.has(uc.ruleEn.toLowerCase())) continue;
+            if (uc.ruleEn.length < 16 || uc.ruleEn.length > 220) continue;
+            if (!expectBengaliScript && hasBengaliScript(uc.ruleEn)) continue;
+            if (expectBengaliScript && !hasBengaliScript(uc.ruleEn)) continue;
+            used.add(uc.ruleEn.toLowerCase());
+            pickedWrong.push({ en: uc.ruleEn, bn: uc.ruleBn });
             if (pickedWrong.length >= 4 - numCorrect) break;
           }
           if (pickedWrong.length >= 4 - numCorrect) break;

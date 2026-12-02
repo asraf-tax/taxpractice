@@ -1512,7 +1512,7 @@ const SESSION_04_GENERATORS: GeneratorFn[] = [
         { textEn: item.wrong2, textBn: item.wrong2, isCorrect: false },
         { textEn: item.wrong3, textBn: item.wrong3, isCorrect: false },
       ],
-      `Answer: ${item.abbr} = ${item.full}. (${item.meaningBn})`,
+      `Answer: ${item.abbr} stands for ${item.full}.`,
       `উত্তর: ${item.abbr}-এর পূর্ণরূপ হলো ${item.full}। ${item.meaningBn}`,
       'Distinguish 1040-NR ECI/NEC from 1099-NEC, and verify ITIN (W-7) vs ATIN (W-7A) vs PTIN.',
       '1040-NR-এর ECI/NEC এবং ITIN/ATIN/PTIN-এর পূর্ণরূপ ও ফর্ম মনে রাখুন।'
@@ -2587,7 +2587,7 @@ const SCHEDULE_1_GENERATORS: GeneratorFn[] = [
         { textEn: item.wrong2, textBn: item.wrong2, isCorrect: false },
         { textEn: item.wrong3, textBn: item.wrong3, isCorrect: false },
       ],
-      `Answer: ${item.abbr} = ${item.full}. (${item.meaningBn})`,
+      `Answer: ${item.abbr} stands for ${item.full}.`,
       `উত্তর: ${item.abbr}-এর পূর্ণরূপ হলো ${item.full}। ${item.meaningBn}`,
       'For 2026 Schedule 1 Line 8o, remember GILTI became NCTI (Net CFC Tested Income) and the old QBAI return was removed.',
       '২০২৬-এ Line 8o-তে GILTI বদলে NCTI হয়েছে এবং পুরনো QBAI রিটার্ন বাদ দেওয়া হয়েছে।'
@@ -3202,7 +3202,7 @@ const PAYROLL_GENERATORS: GeneratorFn[] = [
         { textEn: item.wrong2, textBn: item.wrong2, isCorrect: false },
         { textEn: item.wrong3, textBn: item.wrong3, isCorrect: false },
       ],
-      `Answer: ${item.abbr} = ${item.full}. (${item.meaningBn})`,
+      `Answer: ${item.abbr} stands for ${item.full}.`,
       `উত্তর: ${item.abbr}-এর পূর্ণরূপ হলো ${item.full}। ${item.meaningBn}`,
       'Always keep FUTA (federal $7k) vs SUTA (state, TX $9k) vs FICA (SS + Medicare) vs FIT clearly separated.',
       'FUTA (ফেডারেল $7k), SUTA (স্টেট), FICA (SS+Medicare) এবং FIT-এর পার্থক্য ও পূর্ণরূপ মনে রাখুন।'

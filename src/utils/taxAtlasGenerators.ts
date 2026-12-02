@@ -3,6 +3,11 @@ import {
   CRITICAL_CASES,
   MASTER_MATRIX_ROWS,
 } from '../data/taxatlas/auditAndCases';
+import {
+  AUDIT_CORRECTIONS_EN,
+  CRITICAL_CASES_EN,
+  MATRIX_NOTES_EN,
+} from '../data/taxatlas/auditAndCasesEn';
 import { GeneratorFn } from './topicGenerators';
 
 const LABELS = ['A', 'B', 'C', 'D'];
@@ -21,31 +26,39 @@ function pick<T>(arr: T[]): T {
 }
 
 const CASE_GENERATORS: GeneratorFn[] = CRITICAL_CASES.map((c) => (uid) => {
+  const en = CRITICAL_CASES_EN[c.id];
   const tagged = c.options.map((opt, idx) => ({
-    text: opt,
+    textEn: en?.optionsEn[idx] ?? opt,
+    textBn: opt,
     isCorrect: idx === c.correctIndex,
   }));
   const shuffled = shuffle(tagged);
   const correctIdx = shuffled.findIndex((o) => o.isCorrect);
-  const factsJoined = c.clientFactsBn.join(' ');
   const formsStr = c.formsRequired.join(', ');
+
+  const factsEn = en ? en.factsEn.join(' ') : c.titleEn;
+  const questionTextEn = en ? `${factsEn} ${en.questionEn}` : c.titleEn;
+  const questionTextBn = `${c.clientFactsBn.join(' ')} ${c.questionBn}`;
+
+  const correctAnsEn = en?.optionsEn[c.correctIndex] ?? c.options[c.correctIndex];
+  const explanationEn = en?.deepExplanationEn ?? `Review ${formsStr}.`;
 
   return {
     id: uid,
     session: 'Form 1040 & IRS',
     topicTag: `IRS Case · ${c.difficulty} · ${c.formsRequired[0] ?? 'Form 1040'}`,
-    questionEn: `${c.titleEn} [${c.difficulty} · Forms: ${formsStr}] — Facts: ${factsJoined} | Question: ${c.questionBn}`,
-    questionBn: `${c.titleBn} — তথ্য: ${factsJoined} — ${c.questionBn}`,
+    questionEn: questionTextEn,
+    questionBn: questionTextBn,
     options: shuffled.map((o, idx) => ({
       label: LABELS[idx],
-      textEn: o.text,
-      textBn: o.text,
+      textEn: o.textEn,
+      textBn: o.textBn,
     })),
     correctIndex: correctIdx,
     isMultiSelect: false,
-    answerEn: `Answer: ${c.options[c.correctIndex]}. ${c.deepExplanationBn} (Forms: ${formsStr})`,
+    answerEn: `Answer: ${correctAnsEn}. ${explanationEn} (Forms: ${formsStr})`,
     answerBn: `উত্তর: ${c.options[c.correctIndex]}। ${c.deepExplanationBn}`,
-    proSeriesTipEn: `Forms & Domains (${c.connectedDomains.join(', ')}): ${formsStr}. Verify linked IRS rules (${c.linkedNodeId}).`,
+    proSeriesTipEn: `Forms to verify (${formsStr}): Check ${c.connectedDomains.join(', ')}.`,
     proSeriesTipBn: `প্রয়োজনীয় ফর্ম (${formsStr}): ${c.connectedDomains.join(', ')} চেক করুন।`,
   };
 });
@@ -63,6 +76,7 @@ const STATUS_META: { key: StatusKey; labelEn: string; labelBn: string }[] = [
 const MATRIX_GENERATORS: GeneratorFn[] = MASTER_MATRIX_ROWS.map((row) => (uid) => {
   const chosenStatus = pick(STATUS_META);
   const correctValue = row[chosenStatus.key];
+  const noteEn = MATRIX_NOTES_EN[row.id] ?? '';
 
   const wrongValues: string[] = [];
   const usedLower = new Set([correctValue.toLowerCase()]);
@@ -108,46 +122,46 @@ const MATRIX_GENERATORS: GeneratorFn[] = MASTER_MATRIX_ROWS.map((row) => (uid) =
     })),
     correctIndex: opts.findIndex((o) => o.isCorrect),
     isMultiSelect: false,
-    answerEn: `Answer for ${chosenStatus.labelEn} (${row.dimension}): ${correctValue}. ${row.preparerNoteBn}`,
+    answerEn: `Answer for ${chosenStatus.labelEn} (${row.dimension}): ${correctValue}.${noteEn ? ` ${noteEn}` : ''}`,
     answerBn: `${chosenStatus.labelBn}-এর উত্তর (${row.dimensionBn}): ${correctValue}। ${row.preparerNoteBn}`,
-    proSeriesTipEn: `Compare all 5 statuses for ${row.dimension}: Single=${row.single} | MFJ=${row.mfj} | MFS=${row.mfs} | HOH=${row.hoh} | QSS=${row.qss}.`,
+    proSeriesTipEn: `Compare all 5 statuses for ${row.dimension}: Single=${row.single} | MFJ=${row.mfj} | MFS=${row.mfs} | HOH=${row.hoh} | QSS=${row.qss}.${noteEn ? ` Key note: ${noteEn}` : ''}`,
     proSeriesTipBn: `সবগুলো স্ট্যাটাসে "${row.dimensionBn}": ${row.preparerNoteBn}`,
   };
 });
 
 const AUDIT_GENERATORS: GeneratorFn[] = AUDIT_CORRECTIONS.map((audit) => (uid) => {
-  const distractors: string[] = [];
-  const used = new Set([audit.irsCorrectionBn.toLowerCase()]);
-  for (const other of shuffle(AUDIT_CORRECTIONS)) {
-    if (other.id === audit.id) continue;
-    if (!used.has(other.irsCorrectionBn.toLowerCase())) {
-      used.add(other.irsCorrectionBn.toLowerCase());
-      distractors.push(other.irsCorrectionBn);
-      if (distractors.length >= 3) break;
-    }
-  }
-
+  const en = AUDIT_CORRECTIONS_EN[audit.id];
   const opts = shuffle([
-    { text: audit.irsCorrectionBn, isCorrect: true },
-    ...distractors.map((d) => ({ text: d, isCorrect: false })),
+    {
+      textEn: en?.correctOptionEn ?? audit.irsCorrectionBn,
+      textBn: en?.correctOptionBn ?? audit.irsCorrectionBn,
+      isCorrect: true,
+    },
+    ...(en?.distractors ?? []).slice(0, 3).map((d) => ({
+      textEn: d.en,
+      textBn: d.bn,
+      isCorrect: false,
+    })),
   ]);
 
   return {
     id: uid,
     session: 'Form 1040 & IRS',
     topicTag: `IRS Audit Fix · ${audit.irsRef}`,
-    questionEn: `IRS Rule Audit [${audit.severity} · ${audit.irsRef}] — ${audit.topicBn}. Preparer pitfall: "${audit.userNoteQuote}" Which IRS correction is accurate?`,
-    questionBn: `IRS অডিট সতর্কতা (${audit.irsRef}) — ${audit.topicBn}। সাধারণ ভুল: "${audit.userNoteQuote}" — সঠিক IRS নিয়ম কোনটি?`,
+    questionEn: en?.questionEn ?? `What is the accurate IRS rule under ${audit.irsRef}?`,
+    questionBn: en?.questionBnClean ?? `${audit.topicBn} — সঠিক IRS নিয়ম কোনটি?`,
     options: opts.map((o, idx) => ({
       label: LABELS[idx],
-      textEn: o.text,
-      textBn: o.text,
+      textEn: o.textEn,
+      textBn: o.textBn,
     })),
     correctIndex: opts.findIndex((o) => o.isCorrect),
     isMultiSelect: false,
-    answerEn: `IRS Correction (${audit.irsRef}): ${audit.irsCorrectionBn} | Why it matters: ${audit.whyItMattersBn}`,
-    answerBn: `সঠিক IRS নিয়ম (${audit.irsRef}): ${audit.irsCorrectionBn} | গুরুত্ব: ${audit.whyItMattersBn}`,
-    proSeriesTipEn: `${audit.whyItMattersBn} (Ref: ${audit.irsRef})`,
+    answerEn: en
+      ? `IRS Rule (${audit.irsRef}): ${en.correctOptionEn} ${en.explanationEn}`
+      : `IRS Rule (${audit.irsRef})`,
+    answerBn: `সঠিক IRS নিয়ম (${audit.irsRef}): ${(en?.correctOptionBn ?? audit.irsCorrectionBn).replace(/।+$/, '')}। গুরুত্ব: ${audit.whyItMattersBn}`,
+    proSeriesTipEn: en ? `${en.tipEn} (Ref: ${audit.irsRef})` : `Ref: ${audit.irsRef}`,
     proSeriesTipBn: `${audit.whyItMattersBn} (সূত্র: ${audit.irsRef})`,
   };
 });

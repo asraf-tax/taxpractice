@@ -2294,13 +2294,13 @@ export const EXTRA_TOPIC_SINGLES: TaggedGenerator[] = [
         `Which tax/payroll acronym stands for "${item.full}"?`,
         `"${item.full}"—এর সংক্ষিপ্ত রূপ (Acronym) নিচের কোনটি?`,
         [
-          { textEn: `${item.abbr} (${item.descBn})`, textBn: `${item.abbr} — ${item.descBn}`, isCorrect: true },
+          { textEn: item.abbr, textBn: `${item.abbr} — ${item.descBn}`, isCorrect: true },
           { textEn: item.wrong1, textBn: item.wrong1, isCorrect: false },
           { textEn: item.wrong2, textBn: item.wrong2, isCorrect: false },
           { textEn: item.wrong3, textBn: item.wrong3, isCorrect: false },
         ],
-        `Answer: ${item.abbr} stands for ${item.full} (${item.descBn}).`,
-        `উত্তর: "${item.full}"-এর সংক্ষিপ্ত রূপ হলো ${item.abbr}।`,
+        `Answer: ${item.abbr} stands for ${item.full}.`,
+        `উত্তর: "${item.full}"-এর সংক্ষিপ্ত রূপ হলো ${item.abbr} (${item.descBn})।`,
         'Check the A–Z Acronyms Glossary in Tricks & Tables for every abbreviation across all 5 sheets.',
         '৫টি শিটের সব পূর্ণরূপ একসাথে দেখতে Tricks & Tables-এর A–Z Acronyms গ্লসারি দেখুন।'
       );

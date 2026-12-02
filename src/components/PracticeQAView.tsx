@@ -689,12 +689,12 @@ export default function PracticeQAView({ showBengali }: PracticeQAViewProps) {
               </p>
             )}
 
-            <div className="space-y-2">
-              <p className="text-base font-semibold leading-relaxed text-slate-900">
+            <div className="space-y-2.5">
+              <p className="text-[15px] font-semibold leading-relaxed text-slate-900">
                 Q: {currentQ.questionEn}
               </p>
               {showBengali && (
-                <p className="text-sm leading-relaxed text-slate-700">
+                <p className="border-l-2 border-sky-200 pl-3 text-sm leading-relaxed text-slate-700">
                   প্রশ্ন: {currentQ.questionBn}
                 </p>
               )}

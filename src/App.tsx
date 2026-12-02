@@ -12,6 +12,8 @@ import TricksAndTablesView from './components/TricksAndTablesView';
 import Schedule1Part1View from './components/Schedule1Part1View';
 import PayrollView from './components/PayrollView';
 import Sessions010203View from './components/Sessions010203View';
+import { PWAInstallButton } from './components/PWAInstallButton';
+import { OfflineIndicator } from './components/OfflineIndicator';
 
 type ActiveTab =
   | 'practice-qa'
@@ -40,16 +42,16 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] text-slate-900">
-      {/* Top Bar: 3-zone contract (Brand wordmark — 5 nav links — 1 primary action) */}
+      {/* Top Bar: 3-zone contract (Brand wordmark — nav links — primary actions) */}
       <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-[1280px] items-center justify-between gap-8 px-4 py-3.5 sm:px-6">
+        <div className="mx-auto flex max-w-[1280px] items-center justify-between gap-3 px-4 py-3 sm:gap-6 sm:px-6 sm:py-3.5">
           <a
             href="#practice-qa"
             onClick={(e) => {
               e.preventDefault();
               setActiveTab('practice-qa');
             }}
-            className="font-display text-base font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 sm:text-lg"
+            className="font-display text-sm font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 sm:text-lg"
           >
             Form 1040 · Tax Year 2026
           </a>
@@ -74,11 +76,12 @@ export default function App() {
             })}
           </nav>
 
-          <div className="shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
+            <PWAInstallButton showBengali={showBengali} />
             <button
               type="button"
               onClick={() => setShowBengali((prev) => !prev)}
-              className="min-h-[40px] rounded-lg bg-slate-900 px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-slate-800 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600"
+              className="min-h-[40px] rounded-lg bg-slate-900 px-3 py-2 text-xs font-medium text-white transition-colors hover:bg-slate-800 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 sm:px-4"
             >
               {showBengali ? 'English + বাংলা' : 'English Only'}
             </button>
@@ -122,6 +125,8 @@ export default function App() {
           <span>Prepared from Sessions 01–05, Schedule 1 Part I, Payroll 2026 &amp; Form 1040 IRS Rules</span>
         </div>
       </footer>
+
+      <OfflineIndicator />
     </div>
   );
 }
