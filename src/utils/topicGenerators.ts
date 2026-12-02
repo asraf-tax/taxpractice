@@ -1,0 +1,2835 @@
+import { PracticeQA } from '../data/practiceQuestionsData';
+
+export type SessionScope = 'All' | 'Session 05' | 'Session 04' | 'Schedule 1' | 'Payroll';
+
+export type TopicFocus =
+  | 'all'
+  | '1099-g'
+  | 'w2-earned'
+  | 'int-div-cap'
+  | 'retirement-ssa'
+  | 'filing-dependents'
+  | 'forms-deadlines-tins'
+  | 'business-1099nec-k'
+  | 'sch1-other'
+  | 'payroll-paycheck'
+  | 'payroll-eftps'
+  | 'acronyms';
+
+export interface TopicFocusOption {
+  id: TopicFocus;
+  session: SessionScope;
+  labelEn: string;
+  labelBn: string;
+}
+
+export const TOPIC_FOCUS_OPTIONS: TopicFocusOption[] = [
+  {
+    id: 'all',
+    session: 'All',
+    labelEn: 'All Topics in Scope (Mixed)',
+    labelBn: 'স্কোপের সব টপিক (মিক্সড)',
+  },
+  {
+    id: '1099-g',
+    session: 'Schedule 1',
+    labelEn: 'Form 1099-G (State Refund & Unemployment)',
+    labelBn: 'Form 1099-G (স্টেট রিফান্ড ও বেকার ভাতা)',
+  },
+  {
+    id: 'w2-earned',
+    session: 'Session 05',
+    labelEn: 'W-2 & Earned Income (1040 Lines 1a–1z)',
+    labelBn: 'W-2 ও কর্মসংস্থান আয় (Lines 1a–1z)',
+  },
+  {
+    id: 'int-div-cap',
+    session: 'Session 05',
+    labelEn: '1099-INT, 1099-DIV & Cap Gains (Sch B/D)',
+    labelBn: 'সুদ, লভ্যাংশ ও মূলধনী লাভ (1099-INT/DIV, Sch B/D)',
+  },
+  {
+    id: 'retirement-ssa',
+    session: 'Session 05',
+    labelEn: 'Retirement & Social Security (1099-R / SSA-1099)',
+    labelBn: 'অবসর ও সোশ্যাল সিকিউরিটি (Lines 4–6)',
+  },
+  {
+    id: 'filing-dependents',
+    session: 'Session 04',
+    labelEn: 'Filing Status, Std Deduction & Dependents',
+    labelBn: 'ফাইলিং স্ট্যাটাস, স্ট্যান্ডার্ড ডিডাকশন ও ডিপেন্ডেন্ট',
+  },
+  {
+    id: 'forms-deadlines-tins',
+    session: 'Session 04',
+    labelEn: 'Forms (1040/NR/X), Deadlines, Authority & TINs',
+    labelBn: 'ফর্ম, ডেডলাইন, ট্যাক্স অথরিটি ও TINs',
+  },
+  {
+    id: 'business-1099nec-k',
+    session: 'Schedule 1',
+    labelEn: '1099-NEC, 1099-K, Sch C, Form 4797 & Rental/K-1',
+    labelBn: '1099-NEC, 1099-K, Sch C, 4797 ও রেন্টাল/K-1',
+  },
+  {
+    id: 'sch1-other',
+    session: 'Schedule 1',
+    labelEn: 'Sch 1 Special (Alimony, NOL, Gambling, 1099-C, Crypto, HSA)',
+    labelBn: 'Sch 1 বিশেষ আইটেম (NOL, জুয়া, 1099-C, ক্রিপ্টো, HSA)',
+  },
+  {
+    id: 'payroll-paycheck',
+    session: 'Payroll',
+    labelEn: 'Payroll 2026: Paycheck, Overtime (TT), W-2 Codes & FICA',
+    labelBn: 'Payroll 2026: পে-চেক, ওভারটাইম (TT), W-2 কোড ও FICA',
+  },
+  {
+    id: 'payroll-eftps',
+    session: 'Payroll',
+    labelEn: 'Payroll 2026: EFTPS, Lookback, FUTA/SUTA & Deadlines',
+    labelBn: 'Payroll 2026: EFTPS, লুকব্যাক, FUTA/SUTA ও ডেডলাইন',
+  },
+  {
+    id: 'acronyms',
+    session: 'All',
+    labelEn: 'Full Forms & Acronyms Mastery (All 5 Sheets)',
+    labelBn: 'পূর্ণরূপ ও সংক্ষিপ্ত রূপ (সব শিট মিলিয়ে)',
+  },
+];
+
+export type GeneratorFn = (uid: string) => PracticeQA;
+
+export interface TaggedGenerator {
+  topic: Exclude<TopicFocus, 'all'>;
+  session: Exclude<SessionScope, 'All'>;
+  gen: GeneratorFn;
+}
+
+const NAMES = [
+  'Michael',
+  'Sarah',
+  'David',
+  'Emily',
+  'Robert',
+  'Jennifer',
+  'Christopher',
+  'Amanda',
+  'Daniel',
+  'Jessica',
+  'Matthew',
+  'Ashley',
+  'James',
+  'Lauren',
+  'Andrew',
+  'Rachel',
+  'Mrs. Miller',
+  'Mr. Carter',
+  'Megan',
+  'Brandon',
+];
+
+function randInt(min: number, max: number, step = 1): number {
+  const count = Math.floor((max - min) / step) + 1;
+  return min + Math.floor(Math.random() * count) * step;
+}
+
+function pick<T>(arr: T[]): T {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function fmt(n: number): string {
+  if (n < 0) return `-$${Math.abs(n).toLocaleString()}`;
+  return `$${n.toLocaleString()}`;
+}
+
+interface RawChoice {
+  textEn: string;
+  textBn: string;
+  isCorrect: boolean;
+}
+
+function buildQuestion(
+  id: string,
+  session: Exclude<SessionScope, 'All'>,
+  topicTag: string,
+  questionEn: string,
+  questionBn: string,
+  choices: RawChoice[],
+  answerEn: string,
+  answerBn: string,
+  proSeriesTipEn: string,
+  proSeriesTipBn: string
+): PracticeQA {
+  const unique: RawChoice[] = [];
+  const seen = new Set<string>();
+  for (const c of choices) {
+    if (!seen.has(c.textEn)) {
+      seen.add(c.textEn);
+      unique.push(c);
+    }
+  }
+  const shuffled = [...unique].sort(() => Math.random() - 0.5);
+  const labels = ['A', 'B', 'C', 'D'];
+  const correctIndex = shuffled.findIndex((c) => c.isCorrect);
+
+  return {
+    id,
+    session,
+    topicTag,
+    questionEn,
+    questionBn,
+    options: shuffled.slice(0, 4).map((c, idx) => ({
+      label: labels[idx],
+      textEn: c.textEn,
+      textBn: c.textBn,
+    })),
+    correctIndex: correctIndex >= 0 ? correctIndex : 0,
+    isMultiSelect: false,
+    answerEn,
+    answerBn,
+    proSeriesTipEn,
+    proSeriesTipBn,
+  };
+}
+
+function sampleN<T>(arr: T[], n: number): T[] {
+  return [...arr].sort(() => Math.random() - 0.5).slice(0, n);
+}
+
+function buildMultiQuestion(
+  id: string,
+  session: Exclude<SessionScope, 'All'>,
+  topicTag: string,
+  questionEn: string,
+  questionBn: string,
+  correctPool: { textEn: string; textBn: string }[],
+  distractorPool: { textEn: string; textBn: string }[],
+  numCorrect: 2 | 3,
+  answerEn: string,
+  answerBn: string,
+  proSeriesTipEn: string,
+  proSeriesTipBn: string
+): PracticeQA {
+  const pickedCorrect: RawChoice[] = sampleN(correctPool, numCorrect).map((c) => ({
+    ...c,
+    isCorrect: true,
+  }));
+  const pickedWrong: RawChoice[] = sampleN(distractorPool, 4 - numCorrect).map((d) => ({
+    ...d,
+    isCorrect: false,
+  }));
+  const combined = [...pickedCorrect, ...pickedWrong].sort(() => Math.random() - 0.5);
+  const labels = ['A', 'B', 'C', 'D'];
+  const correctIndices: number[] = [];
+  combined.forEach((c, idx) => {
+    if (c.isCorrect) correctIndices.push(idx);
+  });
+
+  return {
+    id,
+    session,
+    topicTag,
+    questionEn,
+    questionBn,
+    options: combined.map((c, idx) => ({
+      label: labels[idx],
+      textEn: c.textEn,
+      textBn: c.textBn,
+    })),
+    correctIndex: correctIndices[0] ?? 0,
+    correctIndices,
+    isMultiSelect: true,
+    answerEn,
+    answerBn,
+    proSeriesTipEn,
+    proSeriesTipBn,
+  };
+}
+
+export const EXTRA_TOPIC_SINGLES: TaggedGenerator[] = [
+  // =========================================================
+  // 1099-G DEDICATED PATTERNS (9 new + S1-2 = 10 distinct single patterns)
+  // =========================================================
+
+  // G2: Two-Client Side-by-Side Comparison (Standard vs Itemized)
+  {
+    topic: '1099-g',
+    session: 'Schedule 1',
+    gen: (uid) => {
+      const nameA = pick(NAMES.slice(0, 10));
+      const nameB = pick(NAMES.slice(10));
+      const refundA = randInt(500, 1600, 100);
+      const refundB = randInt(700, 2100, 100);
+      return buildQuestion(
+        uid,
+        'Schedule 1',
+        '1099-G · Client Comparison (Line 1)',
+        `Both ${nameA} and ${nameB} received Form 1099-G in 2026 for a 2025 state income tax refund. ${nameA} took the 2025 Standard Deduction (refund ${fmt(refundA)}). ${nameB} itemized on 2025 Schedule A and got a federal tax benefit from deducting state taxes (refund ${fmt(refundB)}). Who reports taxable refund income on Schedule 1 Line 1?`,
+        `${nameA} ও ${nameB} উভয়েই ২০২৬ সালে ২০২৫-এর স্টেট ট্যাক্স রিফান্ড হিসেবে Form 1099-G পেয়েছেন। ${nameA} ২০২৫-এ Standard Deduction নিয়েছিলেন (${fmt(refundA)}), আর ${nameB} Schedule A-তে Itemize করে ট্যাক্স সুবিধা পেয়েছিলেন (${fmt(refundB)})। Schedule 1 Line 1-এ কার রিফান্ড করযোগ্য হতে পারে?`,
+        [
+          {
+            textEn: `Only ${nameB} (${nameA} had no prior federal deduction benefit, so $0 for ${nameA})`,
+            textBn: `শুধু ${nameB}-এর (${nameA} আগের বছর কোনো ফেডারেল ছাড় না পাওয়ায় ${nameA}-এর $0)`,
+            isCorrect: true,
+          },
+          {
+            textEn: `Both ${nameA} and ${nameB} because every Form 1099-G issued is automatically taxable`,
+            textBn: `${nameA} ও ${nameB} উভয়েরই, কারণ 1099-G থাকলে অটো করযোগ্য হয়`,
+            isCorrect: false,
+          },
+          {
+            textEn: `Only ${nameA} (Standard deduction filers must add back state refunds)`,
+            textBn: `শুধু ${nameA}-এর (Standard deduction নিলে রিফান্ড যোগ করতে হয়)`,
+            isCorrect: false,
+          },
+          {
+            textEn: `Neither — state tax refunds go on Form 1040 Line 2b as interest`,
+            textBn: `কারোরই নয় — স্টেট রিফান্ড Form 1040 Line 2b-তে সুদ হিসেবে বসে`,
+            isCorrect: false,
+          },
+        ],
+        `Answer: Only ${nameB}. State tax refunds on Form 1099-G are taxable on Schedule 1 Line 1 ONLY to the extent the prior-year deduction produced a federal income tax benefit.`,
+        `উত্তর: শুধু ${nameB}-এর রিফান্ড করযোগ্য হতে পারে। ${nameA} Standard Deduction নেওয়ায় কোনো ফেডারেল ছাড় পাননি—তাই তাঁর জন্য $0।`,
+        'Check prior-year return filing method first before entering any 1099-G state refund into Line 1.',
+        'Line 1-এ বসানোর আগে গত বছরের রিটার্নে Standard নাকি Itemized ছিল তা মিলিয়ে নিন।'
+      );
+    },
+  },
+
+  // G3: Same-Year 2026 Unemployment Repayment Net Calculation (Line 7)
+  {
+    topic: '1099-g',
+    session: 'Schedule 1',
+    gen: (uid) => {
+      const name = pick(NAMES);
+      const box1 = randInt(4500, 11500, 500);
+      const repaidSameYear = randInt(500, 2000, 250);
+      const net = box1 - repaidSameYear;
+      return buildQuestion(
+        uid,
+        'Schedule 1',
+        '1099-G Box 1 · Same-Year Repayment',
+        `Client ${name} received ${fmt(box1)} of unemployment compensation during 2026 (shown on Form 1099-G, Box 1) and repaid ${fmt(repaidSameYear)} of that 2026 overpayment before December 31, 2026. How much goes on Schedule 1 Line 7?`,
+        `ক্লায়েন্ট ${name} ২০২৬ সালে Form 1099-G Box 1-এ ${fmt(box1)} বেকার ভাতা পেয়েছেন এবং ২০২৬ সালের ভেতরেই ওই ২০২৬ সালের অতিরিক্ত ভাতা থেকে ${fmt(repaidSameYear)} ফেরত দিয়েছেন। Schedule 1 Line 7-এ কত বসবে?`,
+        [
+          {
+            textEn: `${fmt(net)} (net amount after subtracting the same-year 2026 repayment, with the repayment entry completed)`,
+            textBn: `${fmt(net)} (একই বছরের ফেরত টাকা বাদ দিয়ে নিট অঙ্ক, repayment এন্ট্রিসহ)`,
+            isCorrect: true,
+          },
+          {
+            textEn: `${fmt(box1)} — repayments can never reduce Box 1 on Line 7`,
+            textBn: `${fmt(box1)} — ফেরত দিলে কখনোই Box 1 কমানো যায় না`,
+            isCorrect: false,
+          },
+          {
+            textEn: `${fmt(net)} reported on Schedule 1 Line 1`,
+            textBn: `${fmt(net)} বসবে Schedule 1 Line 1-এ`,
+            isCorrect: false,
+          },
+          {
+            textEn: `$0 — unemployment compensation is exempt up to $10,200 in 2026`,
+            textBn: `$0 — ২০২৬-এ বেকার ভাতা $10,200 পর্যন্ত সম্পূর্ণ করমুক্ত`,
+            isCorrect: false,
+          },
+        ],
+        `Answer: ${fmt(net)} on Schedule 1 Line 7. When an unemployment overpayment is BOTH received and repaid during 2026, report the net taxable amount (${fmt(box1)} − ${fmt(repaidSameYear)} = ${fmt(net)}) per Line 7 instructions.`,
+        `উত্তর: Schedule 1 Line 7-এ নিট ${fmt(net)} বসবে। ২০২৬-এর অতিরিক্ত ভাতা ২০২৬-এই ফেরত দিলে নিট অঙ্ক রিপোর্ট করতে হয়।`,
+        'Distinguish same-year 2026 repayments (net on Line 7) from prior-year repayments (separate analysis).',
+        'একই বছরের ফেরত (Line 7-এ নেট) আর আগের বছরের ফেরত (আলাদা বিশ্লেষণ) কখনোই গুলিয়ে ফেলবেন না।'
+      );
+    },
+  },
+
+  // G4: Prior-Year Unemployment Repayment Trap (Line 7)
+  {
+    topic: '1099-g',
+    session: 'Schedule 1',
+    gen: (uid) => {
+      const name = pick(NAMES);
+      const box1 = randInt(5000, 12000, 500);
+      const priorRepaid = randInt(800, 2400, 200);
+      const priorYr = pick([2023, 2024, 2025]);
+      return buildQuestion(
+        uid,
+        'Schedule 1',
+        '1099-G · Prior-Year Repayment Trap',
+        `Client ${name} received ${fmt(box1)} unemployment in 2026 (Form 1099-G Box 1) and also repaid ${fmt(priorRepaid)} in 2026 for ${priorYr} unemployment benefits previously included in ${priorYr} income. Can you simply subtract ${fmt(priorRepaid)} from ${fmt(box1)} on Schedule 1 Line 7?`,
+        `ক্লায়েন্ট ${name} ২০২৬-এ ${fmt(box1)} বেকার ভাতা পেয়েছেন (1099-G Box 1) এবং ${priorYr} সালের আয়ে অন্তর্ভুক্ত হয়েছিল এমন ${fmt(priorRepaid)} ভাতা ২০২৬-এ ফেরত দিয়েছেন। Line 7-এ কি সরাসরি ${fmt(box1)} থেকে ${fmt(priorRepaid)} বিয়োগ করা যাবে?`,
+        [
+          {
+            textEn: 'No — prior-year repayments require separate analysis; do NOT automatically subtract them from 2026 unemployment',
+            textBn: 'না — আগের বছরের ভাতা ফেরত দিলে আলাদা বিশ্লেষণ লাগে; চলতি বছরের আয় থেকে অটো বাদ দেবেন না',
+            isCorrect: true,
+          },
+          {
+            textEn: `Yes — automatically enter ${fmt(box1 - priorRepaid)} on Line 7`,
+            textBn: `হ্যাঁ — সরাসরি ${fmt(box1 - priorRepaid)} Line 7-এ লিখবেন`,
+            isCorrect: false,
+          },
+          {
+            textEn: `Yes — enter -${fmt(priorRepaid)} on Schedule 1 Line 1`,
+            textBn: `হ্যাঁ — Schedule 1 Line 1-এ -${fmt(priorRepaid)} দেবেন`,
+            isCorrect: false,
+          },
+          {
+            textEn: 'Report 1099-G Box 1 unemployment on Form 1040 Line 1a as wages',
+            textBn: '1099-G Box 1-এর বেকার ভাতা Form 1040 Line 1a-তে বেতন হিসেবে বসবে',
+            isCorrect: false,
+          },
+        ],
+        `Answer: No. Repayment in 2026 of benefits included in an earlier year (${priorYr}) requires separate analysis—never automatically subtract prior-year repayments from current-year Line 7 income.`,
+        `উত্তর: না। আগের বছরের (${priorYr}) আয়ে ধরা বেকার ভাতা ২০২৬-এ ফেরত দিলে তা এ বছরের আয় থেকে অটো বিয়োগ করা যাবে না।`,
+        'Verify which tax year the repaid unemployment belonged to before adjusting Line 7.',
+        'ফেরত দেওয়া বেকার ভাতাটি কোন ট্যাক্স ইয়ারের ছিল, তা আগে যাচাই করুন।'
+      );
+    },
+  },
+
+  // G5: Form 1099-G Dual-Purpose Box Routing (Box 1 vs State Refund)
+  {
+    topic: '1099-g',
+    session: 'Schedule 1',
+    gen: (uid) => {
+      const name = pick(NAMES);
+      const unemp = randInt(3200, 8800, 400);
+      const stateRef = randInt(550, 1550, 100);
+      return buildQuestion(
+        uid,
+        'Schedule 1',
+        '1099-G · Line 1 vs Line 7 Routing',
+        `Client ${name} hands you two Form 1099-G slips in 2026: one shows ${fmt(unemp)} in Box 1 (unemployment compensation), and the second shows a ${fmt(stateRef)} taxable state income tax refund (client itemized and got full benefit in 2025). Which Schedule 1 lines do they go on?`,
+        `ক্লায়েন্ট ${name} ২০২৬-এ দুটি Form 1099-G আনলেন: একটিতে Box 1-এ ${fmt(unemp)} বেকার ভাতা, আর অন্যটিতে করযোগ্য স্টেট ট্যাক্স রিফান্ড ${fmt(stateRef)} (২০২৫-এ Itemize করে সুবিধা পেয়েছিলেন)। কোনটা Schedule 1-এর কোন লাইনে যাবে?`,
+        [
+          {
+            textEn: `Taxable State Refund (${fmt(stateRef)}) -> Schedule 1 Line 1; Unemployment (${fmt(unemp)}) -> Schedule 1 Line 7`,
+            textBn: `করযোগ্য স্টেট রিফান্ড (${fmt(stateRef)}) -> Schedule 1 Line 1; বেকার ভাতা (${fmt(unemp)}) -> Schedule 1 Line 7`,
+            isCorrect: true,
+          },
+          {
+            textEn: `Both ${fmt(unemp)} and ${fmt(stateRef)} go together on Schedule 1 Line 1`,
+            textBn: `${fmt(unemp)} ও ${fmt(stateRef)} দুটোই Schedule 1 Line 1-এ বসবে`,
+            isCorrect: false,
+          },
+          {
+            textEn: `Unemployment (${fmt(unemp)}) -> Line 1; State Refund (${fmt(stateRef)}) -> Line 7`,
+            textBn: `বেকার ভাতা (${fmt(unemp)}) -> Line 1; স্টেট রিফান্ড (${fmt(stateRef)}) -> Line 7`,
+            isCorrect: false,
+          },
+          {
+            textEn: `Both belong on Form 1040 Line 1z as earned income`,
+            textBn: `দুটোই Earned Income হিসেবে Form 1040 Line 1z-এ বসবে`,
+            isCorrect: false,
+          },
+        ],
+        `Answer: Form 1099-G serves two distinct Schedule 1 lines—taxable state/local income tax refunds go on Schedule 1 Line 1, while Box 1 unemployment compensation goes on Schedule 1 Line 7.`,
+        `উত্তর: Form 1099-G-এর করযোগ্য স্টেট ট্যাক্স রিফান্ড যায় Schedule 1 Line 1-এ, আর Box 1 বেকার ভাতা যায় Schedule 1 Line 7-এ।`,
+        'Always check which box on Form 1099-G has amounts in ProSeries so Line 1 and Line 7 never mix.',
+        'ProSeries-এ 1099-G তোলার সময় কোন বক্সে অঙ্ক আছে তা দেখে Line 1 ও Line 7 আলাদা রাখুন।'
+      );
+    },
+  },
+
+  // G6: Combined 1099-G -> Schedule 1 Line 10 -> Form 1040 Line 8 & Line 9 Flow Math
+  {
+    topic: '1099-g',
+    session: 'Schedule 1',
+    gen: (uid) => {
+      const name = pick(NAMES);
+      const w2 = randInt(38000, 62000, 2000);
+      const unemp = randInt(2500, 7500, 500);
+      const stdRefund = randInt(600, 1400, 100);
+      const line8 = unemp;
+      const line9 = w2 + line8;
+      return buildQuestion(
+        uid,
+        'Schedule 1',
+        '1099-G · 1040 Line 8 & 9 Flow',
+        `${name} has Form W-2 wages of ${fmt(w2)}, Form 1099-G Box 1 unemployment of ${fmt(unemp)} (no repayments), and Form 1099-G for a ${fmt(stdRefund)} 2025 state tax refund (took Standard Deduction in 2025). Assuming no other income, what are Form 1040 Line 8 and Line 9?`,
+        `${name}-এর W-2 আয় ${fmt(w2)}, Form 1099-G Box 1 বেকার ভাতা ${fmt(unemp)} (কোনো ফেরত নেই), এবং ২০২৫-এ Standard Deduction নেওয়া সত্ত্বেও ২০২৫ স্টেট ট্যাক্স রিফান্ড হিসেবে ${fmt(stdRefund)}-এর Form 1099-G রয়েছে। Form 1040 Line 8 ও Line 9 কত হবে?`,
+        [
+          {
+            textEn: `1040 Line 8 = ${fmt(line8)}; Line 9 = ${fmt(line9)} (only unemployment is taxable; refund = $0)`,
+            textBn: `1040 Line 8 = ${fmt(line8)}; Line 9 = ${fmt(line9)} (শুধু বেকার ভাতা করযোগ্য; রিফান্ড $0)`,
+            isCorrect: true,
+          },
+          {
+            textEn: `1040 Line 8 = ${fmt(unemp + stdRefund)}; Line 9 = ${fmt(w2 + unemp + stdRefund)}`,
+            textBn: `1040 Line 8 = ${fmt(unemp + stdRefund)}; Line 9 = ${fmt(w2 + unemp + stdRefund)}`,
+            isCorrect: false,
+          },
+          {
+            textEn: `1040 Line 8 = $0; Line 9 = ${fmt(w2)} (both 1099-G items are tax-free)`,
+            textBn: `1040 Line 8 = $0; Line 9 = ${fmt(w2)} (দুটো 1099-G-ই করমুক্ত)`,
+            isCorrect: false,
+          },
+          {
+            textEn: `1040 Line 8 = ${fmt(stdRefund)}; Line 9 = ${fmt(w2 + stdRefund)}`,
+            textBn: `1040 Line 8 = ${fmt(stdRefund)}; Line 9 = ${fmt(w2 + stdRefund)}`,
+            isCorrect: false,
+          },
+        ],
+        `Answer: Schedule 1 Line 1 = $0 (Standard Deduction in 2025) + Line 7 = ${fmt(unemp)} -> Schedule 1 Line 10 = ${fmt(line8)}, which flows to Form 1040 Line 8. Total Income Line 9 = ${fmt(w2)} + ${fmt(line8)} = ${fmt(line9)}.`,
+        `উত্তর: ২০২৫-এ Standard Deduction নেওয়ায় Line 1 = $0; আর Line 7 = ${fmt(unemp)}। তাই Schedule 1 Line 10 ও 1040 Line 8 = ${fmt(line8)} এবং মোট আয় Line 9 = ${fmt(line9)}।`,
+        'Trace Form 1099-G carefully: Schedule 1 Line 1 + Line 7 -> Schedule 1 Line 10 -> Form 1040 Line 8 -> Line 9.',
+        '1099-G প্রবাহ মনে রাখুন: Sch 1 Line 1 + Line 7 -> Sch 1 Line 10 -> Form 1040 Line 8 -> Line 9।'
+      );
+    },
+  },
+
+  // G7: Required Source Documents Before Entering 1099-G State Refund
+  {
+    topic: '1099-g',
+    session: 'Schedule 1',
+    gen: (uid) => {
+      const name = pick(NAMES);
+      const refund = randInt(800, 2600, 200);
+      return buildQuestion(
+        uid,
+        'Schedule 1',
+        '1099-G · Required Source Records',
+        `New client ${name} brings a 2026 Form 1099-G showing a ${fmt(refund)} state income tax refund from 2025, but did not bring any prior-year records. What additional documents must you review before determining if Schedule 1 Line 1 is taxable?`,
+        `নতুন ক্লায়েন্ট ${name} ২০২৫ সালের ${fmt(refund)} স্টেট ট্যাক্স রিফান্ডের Form 1099-G আনলেও আগের বছরের কোনো কাগজ আনেননি। Schedule 1 Line 1 করযোগ্য কি না বুঝতে কোন কাগজগুলো অবশ্যই দেখতে হবে?`,
+        [
+          {
+            textEn: 'The 2025 tax return (year refunded tax was deducted), 2025 Schedule A, and the state-tax refund worksheet',
+            textBn: '২০২৫ সালের ট্যাক্স রিটার্ন, ২০২৫ Schedule A এবং স্টেট ট্যাক্স রিফান্ড ওয়ার্কশিট',
+            isCorrect: true,
+          },
+          {
+            textEn: 'Only Form 1099-G is needed — enter 100% directly on Line 1 without prior-year documents',
+            textBn: 'আগের কাগজ লাগে না — শুধু Form 1099-G দেখে পুরোটা Line 1-এ বসিয়ে দিন',
+            isCorrect: false,
+          },
+          {
+            textEn: 'Form W-4 and Form I-9 from the client’s employer',
+            textBn: 'নিয়োগকর্তার কাছ থেকে নেওয়া Form W-4 ও Form I-9',
+            isCorrect: false,
+          },
+          {
+            textEn: 'Only Form 1099-INT and Schedule B',
+            textBn: 'শুধুমাত্র Form 1099-INT এবং Schedule B',
+            isCorrect: false,
+          },
+        ],
+        `Answer: Form 1099-G alone is never enough for Line 1. You must review the prior-year return (2025), Schedule A, and the state-tax refund worksheet to see whether a federal tax benefit actually occurred.`,
+        `উত্তর: শুধু 1099-G দেখে Line 1 নির্ধারণ করা যায় না; ২০২৫ সালের রিটার্ন, Schedule A এবং state-tax refund worksheet অবশ্যই যাচাই করতে হয়।`,
+        'Request the prior-year Form 1040 & Schedule A during intake whenever a client presents a state refund 1099-G.',
+        'ক্লায়েন্ট স্টেট রিফান্ডের 1099-G আনলেই ইনটেকে আগের বছরের 1040 ও Schedule A চেয়ে নিন।'
+      );
+    },
+  },
+
+  // G8: SALT Limitation & Federal Tax Benefit Rule (Itemized Nuance)
+  {
+    topic: '1099-g',
+    session: 'Schedule 1',
+    gen: (uid) => {
+      const name = pick(NAMES);
+      const refund = randInt(900, 3000, 300);
+      return buildQuestion(
+        uid,
+        'Schedule 1',
+        '1099-G · SALT Cap & Tax Benefit Rule',
+        `Client ${name} itemized deductions on 2025 Schedule A and received a ${fmt(refund)} state income tax refund in 2026 (Form 1099-G). Why might LESS than ${fmt(refund)} (or even $0) be taxable on 2026 Schedule 1 Line 1?`,
+        `ক্লায়েন্ট ${name} ২০২৫-এ Schedule A-তে Itemize করেছিলেন এবং ২০২৬-এ ${fmt(refund)} স্টেট রিফান্ড পেলেন (1099-G)। তবুও কেন ${fmt(refund)}-এর পুরোটা (বা কিছুই) করযোগ্য না-ও হতে পারে?`,
+        [
+          {
+            textEn: 'Because Line 1 includes ONLY the actual federal tax benefit received, which can be limited by the SALT cap on 2025 Schedule A',
+            textBn: 'কারণ Line 1-এ শুধুই প্রকৃত ফেডারেল ট্যাক্স সুবিধাটুকু আসে, যা ২০২৫ Schedule A-এর SALT সীমার কারণে কম বা শূন্য হতে পারে',
+            isCorrect: true,
+          },
+          {
+            textEn: 'Because Schedule 1 Line 1 is capped at $500 per year for all taxpayers',
+            textBn: 'কারণ সব করদাতার জন্য Schedule 1 Line 1-এ সর্বোচ্চ সীমা $500',
+            isCorrect: false,
+          },
+          {
+            textEn: 'Because state refunds over $600 move to Schedule B',
+            textBn: 'কারণ $600-এর বেশি স্টেট রিফান্ড Schedule B-তে চলে যায়',
+            isCorrect: false,
+          },
+          {
+            textEn: 'Because itemized filers never pay tax on 1099-G refunds; only standard deduction filers do',
+            textBn: 'কারণ Itemize করলে রিফান্ড করযোগ্য হয় না; শুধু Standard deduction নিলেই হয়',
+            isCorrect: false,
+          },
+        ],
+        `Answer: Even when a client itemized, the SALT limitation or deduction threshold may have prevented the full ${fmt(refund)} from reducing 2025 federal tax. Only the actual tax benefit computed on the refund worksheet goes on Line 1.`,
+        `উত্তর: Itemize করলেও SALT সীমার কারণে পুরো স্টেট ট্যাক্স থেকে ফেডারেল ছাড় না-ও মিলতে পারে—তাই ওয়ার্কশিটে হিসাব করা প্রকৃত সুবিধাই শুধু Line 1-এ বসে।`,
+        'Never blindly copy Box 2 of Form 1099-G to Line 1—run the ProSeries State Tax Refund Worksheet using 2025 Schedule A.',
+        'কখনোই 1099-G-এর অঙ্ক চোখ বন্ধ করে Line 1-এ বসাবেন না; ProSeries State Tax Refund Worksheet ব্যবহার করুন।'
+      );
+    },
+  },
+
+  // G9: ProSeries Entry & Preparer Misconception Check (1099-G)
+  {
+    topic: '1099-g',
+    session: 'Schedule 1',
+    gen: (uid) => {
+      const box1 = randInt(3000, 9000, 500);
+      return buildQuestion(
+        uid,
+        'Schedule 1',
+        '1099-G · ProSeries & Preparer Check',
+        `During final preparer review of a 2026 return with Form 1099-G (${fmt(box1)} in Box 1 and a state tax refund on a second 1099-G), which preparer action is CORRECT?`,
+        `Form 1099-G থাকা একটি ২০২৬ রিটার্ন রিভিউ করার সময় (একটিতে Box 1-এ ${fmt(box1)} এবং অন্যটিতে স্টেট ট্যাক্স রিফান্ড) প্রিপেয়ারারের কোন কাজটি সঠিক?`,
+        [
+          {
+            textEn: 'Verify which box on each 1099-G has figures so Box 1 unemployment goes to Line 7 and taxable state refund (after prior Schedule A check) goes to Line 1',
+            textBn: 'প্রতিটি 1099-G-এর বক্স যাচাই করে Box 1 বেকার ভাতা Line 7-এ এবং আগের Schedule A দেখে করযোগ্য স্টেট রিফান্ড Line 1-এ বসানো',
+            isCorrect: true,
+          },
+          {
+            textEn: 'Combine both Form 1099-G amounts automatically into Schedule 1 Line 1 without checking 2025 Schedule A',
+            textBn: '২০২৫ Schedule A না দেখেই দুটো 1099-G-এর যোগফল অটোমেটিক Schedule 1 Line 1-এ বসানো',
+            isCorrect: false,
+          },
+          {
+            textEn: 'Skip reporting Box 1 unemployment on Line 7 if the client repaid benefits from 2024—just enter net $0',
+            textBn: '২০২৪ সালের ভাতা ফেরত দিলে Box 1-ও বাদ দিয়ে সরাসরি $0 বসানো',
+            isCorrect: false,
+          },
+          {
+            textEn: 'Enter Form 1099-G Box 1 on Schedule C as self-employment income',
+            textBn: 'Form 1099-G Box 1-কে স্বনির্ভর আয় হিসেবে Schedule C-তে বসানো',
+            isCorrect: false,
+          },
+        ],
+        `Answer: Always verify the box on Form 1099-G (Unemployment Box 1 -> Line 7; State Refund -> Line 1 after prior-year tax benefit review) and never treat prior-year repayments as an automatic subtraction.`,
+        `উত্তর: প্রতিটি 1099-G-এর বক্স দেখে Unemployment (Line 7) ও State Refund (আগের Schedule A যাচাই করে Line 1) আলাদাভাবে এন্ট্রি করতে হয়।`,
+        'In ProSeries, double-check Form 1099-G routing so unemployment never lands on Line 1 or Schedule C.',
+        'ProSeries-এ যাচাই করুন যেন 1099-G-এর বেকার ভাতা ভুল করে Line 1 বা Schedule C-তে না যায়।'
+      );
+    },
+  },
+
+  // G10: No-Repayment Simple Box 1 + Refund Exclusion Mix
+  {
+    topic: '1099-g',
+    session: 'Schedule 1',
+    gen: (uid) => {
+      const name = pick(NAMES);
+      const unemp = randInt(4200, 9600, 600);
+      const scenario = pick(['no-repay', 'full-same-year-repay'] as const);
+      if (scenario === 'no-repay') {
+        return buildQuestion(
+          uid,
+          'Schedule 1',
+          '1099-G Box 1 · Full Unemployment',
+          `Client ${name} received ${fmt(unemp)} of unemployment compensation in 2026 (Form 1099-G Box 1) and made NO repayments during 2026. How much is reported on Schedule 1, and on which line?`,
+          `ক্লায়েন্ট ${name} ২০২৬ সালে Form 1099-G Box 1-এ ${fmt(unemp)} বেকার ভাতা পেয়েছেন এবং ২০২৬-এ কোনো টাকা ফেরত দেননি। Schedule 1-এর কোন লাইনে কত বসবে?`,
+          [
+            {
+              textEn: `${fmt(unemp)} on Schedule 1 Line 7`,
+              textBn: `Schedule 1 Line 7-এ ${fmt(unemp)}`,
+              isCorrect: true,
+            },
+            {
+              textEn: `${fmt(unemp)} on Schedule 1 Line 1`,
+              textBn: `Schedule 1 Line 1-এ ${fmt(unemp)}`,
+              isCorrect: false,
+            },
+            {
+              textEn: `${fmt(unemp)} on Form 1040 Line 1a`,
+              textBn: `Form 1040 Line 1a-তে ${fmt(unemp)}`,
+              isCorrect: false,
+            },
+            {
+              textEn: `$0 — unemployment compensation is excluded from Schedule 1`,
+              textBn: `$0 — বেকার ভাতা Schedule 1-এ বসে না`,
+              isCorrect: false,
+            },
+          ],
+          `Answer: ${fmt(unemp)} on Schedule 1 Line 7. Taxable unemployment received in 2026 without repayments goes in full on Line 7 and flows via Line 10 to Form 1040 Line 8.`,
+          `উত্তর: Schedule 1 Line 7-এ পুরো ${fmt(unemp)} বসবে এবং Line 10 হয়ে Form 1040 Line 8-এ যাবে।`,
+          'Verify whether any repayment occurred in 2026; if none, report full Box 1 on Line 7.',
+          '২০২৬-এ কোনো ফেরত না থাকলে Box 1-এর পুরো অঙ্কটিই Line 7-এ বসবে।'
+        );
+      }
+      return buildQuestion(
+        uid,
+        'Schedule 1',
+        '1099-G Box 1 · 100% Same-Year Repaid',
+        `Client ${name} received a ${fmt(unemp)} unemployment overpayment in February 2026 (shown on 2026 Form 1099-G Box 1) and repaid the entire ${fmt(unemp)} back to the state agency in November 2026. What is the net amount on Schedule 1 Line 7?`,
+        `ক্লায়েন্ট ${name} ২০২৬-এর ফেব্রুয়ারিতে ${fmt(unemp)} অতিরিক্ত বেকার ভাতা পান (যা 1099-G Box 1-এ আছে) এবং ২০২৬-এর নভেম্বরেই পুরো ${fmt(unemp)} ফেরত দেন। Schedule 1 Line 7-এ নিট কত বসবে?`,
+        [
+          {
+            textEn: '$0 net on Line 7 (with the same-year repayment entry completed per Line 7 instructions)',
+            textBn: 'Line 7-এ নিট $0 (Line 7 নির্দেশনা অনুযায়ী একই বছরের repayment এন্ট্রিসহ)',
+            isCorrect: true,
+          },
+          {
+            textEn: `${fmt(unemp)} on Line 7 (cannot offset same-year repayments)`,
+            textBn: `Line 7-এ ${fmt(unemp)} (একই বছরের ফেরত বাদ দেওয়া যায় না)`,
+            isCorrect: false,
+          },
+          {
+            textEn: `-${fmt(unemp)} on Line 8a as an NOL`,
+            textBn: `Line 8a-তে NOL হিসেবে -${fmt(unemp)}`,
+            isCorrect: false,
+          },
+          {
+            textEn: `${fmt(unemp)} on Line 1`,
+            textBn: `Line 1-এ ${fmt(unemp)}`,
+            isCorrect: false,
+          },
+        ],
+        `Answer: $0 net on Schedule 1 Line 7 (complete the Line 7 repayment entry). When received and repaid in full during the same tax year (2026), report the net amount.`,
+        `উত্তর: একই বছর (২০২৬) পুরো ${fmt(unemp)} পেয়ে ওই বছরেই ফেরত দিলে Line 7-এ নিট $0 হবে (repayment এন্ট্রিসহ)।`,
+        'Keep proof of the November 2026 repayment and complete the repayment entry in ProSeries Line 7.',
+        'নভেম্বর ২০২৬-এ টাকা ফেরতের রসিদ রাখুন এবং ProSeries Line 7 repayment ঘরে এন্ট্রি দিন।'
+      );
+    },
+  },
+
+  // =========================================================
+  // W-2 & EARNED INCOME EXTRA PATTERNS (Lines 1a–1z)
+  // =========================================================
+  {
+    topic: 'w2-earned',
+    session: 'Session 05',
+    gen: (uid) => {
+      const name = pick(NAMES);
+      const w2 = randInt(32000, 56000, 2000);
+      const hh = randInt(1200, 3600, 400);
+      const tips = randInt(400, 1600, 200);
+      const combat = randInt(3000, 7000, 1000);
+      const line1z = w2 + hh + tips;
+      return buildQuestion(
+        uid,
+        'Session 05',
+        '1040 Lines 1a–1z Rollup',
+        `${name} has Form W-2 Box 1 = ${fmt(w2)} (Line 1a), Household wages without W-2 = ${fmt(hh)} (Line 1b), Unreported tip income = ${fmt(tips)} (Line 1c), and Nontaxable combat pay = ${fmt(combat)} (Line 1i). What is Line 1z Total Wages?`,
+        `${name}-এর W-2 Box 1 = ${fmt(w2)} (Line 1a), W-2 ছাড়া গৃহস্থালি আয় = ${fmt(hh)} (Line 1b), অপ্রদর্শিত টিপস = ${fmt(tips)} (Line 1c), এবং Nontaxable combat pay = ${fmt(combat)} (Line 1i)। Form 1040 Line 1z মোট কত হবে?`,
+        [
+          {
+            textEn: `${fmt(line1z)} (add 1a + 1b + 1c; Line 1i Nontaxable combat pay is NOT added into Line 1z)`,
+            textBn: `${fmt(line1z)} (1a + 1b + 1c যোগ হবে; Line 1i করমুক্ত কমব্যাট পে Line 1z-এ যোগ হয় না)`,
+            isCorrect: true,
+          },
+          {
+            textEn: `${fmt(line1z + combat)} (include Line 1i combat pay in Line 1z)`,
+            textBn: `${fmt(line1z + combat)} (Line 1i কমব্যাট পে-ও Line 1z-এ যোগ হবে)`,
+            isCorrect: false,
+          },
+          {
+            textEn: `${fmt(w2)} (only Line 1a counts in Line 1z)`,
+            textBn: `${fmt(w2)} (শুধু Line 1a গণনা হয়)`,
+            isCorrect: false,
+          },
+          {
+            textEn: `${fmt(w2 + tips)} (household wages go on Schedule C instead)`,
+            textBn: `${fmt(w2 + tips)} (গৃহস্থালি আয় Schedule C-তে যায়)`,
+            isCorrect: false,
+          },
+        ],
+        `Answer: ${fmt(line1z)}. Line 1z sums lines 1a through 1h (including 1b household wages and 1c unreported tips), while Line 1i (nontaxable combat pay) is informational/for credits and NOT added into Line 1z.`,
+        `উত্তর: ${fmt(line1z)}। Line 1z-এ 1a থেকে 1h যোগ হয়, কিন্তু Line 1i (Nontaxable combat pay) যোগ হয় না।`,
+        'Remember: Line 1z = sum of 1a–1h ONLY; never add Line 1i into taxable wages.',
+        'মনে রাখবেন: Line 1z = শুধু 1a থেকে 1h-এর যোগফল; Line 1i কখনোই যোগ করবেন না।'
+      );
+    },
+  },
+  {
+    topic: 'w2-earned',
+    session: 'Session 05',
+    gen: (uid) => {
+      const name = pick(NAMES);
+      return buildQuestion(
+        uid,
+        'Session 05',
+        'Form 4852 vs W-2 Protocol',
+        `It is late March and ${name}'s former employer refuses to send a Form W-2. You already asked the employer and contacted the IRS. Which form do you attach using paystubs, and which line on Form 1040 receives the wages?`,
+        `মার্চ মাসের শেষ দিকেও ${name}-এর পুরনো নিয়োগকর্তা W-2 দিচ্ছেন না (কোম্পানি ও IRS-এ যোগাযোগের পরও)। পে-স্লিপ দেখে কোন ফর্ম ব্যবহার করবেন এবং আয়টি Form 1040-এর কোন লাইনে বসবে?`,
+        [
+          {
+            textEn: 'Attach Form 4852 (Substitute for Form W-2) and report the wages on Form 1040 Line 1a',
+            textBn: 'Form 4852 (Substitute W-2) সংযুক্ত করবেন এবং বেতন বসবে Form 1040 Line 1a-তে',
+            isCorrect: true,
+          },
+          {
+            textEn: 'Report wages on Schedule C and attach Form 1099-NEC',
+            textBn: 'Schedule C-তে বসিয়ে Form 1099-NEC দেবেন',
+            isCorrect: false,
+          },
+          {
+            textEn: 'File Form 8919 and report on Line 1g',
+            textBn: 'Form 8919 দিয়ে Line 1g-তে বসাবেন',
+            isCorrect: false,
+          },
+          {
+            textEn: 'Report on Form 1040 Line 1h without attaching any form',
+            textBn: 'কোনো ফর্ম ছাড়াই Line 1h-তে বসাবেন',
+            isCorrect: false,
+          },
+        ],
+        `Answer: Form 4852 substitutes for a missing/incorrect W-2 after attempting employer/IRS resolution, and the wages still go on Form 1040 Line 1a.`,
+        `উত্তর: নিয়োগকর্তা ও IRS-এ চেষ্টা করার পরও W-2 না পেলে Form 4852 দিয়ে পে-স্লিপ অনুযায়ী Form 1040 Line 1a-তে বসাবেন।`,
+        'Do not jump straight to Form 4852 without documenting employer & IRS outreach; if an official W-2 arrives later with different figures, file Form 1040-X.',
+        'আগে নিয়োগকর্তা ও IRS-এ যোগাযোগ করে তবেই Form 4852 নেবেন; পরে আসল W-2 আলাদা হলে 1040-X দেবেন।'
+      );
+    },
+  },
+
+  // =========================================================
+  // INT / DIV / CAP GAINS EXTRA PATTERNS
+  // =========================================================
+  {
+    topic: 'int-div-cap',
+    session: 'Session 05',
+    gen: (uid) => {
+      const name = pick(NAMES);
+      const taxFree = randInt(1200, 3600, 400);
+      const taxableInt = randInt(600, 2400, 300);
+      return buildQuestion(
+        uid,
+        'Session 05',
+        '1040 Lines 2a & 2b · Municipal Interest',
+        `${name} received ${fmt(taxFree)} in municipal bond tax-exempt interest (1099-INT Box 8) and ${fmt(taxableInt)} in bank taxable interest (Box 1). How much is added into Form 1040 Line 9 Total Income?`,
+        `${name} মিউনিসিপ্যাল বন্ড থেকে ${fmt(taxFree)} করমুক্ত সুদ (Box 8) এবং ব্যাংক থেকে ${fmt(taxableInt)} করযোগ্য সুদ (Box 1) পেয়েছেন। Form 1040 Line 9 Total Income-এ কত যোগ হবে?`,
+        [
+          {
+            textEn: `Only ${fmt(taxableInt)} (Line 2b); the ${fmt(taxFree)} goes on Line 2a and is NOT added to Line 9`,
+            textBn: `শুধু ${fmt(taxableInt)} (Line 2b); ${fmt(taxFree)} বসবে Line 2a-তে কিন্তু Line 9-এ যোগ হবে না`,
+            isCorrect: true,
+          },
+          {
+            textEn: `${fmt(taxableInt + taxFree)} (both 2a and 2b are added into Line 9)`,
+            textBn: `${fmt(taxableInt + taxFree)} (2a ও 2b দুটোই Line 9-এ যোগ হয়)`,
+            isCorrect: false,
+          },
+          {
+            textEn: `$0 — all interest under $1,500 is exempt`,
+            textBn: `$0 — $1,500-এর নিচের সব সুদ করমুক্ত`,
+            isCorrect: false,
+          },
+          {
+            textEn: `${fmt(taxFree)} goes on Schedule 1 Line 8z`,
+            textBn: `${fmt(taxFree)} যাবে Schedule 1 Line 8z-এ`,
+            isCorrect: false,
+          },
+        ],
+        `Answer: Only ${fmt(taxableInt)} (Line 2b) enters Form 1040 Line 9 Total Income. Tax-exempt interest (${fmt(taxFree)}) is reported on Line 2a for information (and Social Security provisional income) without increasing Line 9.`,
+        `উত্তর: শুধু করযোগ্য সুদ ${fmt(taxableInt)} (Line 2b) Line 9-এ যোগ হয়। করমুক্ত সুদ Line 2a-তে বসে কিন্তু Line 9 বাড়ায় না।`,
+        'Always enter Line 2a tax-exempt interest accurately—it affects Social Security taxability (Line 6b)!',
+        'Line 2a-এর করমুক্ত সুদ ঠিকমতো বসাবেন—কারণ এটি Social Security করযোগ্যতা (Line 6b) হিসাবে প্রভাব ফেলে।'
+      );
+    },
+  },
+  {
+    topic: 'int-div-cap',
+    session: 'Session 05',
+    gen: (uid) => {
+      const name = pick(NAMES);
+      const netLoss = randInt(4500, 12500, 1000);
+      const isMFS = Math.random() > 0.5;
+      const limit = isMFS ? 1500 : 3000;
+      const carry = netLoss - limit;
+      return buildQuestion(
+        uid,
+        'Session 05',
+        '1040 Line 7 · Capital Loss Carryforward',
+        `${name} (${isMFS ? 'Married Filing Separately' : 'Single'}) has a net capital loss of -${fmt(netLoss)} on Schedule D for 2026 and no capital gains. What goes on Form 1040 Line 7, and how much carries forward to 2027?`,
+        `${name} (${isMFS ? 'MFS' : 'Single'})-এর ২০২৬-এ নিট ক্যাপিটাল লস -${fmt(netLoss)}। Form 1040 Line 7-এ কত বসবে এবং পরের বছরে কত Carryforward হবে?`,
+        [
+          {
+            textEn: `Line 7 = -${fmt(limit)}; Carryforward to 2027 = ${fmt(carry)}`,
+            textBn: `Line 7 = -${fmt(limit)}; ২০২৭-এ Carryforward = ${fmt(carry)}`,
+            isCorrect: true,
+          },
+          {
+            textEn: `Line 7 = -${fmt(netLoss)}; Carryforward = $0`,
+            textBn: `Line 7 = -${fmt(netLoss)}; Carryforward = $0`,
+            isCorrect: false,
+          },
+          {
+            textEn: `Line 7 = -${fmt(isMFS ? 3000 : 1500)}; Carryforward = ${fmt(netLoss - (isMFS ? 3000 : 1500))}`,
+            textBn: `Line 7 = -${fmt(isMFS ? 3000 : 1500)}; Carryforward = ${fmt(netLoss - (isMFS ? 3000 : 1500))}`,
+            isCorrect: false,
+          },
+          {
+            textEn: `Line 7 = $0 (capital losses cannot reduce ordinary income)`,
+            textBn: `Line 7 = $0 (ক্যাপিটাল লস সাধারণ আয় কমাতে পারে না)`,
+            isCorrect: false,
+          },
+        ],
+        `Answer: Annual net capital loss deduction against ordinary income is capped at -$3,000 ($1,500 if MFS). So Line 7 = -${fmt(limit)} and ${fmt(carry)} carries forward indefinitely.`,
+        `উত্তর: সাধারণ আয় থেকে বছরে সর্বোচ্চ -$3,000 (MFS হলে -$1,500) কাটা যায়; তাই Line 7-এ -${fmt(limit)} এবং বাকি ${fmt(carry)} পরের বছরে Carryforward হবে।`,
+        'Check filing status on MFS returns: capital loss limit drops from $3,000 to $1,500.',
+        'MFS ফাইলিংয়ে ক্যাপিটাল লস সীমা $3,000 থেকে কমে $1,500 হয়।'
+      );
+    },
+  },
+  {
+    topic: 'int-div-cap',
+    session: 'Session 05',
+    gen: (uid) => {
+      const name = pick(NAMES);
+      const ordDiv = randInt(2400, 6800, 400);
+      const qualDiv = Math.round(ordDiv * 0.75);
+      return buildQuestion(
+        uid,
+        'Session 05',
+        '1040 Lines 3a & 3b · Dividends',
+        `${name}'s Form 1099-DIV shows Box 1a Ordinary Dividends = ${fmt(ordDiv)} and Box 1b Qualified Dividends = ${fmt(qualDiv)}. When computing Form 1040 Line 9 Total Income, how much is included?`,
+        `${name}-এর 1099-DIV-এ Box 1a Ordinary Dividends = ${fmt(ordDiv)} এবং Box 1b Qualified Dividends = ${fmt(qualDiv)}। Form 1040 Line 9 Total Income-এ কত যোগ হবে?`,
+        [
+          {
+            textEn: `Only ${fmt(ordDiv)} (Line 3b) — Line 3a Qualified Dividends are already a subset inside Line 3b`,
+            textBn: `শুধু ${fmt(ordDiv)} (Line 3b) — কারণ Line 3a হলো Line 3b-এরই অংশ`,
+            isCorrect: true,
+          },
+          {
+            textEn: `${fmt(ordDiv + qualDiv)} (add 3a + 3b together)`,
+            textBn: `${fmt(ordDiv + qualDiv)} (3a + 3b দুটোই যোগ হবে)`,
+            isCorrect: false,
+          },
+          {
+            textEn: `Only ${fmt(qualDiv)} (Line 3a)`,
+            textBn: `শুধু ${fmt(qualDiv)} (Line 3a)`,
+            isCorrect: false,
+          },
+          {
+            textEn: `${fmt(ordDiv - qualDiv)} (subtract 3a from 3b)`,
+            textBn: `${fmt(ordDiv - qualDiv)} (3b থেকে 3a বাদ যাবে)`,
+            isCorrect: false,
+          },
+        ],
+        `Answer: ${fmt(ordDiv)} (Line 3b only). Qualified dividends (Line 3a) are already included inside Ordinary dividends (Line 3b) and are shown separately only for lower capital-gain tax rates.`,
+        `উত্তর: শুধু ${fmt(ordDiv)} (Line 3b)। Qualified Dividends আগে থেকেই Ordinary Dividends-এর ভেতর থাকায় ৩a ও ৩b কখনোই যোগ করবেন না।`,
+        'Remember the Line 9 rule: include 2b, 3b, 4b, 5b, 6b — NEVER add the "a" lines (2a, 3a, 4a, 5a, 6a).',
+        'Line 9 নিয়ম: সবসময় "b" লাইন (2b, 3b, 4b, 5b, 6b) যোগ করবেন, "a" লাইন নয়।'
+      );
+    },
+  },
+  {
+    topic: 'int-div-cap',
+    session: 'Session 05',
+    gen: (uid) => {
+      const capDist = randInt(800, 3200, 400);
+      return buildQuestion(
+        uid,
+        'Session 05',
+        '1040 Line 7 · Capital Gain Distributions',
+        `A Single client has ONLY mutual fund Capital Gain Distributions of ${fmt(capDist)} (Form 1099-DIV Box 2a) and no stock sales on Form 8949. How can this be reported on Form 1040 Line 7?`,
+        `একজন ক্লায়েন্টের কোনো শেয়ার বিক্রি (Form 8949) নেই—শুধু মিউচুয়াল ফান্ড থেকে ${fmt(capDist)} Capital Gain Distribution (1099-DIV Box 2a) আছে। এটি Form 1040 Line 7-এ কীভাবে বসতে পারে?`,
+        [
+          {
+            textEn: 'If no Schedule D is otherwise required, check the Schedule D not required box on Line 7 and enter directly',
+            textBn: 'Schedule D লাগার অন্য কোনো কারণ না থাকলে Line 7-এ "Schedule D not required" চেকবক্স দিয়ে সরাসরি বসানো যায়',
+            isCorrect: true,
+          },
+          {
+            textEn: 'Must report it on Form 1040 Line 3b Ordinary Dividends instead',
+            textBn: 'এটি Line 3b Ordinary Dividends-এ বসাতে হবে',
+            isCorrect: false,
+          },
+          {
+            textEn: 'Must report it on Schedule 1 Line 8z',
+            textBn: 'এটি Schedule 1 Line 8z-এ বসাতে হবে',
+            isCorrect: false,
+          },
+          {
+            textEn: 'Capital gain distributions are exempt from federal income tax',
+            textBn: 'Capital gain distribution ফেডারেল ট্যাক্সমুক্ত',
+            isCorrect: false,
+          },
+        ],
+        `Answer: Capital gain distributions go on Form 1040 Line 7 (either via Schedule D, or directly on Line 7 with the "Schedule D not required" box checked when no other Schedule D activity exists).`,
+        `উত্তর: অন্য কোনো Schedule D লেনদেন না থাকলে Line 7-এ "Schedule D not required" বক্সে টিক দিয়ে সরাসরি ${fmt(capDist)} বসানো যায়।`,
+        'Verify 1099-DIV Box 2a isn’t left out when no 1099-B brokerage statement exists.',
+        '1099-B না থাকলেও 1099-DIV Box 2a থাকলে অবশ্যই Line 7-এ নিতে ভুলবেন না।'
+      );
+    },
+  },
+
+  // =========================================================
+  // RETIREMENT & SOCIAL SECURITY EXTRA PATTERNS (Lines 4–6)
+  // =========================================================
+  {
+    topic: 'retirement-ssa',
+    session: 'Session 05',
+    gen: (uid) => {
+      const name = pick(NAMES);
+      const agiOther = randInt(16000, 26000, 2000);
+      const muni = pick([0, 2000]);
+      const ssTotal = randInt(14000, 20000, 2000);
+      const prov = agiOther + muni + ssTotal * 0.5;
+      const bracket = prov <= 25000 ? '0%' : prov <= 34000 ? 'Up to 50%' : 'Up to 85%';
+      return buildQuestion(
+        uid,
+        'Session 05',
+        '1040 Line 6 · Provisional Income Formula',
+        `Single taxpayer ${name} has other taxable income of ${fmt(agiOther)}, tax-exempt interest (Line 2a) of ${fmt(muni)}, and Social Security benefits (Line 6a) of ${fmt(ssTotal)}. What is ${name}'s Provisional Income and maximum taxable tier?`,
+        `Single করদাতা ${name}-এর অন্যান্য করযোগ্য আয় ${fmt(agiOther)}, করমুক্ত সুদ (Line 2a) ${fmt(muni)} এবং সোশ্যাল সিকিউরিটি (Line 6a) ${fmt(ssTotal)}। তাঁর Provisional Income ও সর্বোচ্চ করযোগ্য স্তর কোনটি?`,
+        [
+          {
+            textEn: `Provisional Income = ${fmt(prov)} (${fmt(agiOther)} + ${fmt(muni)} + 50% of ${fmt(ssTotal)}) -> ${bracket} tier`,
+            textBn: `Provisional Income = ${fmt(prov)} (${fmt(agiOther)} + ${fmt(muni)} + SS-এর ৫০%) -> ${bracket} স্তর`,
+            isCorrect: true,
+          },
+          {
+            textEn: `Provisional Income = ${fmt(agiOther + ssTotal)} (uses 100% of SS and ignores Line 2a)`,
+            textBn: `Provisional Income = ${fmt(agiOther + ssTotal)} (১০০% SS ধরে)`,
+            isCorrect: false,
+          },
+          {
+            textEn: `Provisional Income = ${fmt(agiOther)} (Social Security and Line 2a are excluded)`,
+            textBn: `Provisional Income = ${fmt(agiOther)} (SS ও Line 2a ধরা হয় না)`,
+            isCorrect: false,
+          },
+          {
+            textEn: `Always 85% taxable regardless of Provisional Income`,
+            textBn: `আয় যা-ই হোক সবসময় ৮৫% করযোগ্য`,
+            isCorrect: false,
+          },
+        ],
+        `Answer: Provisional Income = Other AGI (${fmt(agiOther)}) + Tax-Exempt Interest (${fmt(muni)}) + 50% of SS (${fmt(ssTotal * 0.5)}) = ${fmt(prov)}. For Single filers: <=$25k = 0%, $25k–$34k = up to 50%, >$34k = up to 85%.`,
+        `উত্তর: Provisional Income = অন্যান্য আয় + করমুক্ত সুদ (Line 2a) + SS-এর ৫০% = ${fmt(prov)}। Single সীমা: ≤$25k (0%), $25k–$34k (৫০%), >$34k (৮৫%)।`,
+        'Remember: Provisional Income ALWAYS adds Line 2a tax-exempt interest and half (50%) of SSA-1099 Box 5!',
+        'Provisional Income-এ অবশ্যই Line 2a করমুক্ত সুদ এবং SSA-1099-এর ৫০% যোগ করবেন!'
+      );
+    },
+  },
+  {
+    topic: 'retirement-ssa',
+    session: 'Session 05',
+    gen: (uid) => {
+      const name = pick(NAMES);
+      return buildQuestion(
+        uid,
+        'Session 05',
+        '1040 Line 6c · Lump-Sum Election',
+        `In 2026, ${name} received a lump-sum Social Security back payment on SSA-1099 covering benefits from 2024 and 2025, and elects the lump-sum method to lower taxable Line 6b. Which checkbox on Form 1040 must be marked?`,
+        `${name} ২০২৬ সালে ২০২৪ ও ২০২৫ সালের বকেয়া সোশ্যাল সিকিউরিটি একসাথে (Lump-sum) পেয়েছেন এবং কর কমাতে Lump-sum election নিলেন। Form 1040-এর কোন চেকবক্সে টিক দিতে হবে?`,
+        [
+          {
+            textEn: 'Form 1040 Line 6c (Lump-sum election method checkbox)',
+            textBn: 'Form 1040 Line 6c (Lump-sum election পদ্ধতি চেকবক্স)',
+            isCorrect: true,
+          },
+          {
+            textEn: 'Form 1040 Line 2a checkbox',
+            textBn: 'Form 1040 Line 2a চেকবক্স',
+            isCorrect: false,
+          },
+          {
+            textEn: 'Schedule 1 Line 2b checkbox',
+            textBn: 'Schedule 1 Line 2b চেকবক্স',
+            isCorrect: false,
+          },
+          {
+            textEn: 'Schedule B Part III foreign account box',
+            textBn: 'Schedule B Part III চেকবক্স',
+            isCorrect: false,
+          },
+        ],
+        `Answer: Form 1040 Line 6c is the checkbox used when electing the Social Security lump-sum method for prior-year back benefits received in 2026.`,
+        `উত্তর: আগের বছরের বকেয়া SS একসাথে পাওয়ায় Lump-sum election নিলে Form 1040 Line 6c চেকবক্সে টিক দিতে হয়।`,
+        'Check SSA-1099 description for prior-year lump-sum amounts—Line 6c can often cut Line 6b tax significantly.',
+        'SSA-1099-এ আগের বছরের বকেয়া থাকলে Line 6c ইলেকশন ব্যবহার করলে ট্যাক্স অনেক কমতে পারে।'
+      );
+    },
+  },
+  {
+    topic: 'retirement-ssa',
+    session: 'Session 05',
+    gen: (uid) => {
+      const name = pick(NAMES);
+      const rollover = randInt(18000, 65000, 5000);
+      return buildQuestion(
+        uid,
+        'Session 05',
+        '1040 Line 4a/4b · Direct Rollover',
+        `${name} did a direct trustee-to-trustee rollover of ${fmt(rollover)} from a Traditional IRA to another Traditional IRA (1099-R Box 7 Code G, Box 2a = $0). What goes on Form 1040 Line 4a and Line 4b?`,
+        `${name} এক Traditional IRA থেকে আরেক Traditional IRA-তে ${fmt(rollover)} সরাসরি রোলওভার করেছেন (1099-R Box 7 Code G, Box 2a = $0)। Form 1040 Line 4a এবং Line 4b-তে কী বসবে?`,
+        [
+          {
+            textEn: `Line 4a = ${fmt(rollover)}; Line 4b = $0 (check Rollover indicator; $0 enters Line 9)`,
+            textBn: `Line 4a = ${fmt(rollover)}; Line 4b = $0 (Rollover টিক; Line 9-এ $0 যাবে)`,
+            isCorrect: true,
+          },
+          {
+            textEn: `Line 4a = ${fmt(rollover)}; Line 4b = ${fmt(rollover)} (fully taxable)`,
+            textBn: `Line 4a = ${fmt(rollover)}; Line 4b = ${fmt(rollover)} (পুরোটা করযোগ্য)`,
+            isCorrect: false,
+          },
+          {
+            textEn: `Skip reporting the 1099-R completely since tax is $0`,
+            textBn: `ট্যাক্স $0 হওয়ায় 1099-R রিটার্নে দেখানোর দরকার নেই`,
+            isCorrect: false,
+          },
+          {
+            textEn: `Report ${fmt(rollover)} on Schedule 1 Line 8z`,
+            textBn: `${fmt(rollover)} বসবে Schedule 1 Line 8z-এ`,
+            isCorrect: false,
+          },
+        ],
+        `Answer: Line 4a = ${fmt(rollover)} (gross distribution) and Line 4b = $0 (taxable amount) with the Rollover checkbox/notation. Never omit a Form 1099-R just because taxable amount is $0.`,
+        `উত্তর: Line 4a-তে ${fmt(rollover)} এবং Line 4b-তে $0 লিখে Rollover দেখাবেন। $0 ট্যাক্স হলেও 1099-R বাদ দেওয়া যাবে না।`,
+        'IRS computers match 1099-R gross Box 1 against Line 4a/5a; omitting a Code G rollover triggers an IRS notice.',
+        'Code G রোলওভার বাদ দিলে IRS নোটিশ পাঠায়—তাই Line 4a-তে অঙ্ক ও 4b-তে $0 অবশ্যই দেবেন।'
+      );
+    },
+  },
+  {
+    topic: 'retirement-ssa',
+    session: 'Session 05',
+    gen: (uid) => {
+      const name = pick(NAMES);
+      const dist = randInt(6000, 18000, 2000);
+      const penalty = Math.round(dist * 0.1);
+      return buildQuestion(
+        uid,
+        'Session 05',
+        '1099-R · Early Withdrawal 10% Penalty',
+        `At age 42, ${name} took an early non-qualified distribution of ${fmt(dist)} from a Traditional IRA (no exception applies). In addition to ordinary income tax on Line 4b, what extra penalty and form apply?`,
+        `৪২ বছর বয়সে ${name} Traditional IRA থেকে ${fmt(dist)} সময়ের আগে তুলেছেন (কোনো ছাড় নেই)। Line 4b-এর সাধারণ ইনকাম ট্যাক্স ছাড়াও কী জরিমানা ও ফর্ম প্রযোজ্য হবে?`,
+        [
+          {
+            textEn: `10% additional early distribution tax (${fmt(penalty)}) calculated on Form 5329`,
+            textBn: `Form 5329-এর মাধ্যমে ১০% অতিরিক্ত জরিমানা (${fmt(penalty)})`,
+            isCorrect: true,
+          },
+          {
+            textEn: '20% flat penalty on Schedule C',
+            textBn: 'Schedule C-তে ২০% ফ্ল্যাট জরিমানা',
+            isCorrect: false,
+          },
+          {
+            textEn: 'No penalty — only ordinary income tax applies at any age',
+            textBn: 'কোনো জরিমানা নেই — শুধু সাধারণ ট্যাক্স বসে',
+            isCorrect: false,
+          },
+          {
+            textEn: '2% penalty reported on Schedule B',
+            textBn: 'Schedule B-তে ২% জরিমানা',
+            isCorrect: false,
+          },
+        ],
+        `Answer: Early distributions before age 59½ generally incur a 10% additional tax (${fmt(penalty)}) via Form 5329 unless an exception applies, plus regular income tax on Line 4b.`,
+        `উত্তর: ৫৯.৫ বছর বয়সের আগে ছাড় ছাড়া টাকা তুললে নিয়মিত ট্যাক্সের পাশাপাশি Form 5329 দিয়ে ১০% (${fmt(penalty)}) অতিরিক্ত ট্যাক্স বসে।`,
+        'Check 1099-R Box 7 Code 1 (early distribution, no known exception) and verify any Form 5329 exceptions.',
+        '1099-R Box 7-এ Code 1 থাকলে Form 5329-এ ১০% জরিমানা বা কোনো ছাড় (Exception) আছে কি না দেখুন।'
+      );
+    },
+  },
+  {
+    topic: 'retirement-ssa',
+    session: 'Session 05',
+    gen: (uid) => {
+      const name = pick(NAMES);
+      const pension = randInt(32000, 52000, 2000);
+      const ins = randInt(1800, 4200, 400);
+      const excl = Math.min(ins, 3000);
+      const taxable = pension - excl;
+      return buildQuestion(
+        uid,
+        'Session 05',
+        '1040 Line 5 · PSO Health Exclusion ($3,000)',
+        `Retired police officer ${name} received ${fmt(pension)} government pension (Line 5a) and had ${fmt(ins)} of eligible health/LTC insurance premiums paid from the pension under the Public Safety Officer (PSO) rule. What goes on Line 5b?`,
+        `অবসরপ্রাপ্ত পুলিশ অফিসার ${name} সরকারি পেনশন পেয়েছেন ${fmt(pension)} (Line 5a) এবং পেনশন থেকে যোগ্য হেলথ প্রিমিয়াম বাবদ ${fmt(ins)} কাটা হয়েছে (PSO নিয়ম)। Line 5b-তে কত বসবে?`,
+        [
+          {
+            textEn: `${fmt(taxable)} (maximum PSO exclusion is $3,000/year, so exclude ${fmt(excl)})`,
+            textBn: `${fmt(taxable)} (PSO নিয়মে বছরে সর্বোচ্চ $3,000 বাদ যায়, তাই ${fmt(excl)} বাদ যাবে)`,
+            isCorrect: true,
+          },
+          {
+            textEn: `${fmt(pension)} (health insurance never lowers Line 5b)`,
+            textBn: `${fmt(pension)} (হেলথ প্রিমিয়ামে Line 5b কমে না)`,
+            isCorrect: false,
+          },
+          {
+            textEn: `${fmt(pension - ins)} even if premiums exceed $3,000`,
+            textBn: `${fmt(pension - ins)} ($3,000-এর বেশি হলেও পুরোটা বাদ যায়)`,
+            isCorrect: false,
+          },
+          {
+            textEn: '$0 — retired police pensions are 100% federal tax-exempt',
+            textBn: '$0 — পুলিশ পেনশন সম্পূর্ণ করমুক্ত',
+            isCorrect: false,
+          },
+        ],
+        `Answer: ${fmt(taxable)} on Line 5b. Eligible retired Public Safety Officers (PSO) can exclude up to $3,000 per year of qualifying health/LTC insurance premiums from Line 5b with the "PSO" notation.`,
+        `উত্তর: Line 5b = ${fmt(taxable)}। যোগ্য Public Safety Officer-রা বছরে সর্বোচ্চ $3,000 পর্যন্ত হেলথ প্রিমিয়াম পেনশন থেকে বাদ দিয়ে PSO লিখতে পারেন।`,
+        'Check the PSO checkbox/notation in ProSeries Line 5 and cap the exclusion at $3,000.',
+        'ProSeries Line 5-এ PSO অপশন দিন এবং বাদ দেওয়ার সীমা সর্বোচ্চ $3,000 রাখুন।'
+      );
+    },
+  },
+  {
+    topic: 'retirement-ssa',
+    session: 'Session 05',
+    gen: (uid) => {
+      const name = pick(NAMES);
+      const iraDist = randInt(12000, 28000, 2000);
+      const qcd = randInt(3000, 8000, 1000);
+      const taxable = iraDist - qcd;
+      return buildQuestion(
+        uid,
+        'Session 05',
+        '1040 Line 4 · QCD (Age 70½+) Trap',
+        `${name} (age 73) took ${fmt(iraDist)} out of a Traditional IRA (Line 4a), of which ${fmt(qcd)} was sent directly from the IRA custodian to a qualified charity as a QCD. What goes on Form 1040 Line 4a and Line 4b?`,
+        `${name} (বয়স ৭৩) Traditional IRA থেকে ${fmt(iraDist)} তুলেছেন, যার মধ্যে ${fmt(qcd)} সরাসরি IRA থেকে চ্যারিটিতে গেছে (QCD)। Form 1040 Line 4a ও Line 4b-তে কী বসবে?`,
+        [
+          {
+            textEn: `Line 4a = ${fmt(iraDist)}; Line 4b = ${fmt(taxable)} (mark QCD indicator; QCD is excluded from Line 4b)`,
+            textBn: `Line 4a = ${fmt(iraDist)}; Line 4b = ${fmt(taxable)} (QCD টিক দিন; QCD অংশ Line 4b থেকে বাদ যাবে)`,
+            isCorrect: true,
+          },
+          {
+            textEn: `Line 4a = ${fmt(iraDist)}; Line 4b = ${fmt(iraDist)} (must deduct QCD on Schedule A instead)`,
+            textBn: `Line 4a = ${fmt(iraDist)}; Line 4b = ${fmt(iraDist)} (QCD কেবল Schedule A-তে বাদ দেওয়া যায়)`,
+            isCorrect: false,
+          },
+          {
+            textEn: `Line 4a = ${fmt(taxable)}; Line 4b = ${fmt(taxable)}`,
+            textBn: `Line 4a = ${fmt(taxable)}; Line 4b = ${fmt(taxable)}`,
+            isCorrect: false,
+          },
+          {
+            textEn: `Line 4a = ${fmt(iraDist)}; Line 4b = $0`,
+            textBn: `Line 4a = ${fmt(iraDist)}; Line 4b = $0`,
+            isCorrect: false,
+          },
+        ],
+        `Answer: Line 4a shows total distribution (${fmt(iraDist)}), while Line 4b excludes the ${fmt(qcd)} QCD (${fmt(taxable)} taxable) and marks "QCD"—note 1099-R does NOT automatically subtract QCDs for you.`,
+        `উত্তর: Line 4a = ${fmt(iraDist)} এবং Line 4b = ${fmt(taxable)} (QCD চিহ্নসহ)। কারণ 1099-R নিজে QCD আলাদা করে দেখায় না, আপনাকেই বাদ দিতে হয়।`,
+        '1099-R Box 2a typically shows the full amount as taxable even for QCDs—ask clients 70½+ if any IRA went to charity!',
+        '১০৯৯-R সাধারণত QCD বাদ দেয় না—৭০.৫+ বয়সী ক্লায়েন্টকে চ্যারিটিতে সরাসরি পাঠিয়েছেন কি না জিজ্ঞাসা করুন!'
+      );
+    },
+  },
+
+  // =========================================================
+  // FILING STATUS & DEPENDENTS EXTRA PATTERNS (Session 04)
+  // =========================================================
+  {
+    topic: 'filing-dependents',
+    session: 'Session 04',
+    gen: (uid) => {
+      const name = pick(NAMES);
+      const isMFJ = Math.random() > 0.5;
+      const base = isMFJ ? 32200 : 16100;
+      const add = isMFJ ? 1650 : 2050;
+      const count65 = isMFJ ? pick([1, 2]) : 1;
+      const total = base + add * count65;
+      return buildQuestion(
+        uid,
+        'Session 04',
+        '2026 Std Deduction · Age 65+',
+        `For Tax Year 2026, ${name} files ${
+          isMFJ ? `Married Filing Jointly (${count65} spouse${count65 === 2 ? 's' : ''} age 65+)` : 'Single (age 67)'
+        } and is not blind. What is the 2026 Standard Deduction?`,
+        `২০২৬ ট্যাক্স বছরে ${name} ${
+          isMFJ ? `MFJ হিসেবে ফাইল করছেন (${count65} জন ৬৫+ বয়সী)` : 'Single (বয়স ৬৭)'
+        }। তাঁর ২০২৬ Standard Deduction কত হবে?`,
+        [
+          {
+            textEn: `${fmt(total)} (${fmt(base)} base + ${count65} × ${fmt(add)} for age 65+)`,
+            textBn: `${fmt(total)} (মূল ${fmt(base)} + ৬৫+ বয়সের জন্য ${count65} × ${fmt(add)})`,
+            isCorrect: true,
+          },
+          {
+            textEn: `${fmt(base)} (age 65+ adds nothing in 2026)`,
+            textBn: `${fmt(base)} (৬৫+ বয়সে বাড়তি কিছু যোগ হয় না)`,
+            isCorrect: false,
+          },
+          {
+            textEn: `${fmt(base + (isMFJ ? 2050 : 1650) * count65)}`,
+            textBn: `${fmt(base + (isMFJ ? 2050 : 1650) * count65)}`,
+            isCorrect: false,
+          },
+          {
+            textEn: `${fmt(24150 + add)}`,
+            textBn: `${fmt(24150 + add)}`,
+            isCorrect: false,
+          },
+        ],
+        `Answer: ${fmt(total)}. For 2026, base Standard Deduction is $16,100 (Single/MFS), $24,150 (HOH), $32,200 (MFJ/QSS), plus $2,050 per condition for unmarried (Single/HOH) or $1,650 per spouse condition for MFJ/MFS/QSS.`,
+        `উত্তর: ${fmt(total)}। ২০২৬-এ মূল Standard Deduction ($16,100 Single / $24,150 HOH / $32,200 MFJ)-এর সাথে Unmarried হলে $2,050 এবং Married হলে প্রতি শর্তে $1,650 যোগ হয়।`,
+        'Verify birthdate for age 65+ (born before Jan 2, 1962 for 2026) and blindness boxes on Form 1040.',
+        '২০২৬ রিটার্নে ৬৫+ বয়স ও অন্ধত্বের চেকবক্স ঠিকমতো দেওয়া হয়েছে কি না যাচাই করুন।'
+      );
+    },
+  },
+  {
+    topic: 'filing-dependents',
+    session: 'Session 04',
+    gen: (uid) => {
+      const name = pick(NAMES);
+      return buildQuestion(
+        uid,
+        'Session 04',
+        'Filing Status · MFS Itemizing Trap',
+        `${name} is married, lived with their spouse all year, and insists on filing Married Filing Separately (MFS). You learn the spouse already filed MFS and ITEMIZED deductions on Schedule A. Can ${name} claim the 2026 $16,100 Standard Deduction?`,
+        `${name} বিবাহিত এবং আলাদা (MFS) ফাইল করছেন। তাঁর স্বামী/স্ত্রী ইতিমধ্যেই MFS ফাইলে Schedule A-তে Itemize করেছেন। ${name} কি ২০২৬-এর $16,100 Standard Deduction নিতে পারবেন?`,
+        [
+          {
+            textEn: 'No — if one MFS spouse itemizes, the other MFS spouse CANNOT take the Standard Deduction ($0 standard deduction)',
+            textBn: 'না — MFS-এ একজন Itemize করলে অন্যজন Standard Deduction নিতে পারেন না ($0)',
+            isCorrect: true,
+          },
+          {
+            textEn: 'Yes — each separate return independently chooses Standard vs Itemized',
+            textBn: 'হ্যাঁ — প্রতিজন আলাদাভাবে Standard বা Itemized নিতে পারেন',
+            isCorrect: false,
+          },
+          {
+            textEn: `Yes — ${name} can switch to Head of Household instead`,
+            textBn: 'হ্যাঁ — তিনি Head of Household হিসেবে ফাইল করতে পারবেন',
+            isCorrect: false,
+          },
+          {
+            textEn: 'Yes, but limited to half ($8,050)',
+            textBn: 'হ্যাঁ, তবে অর্ধেক ($8,050) পাবেন',
+            isCorrect: false,
+          },
+        ],
+        `Answer: No. Under MFS rules, if one spouse itemizes deductions, the other spouse is required to itemize too (Standard Deduction becomes $0). Also, living with spouse all year disqualifies Head of Household.`,
+        `উত্তর: না। MFS নিয়মে এক স্বামী/স্ত্রী Itemize করলে অন্যজন Standard Deduction ($16,100) নিতে পারেন না।`,
+        'Always check how the spouse filed before preparing an MFS return.',
+        'MFS রিটার্ন করার আগে অবশ্যই জীবনসঙ্গীর ফাইলিং পদ্ধতি যাচাই করবেন।'
+      );
+    },
+  },
+  {
+    topic: 'filing-dependents',
+    session: 'Session 04',
+    gen: (uid) => {
+      const name = pick(NAMES);
+      const childAge = pick([14, 16, 18, 20]);
+      const parentIncome = randInt(3200, 6400, 800);
+      const parentPassesQR = parentIncome < 5300;
+      return buildQuestion(
+        uid,
+        'Session 04',
+        '2026 Dependents · QR $5,300 & CTC/ODC',
+        `${name} supports two people in 2026: (1) a ${childAge}-year-old child living with ${name} all year (with valid SSN), and (2) ${name}'s elderly mother (valid SSN) whose gross income is ${fmt(parentIncome)} and receives >50% support from ${name}. What credits apply?`,
+        `${name} ২০২৬-এ দুজনকে সহায়তা করেন: (১) সাথে থাকা ${childAge} বছরের সন্তান (বৈধ SSN সহ), এবং (২) মা (বৈধ SSN সহ) যাঁর মোট আয় ${fmt(parentIncome)} এবং >৫০% খরচ ${name} দেন। কোন ক্রেডিটগুলো পাওয়া যাবে?`,
+        [
+          {
+            textEn: `${childAge < 17 ? 'Child Tax Credit ($2,200) for the child' : '$500 ODC for the child (age 17+)'} AND ${
+              parentPassesQR ? '$500 ODC for the mother (gross income < $5,300)' : '$0 for mother (exceeds 2026 $5,300 QR income limit)'
+            }`,
+            textBn: `${childAge < 17 ? 'সন্তানের জন্য $2,200 CTC' : 'সন্তানের জন্য $500 ODC (বয়স ১৭+)'} এবং ${
+              parentPassesQR ? 'মায়ের জন্য $500 ODC (আয় < $5,300)' : 'মায়ের জন্য $0 ($5,300 আয় সীমার বেশি)'
+            }`,
+            isCorrect: true,
+          },
+          {
+            textEn: `$2,200 Child Tax Credit for BOTH the child and the mother`,
+            textBn: `সন্তান ও মা উভয়ের জন্যই $2,200 CTC`,
+            isCorrect: false,
+          },
+          {
+            textEn: `${childAge < 17 ? '$2,200 CTC' : '$500 ODC'} for child, and ALWAYS $500 ODC for mother regardless of income`,
+            textBn: `মায়ের আয় যা-ই হোক সবসময়ই $500 ODC`,
+            isCorrect: false,
+          },
+          {
+            textEn: '$0 credits because only children under age 13 qualify',
+            textBn: 'কোনো ক্রেডিট নেই কারণ বয়স ১৩-এর নিচে হতে হয়',
+            isCorrect: false,
+          },
+        ],
+        `Answer: In 2026, Child Tax Credit is $2,200 for a Qualifying Child UNDER age 17 with valid SSN ($500 ODC if 17+). A Qualifying Relative (mother) must have gross income under $5,300 in 2026 to qualify for the $500 ODC.`,
+        `উত্তর: ২০২৬-এ ১৭ বছরের নিচের সন্তানের জন্য $2,200 CTC (১৭+ হলে $500 ODC)। আর মা Qualifying Relative হতে গেলে ২০২৬-এ তাঁর আয় $5,300-এর কম হতে হবে ($500 ODC)।`,
+        'Check both age (<17 vs 17+ for CTC vs ODC) and the 2026 $5,300 gross income limit for Qualifying Relatives.',
+        'CTC-র জন্য বয়স (<১৭) ও Qualifying Relative-এর জন্য $5,300 আয় সীমা যাচাই করুন।'
+      );
+    },
+  },
+  {
+    topic: 'filing-dependents',
+    session: 'Session 04',
+    gen: (uid) => {
+      const name = pick(NAMES);
+      const isStudent = Math.random() > 0.45;
+      const age = isStudent ? 21 : 20;
+      return buildQuestion(
+        uid,
+        'Session 04',
+        'Qualifying Child · Student Age 24 Rule',
+        `${name}'s ${age}-year-old son lived at home (or at college) and did NOT provide over half of his own support in 2026, while earning $7,500 part-time. He ${
+          isStudent ? 'was a FULL-TIME college student for 5+ months' : 'was NOT a student at all'
+        }. Can he qualify as ${name}'s Qualifying Child?`,
+        `${name}-এর ${age} বছর বয়সী ছেলে ২০২৬-এ $7,500 আয় করেছে এবং নিজের অর্ধেক খরচ নিজে দেয়নি। সে ${
+          isStudent ? '৫+ মাস ফুল-টাইম কলেজ ছাত্র ছিল' : 'ছাত্র ছিল না'
+        }। সে কি Qualifying Child হিসেবে গণ্য হবে?`,
+        [
+          {
+            textEn: isStudent
+              ? 'Yes — Qualifying Child allows under age 24 if a full-time student (no $5,300 gross income test for QC)'
+              : 'No — fails QC age test (19+ and not a student) AND fails QR ($7,500 >= $5,300 limit)',
+            textBn: isStudent
+              ? 'হ্যাঁ — ফুল-টাইম ছাত্র হলে ২৪ বছরের নিচে QC হয় এবং QC-তে $5,300 আয় সীমা নেই'
+              : 'না — ছাত্র না হওয়ায় QC-র বয়স সীমা (<১৯) এবং QR-এর আয় সীমা ($5,300) দুটোই ফেল করেছে',
+            isCorrect: true,
+          },
+          {
+            textEn: isStudent
+              ? 'No — earning $7,500 disqualifies any dependent over $5,300'
+              : 'Yes — Qualifying Child goes up to age 24 for everyone',
+            textBn: isStudent
+              ? 'না — $5,300-এর বেশি আয় করলে কেউই ডিপেন্ডেন্ট হয় না'
+              : 'হ্যাঁ — সবার জন্যই QC বয়স সীমা ২৪',
+            isCorrect: false,
+          },
+          {
+            textEn: 'Qualifies for the $2,200 Child Tax Credit either way',
+            textBn: 'দুই ক্ষেত্রেই $2,200 CTC পাবে',
+            isCorrect: false,
+          },
+          {
+            textEn: 'Qualifies as Qualifying Surviving Spouse',
+            textBn: 'Qualifying Surviving Spouse হিসেবে গণ্য হবে',
+            isCorrect: false,
+          },
+        ],
+        isStudent
+          ? `Answer: Yes (Qualifying Child -> $500 ODC since age 17+). Qualifying Child has NO $5,300 gross income cap and allows under age 24 for full-time students (5+ months).`
+          : `Answer: No. At age ${age} and NOT a student, he fails QC (must be <19) AND fails Qualifying Relative ($7,500 exceeds 2026 $5,300 gross income limit).`,
+        isStudent
+          ? `উত্তর: হ্যাঁ (Qualifying Child -> ১৭+ হওয়ায় $500 ODC)। ফুল-টাইম ছাত্র হলে ২৪ বছরের নিচে QC হয় এবং $5,300 আয় সীমা লাগে না।`
+          : `উত্তর: না। ছাত্র না হলে ১৯+ বয়সে QC হয় না, আবার $7,500 আয় থাকায় QR ($5,300 সীমা)-ও হয় না।`,
+        'The $5,300 gross income test applies ONLY to Qualifying Relatives—never to Qualifying Children.',
+        '$5,300 আয় সীমা শুধু Qualifying Relative-এর ক্ষেত্রে, Qualifying Child-এর জন্য নয়।'
+      );
+    },
+  },
+  {
+    topic: 'filing-dependents',
+    session: 'Session 04',
+    gen: (uid) => {
+      const name = pick(NAMES);
+      return buildQuestion(
+        uid,
+        'Session 04',
+        'Head of Household Requirements',
+        `Unmarried taxpayer ${name} paid 65% of the cost of keeping up a home for their dependent child who lived there over half the year. Which filing status yields a higher 2026 Standard Deduction than Single?`,
+        `অবিবাহিত করদাতা ${name} বছরের অর্ধেকের বেশি সময় সাথে থাকা ডিপেন্ডেন্ট সন্তানের জন্য বাড়ির ৬৫% খরচ বহন করেছেন। Single-এর চেয়ে বেশি স্ট্যান্ডার্ড ডিডাকশন পেতে কোন ফাইলিং স্ট্যাটাস নেবেন?`,
+        [
+          {
+            textEn: 'Head of Household (HOH) — 2026 Standard Deduction = $24,150',
+            textBn: 'Head of Household (HOH) — ২০২৬ Standard Deduction = $24,150',
+            isCorrect: true,
+          },
+          {
+            textEn: 'Married Filing Jointly — $32,200',
+            textBn: 'Married Filing Jointly — $32,200',
+            isCorrect: false,
+          },
+          {
+            textEn: 'Single — $24,150',
+            textBn: 'Single — $24,150',
+            isCorrect: false,
+          },
+          {
+            textEn: 'Qualifying Surviving Spouse — $16,100',
+            textBn: 'Qualifying Surviving Spouse — $16,100',
+            isCorrect: false,
+          },
+        ],
+        `Answer: Head of Household (HOH) gives a $24,150 2026 Standard Deduction (vs. $16,100 Single) when unmarried/considered unmarried, paying >50% home upkeep, with a qualifying person.`,
+        `উত্তর: Head of Household (HOH)-এ ২০২৬ Standard Deduction হলো $24,150 (Single $16,100-এর চেয়ে বেশি)।`,
+        'Check HOH Form 8867 Due Diligence requirements—verify >50% household cost and residency.',
+        'HOH-এর জন্য >৫০% বাড়ির খরচ ও সন্তানের বসবাসের প্রমাণ Form 8867 অনুযায়ী রাখুন।'
+      );
+    },
+  },
+  {
+    topic: 'filing-dependents',
+    session: 'Session 04',
+    gen: (uid) => {
+      const name = pick(NAMES);
+      return buildQuestion(
+        uid,
+        'Session 04',
+        'QSS 2-Year Widow/Widower Rule',
+        `${name}'s spouse passed away in 2024 (remained unmarried in 2026) and ${name} maintains a home for a dependent child. What filing status applies for 2026, and what is the 2026 Standard Deduction?`,
+        `${name}-এর জীবনসঙ্গী ২০২৪ সালে মারা গেছেন (২০২৬-এও পুনর্বিবাহ করেননি) এবং তিনি একটি ডিপেন্ডেন্ট সন্তানের সাথে থাকেন। ২০২৬ সালে কোন ফাইলিং স্ট্যাটাস ও Standard Deduction প্রযোজ্য হবে?`,
+        [
+          {
+            textEn: 'Qualifying Surviving Spouse (QSS) — $32,200 Standard Deduction (for up to 2 years after year of death)',
+            textBn: 'Qualifying Surviving Spouse (QSS) — $32,200 Standard Deduction (মৃত্যুর পর ২ বছর পর্যন্ত)',
+            isCorrect: true,
+          },
+          {
+            textEn: 'Married Filing Jointly — $32,200 (forever until remarried)',
+            textBn: 'Married Filing Jointly — $32,200 (বিয়ে না করা পর্যন্ত আজীবন)',
+            isCorrect: false,
+          },
+          {
+            textEn: 'Single — $16,100',
+            textBn: 'Single — $16,100',
+            isCorrect: false,
+          },
+          {
+            textEn: 'Married Filing Separately — $16,100',
+            textBn: 'Married Filing Separately — $16,100',
+            isCorrect: false,
+          },
+        ],
+        `Answer: Qualifying Surviving Spouse (QSS) applies for the 2 tax years following the spouse's year of death (2025 & 2026 after a 2024 death) if unmarried with a dependent child, granting the $32,200 Standard Deduction.`,
+        `উত্তর: মৃত্যুর বছরের পরের ২ বছর (২০২৪-এ মৃত্যু হলে ২০২৫ ও ২০২৬) ডিপেন্ডেন্ট সন্তান থাকলে QSS পাওয়া যায় এবং Standard Deduction হয় $32,200।`,
+        'Year of death = MFJ; next 2 years with qualifying child = QSS ($32,200 in 2026); year 3+ = HOH or Single.',
+        'মৃত্যুর বছর MFJ; পরের ২ বছর সন্তান থাকলে QSS ($32,200); ৩য় বছর থেকে HOH বা Single।'
+      );
+    },
+  },
+
+  // =========================================================
+  // FORMS, DEADLINES & TINS EXTRA PATTERNS (Session 04)
+  // =========================================================
+  {
+    topic: 'forms-deadlines-tins',
+    session: 'Session 04',
+    gen: (uid) => {
+      const name = pick(NAMES);
+      const taxOwed = randInt(2500, 8000, 500);
+      return buildQuestion(
+        uid,
+        'Session 04',
+        'Form 4868 · Filing vs Payment Extension',
+        `${name} files Form 4868 on April 15, 2027 to get an automatic 6-month extension until October 15, 2027, and owes ${fmt(taxOwed)} in federal tax. Does Form 4868 extend the deadline to PAY the ${fmt(taxOwed)} without interest/penalties?`,
+        `${name} April 15, 2027-এ Form 4868 দিয়ে October 15, 2027 পর্যন্ত ৬ মাসের এক্সটেনশন নিয়েছেন, কিন্তু তাঁর ${fmt(taxOwed)} ট্যাক্স বকেয়া আছে। Form 4868 কি ট্যাক্স পরিশোধের সময়ও সুদ/জরিমানা ছাড়া বাড়ায়?`,
+        [
+          {
+            textEn: `No — Form 4868 extends the time to FILE (to Oct 15), NOT the time to PAY; ${fmt(taxOwed)} is still due April 15`,
+            textBn: `না — Form 4868 শুধু রিটার্ন জমা (FILE) করার সময় বাড়ায়, ট্যাক্স দেওয়ার (PAY) সময় নয়; ${fmt(taxOwed)} ১৫ এপ্রিলেই দিতে হবে`,
+            isCorrect: true,
+          },
+          {
+            textEn: 'Yes — Form 4868 pauses all tax payment, penalties, and interest until October 15',
+            textBn: 'হ্যাঁ — ১৫ অক্টোবর পর্যন্ত পেমেন্ট ও জরিমানা সব স্থগিত থাকে',
+            isCorrect: false,
+          },
+          {
+            textEn: 'Form 4868 gives a 12-month extension for both filing and payment',
+            textBn: 'Form 4868-এ ফাইল ও পেমেন্টের জন্য ১২ মাস সময় পাওয়া যায়',
+            isCorrect: false,
+          },
+          {
+            textEn: 'Form 4868 applies only to Nonresident Aliens filing Form 1040-NR',
+            textBn: 'Form 4868 শুধু Nonresident Alien (1040-NR)-এর জন্য',
+            isCorrect: false,
+          },
+        ],
+        `Answer: No! Form 4868 extends time to FILE only (until Oct 15), NOT time to PAY. Estimated tax due (${fmt(taxOwed)}) should be paid by April 15 to avoid failure-to-pay penalty & interest.`,
+        `উত্তর: না! Form 4868 কেবল রিটার্ন দাখিলের সময় বাড়ায় (১৫ অক্টোবর), ট্যাক্স পরিশোধের নয়—১৫ এপ্রিলের মধ্যেই বকেয়া পরিশোধ করতে হয়।`,
+        'Always estimate balance due and send an extension payment with Form 4868 before April 15.',
+        'Form 4868 পাঠানোর সময় সম্ভাব্য বকেয়া ট্যাক্স হিসাব করে ১৫ এপ্রিলের আগেই জমা দেবেন।'
+      );
+    },
+  },
+  {
+    topic: 'forms-deadlines-tins',
+    session: 'Session 04',
+    gen: (uid) => {
+      const name = pick(NAMES);
+      return buildQuestion(
+        uid,
+        'Session 04',
+        'Form 1040-X · Amendment Window',
+        `${name} discovered an omitted Form W-2 or credit on a filed return and wants a refund via Form 1040-X. What is the general statutory deadline to claim a refund on Form 1040-X?`,
+        `দাখিল করা রিটার্নে ভুল বা বাদ পড়া ক্রেডিট ঠিক করে রিফান্ড নিতে ${name} Form 1040-X জমা দেবেন। রিফান্ড দাবি করার সাধারণ সময়সীমা কত?`,
+        [
+          {
+            textEn: 'Within 3 years from the original return filing date OR 2 years from the date the tax was paid, whichever is later',
+            textBn: 'মূল রিটার্ন জমার তারিখ থেকে ৩ বছর অথবা ট্যাক্স পরিশোধের তারিখ থেকে ২ বছর—যেটি পরে আসে',
+            isCorrect: true,
+          },
+          {
+            textEn: 'Within 6 months of filing (by October 15 only)',
+            textBn: 'ফাইল করার ৬ মাসের মধ্যে (শুধু ১৫ অক্টোবর পর্যন্ত)',
+            isCorrect: false,
+          },
+          {
+            textEn: 'Within 180 days using Form 4868',
+            textBn: 'Form 4868 দিয়ে ১৮০ দিনের মধ্যে',
+            isCorrect: false,
+          },
+          {
+            textEn: 'Amended returns can never claim additional refunds',
+            textBn: 'Amended রিটার্নে কখনোই বাড়তি রিফান্ড নেওয়া যায় না',
+            isCorrect: false,
+          },
+        ],
+        `Answer: Generally within 3 years after filing the original return or 2 years after paying the tax, whichever is later (Form 1040-X).`,
+        `উত্তর: Form 1040-X দিয়ে সাধারণত মূল রিটার্ন জমার ৩ বছর অথবা ট্যাক্স দেওয়ার ২ বছরের মধ্যে (যেটি পরে হয়) রিফান্ড দাবি করা যায়।`,
+        'Use Form 1040-X to correct a return AFTER it has already been filed and accepted—do not file a second original Form 1040.',
+        'রিটার্ন অ্যাকসেপ্ট হওয়ার পর ভুল পেলে নতুন করে 1040 না দিয়ে Form 1040-X দেবেন।'
+      );
+    },
+  },
+  {
+    topic: 'forms-deadlines-tins',
+    session: 'Session 04',
+    gen: (uid) => {
+      const caseType = pick(['nr', 'dual', 'sr'] as const);
+      if (caseType === 'sr') {
+        return buildQuestion(
+          uid,
+          'Session 04',
+          'Form 1040-SR · Age 65+ Form',
+          `A U.S. resident taxpayer is age 68 and wants larger print and a built-in Standard Deduction chart. Which return form is specifically designed for taxpayers age 65 or older?`,
+          `৬৮ বছর বয়সী একজন আমেরিকান করদাতার জন্য বড় ফন্ট ও Standard Deduction চার্টসহ কোন ইনকাম ট্যাক্স ফর্মটি তৈরি করা হয়েছে?`,
+          [
+            {
+              textEn: 'Form 1040-SR (U.S. Tax Return for Seniors — age 65+)',
+              textBn: 'Form 1040-SR (৬৫+ বয়সী সিনিয়র নাগরিকদের জন্য)',
+              isCorrect: true,
+            },
+            {
+              textEn: 'Form 1040-NR (Nonresident Alien)',
+              textBn: 'Form 1040-NR (অনাবাসীদের জন্য)',
+              isCorrect: false,
+            },
+            {
+              textEn: 'Form 1040-X (Amended Return)',
+              textBn: 'Form 1040-X (সংশোধিত রিটার্ন)',
+              isCorrect: false,
+            },
+            {
+              textEn: 'Form 4852 (Substitute W-2)',
+              textBn: 'Form 4852 (বিকল্প W-2)',
+              isCorrect: false,
+            },
+          ],
+          `Answer: Form 1040-SR is the senior version of Form 1040 for taxpayers age 65 or older.`,
+          `উত্তর: ৬৫ বছর বা তার বেশি বয়সীদের জন্য হলো Form 1040-SR।`,
+          'In ProSeries, Form 1040-SR activates automatically or via senior form option when age 65+ is met.',
+          'বয়স ৬৫+ হলে ProSeries-এ সিনিয়র অপশন থেকে Form 1040-SR পাওয়া যায়।'
+        );
+      }
+      if (caseType === 'dual') {
+        return buildQuestion(
+          uid,
+          'Session 04',
+          'Dual-Status Alien Filing Rule',
+          `A taxpayer was a Nonresident Alien from January to July 2026 and became a U.S. Resident Alien in August 2026. What is their filing classification for 2026?`,
+          `একজন করদাতা জানুয়ারি থেকে জুলাই ২০২৬ পর্যন্ত Nonresident Alien ছিলেন এবং আগস্ট ২০২৬ থেকে U.S. Resident Alien হয়েছেন। ২০২৬ সালে তাঁর ফাইলিং স্ট্যাটাস শ্রেণি কোনটি?`,
+          [
+            {
+              textEn: 'Dual-Status Alien (taxed under nonresident rules for part 1 and resident rules for part 2)',
+              textBn: 'Dual-Status Alien (একই বছরে আংশিক অনাবাসী ও আংশিক আবাসী করদাতা)',
+              isCorrect: true,
+            },
+            {
+              textEn: 'Qualifying Surviving Spouse',
+              textBn: 'Qualifying Surviving Spouse',
+              isCorrect: false,
+            },
+            {
+              textEn: 'Always exempt from filing any Form 1040 or 1040-NR',
+              textBn: 'কোনো রিটার্নই ফাইল করতে হয় না',
+              isCorrect: false,
+            },
+            {
+              textEn: 'Must file Form 940 FUTA instead of Form 1040',
+              textBn: 'Form 1040-এর বদলে Form 940 দিতে হবে',
+              isCorrect: false,
+            },
+          ],
+          `Answer: Dual-Status Alien—when residency status changes during the same tax year (e.g., Nonresident to Resident), dual-status rules apply.`,
+          `উত্তর: একই বছরে আবাসী ও অনাবাসী উভয় স্ট্যাটাস থাকলে Dual-Status Alien নিয়ম প্রযোজ্য হয়।`,
+          'Verify arrival/departure dates and visa days before choosing Form 1040 vs Form 1040-NR vs Dual-Status.',
+          'আগমন-নির্গমন ও রেসিডেন্সি তারিখ যাচাই করে তবেই 1040 / 1040-NR / Dual-Status ঠিক করুন।'
+        );
+      }
+      return buildQuestion(
+        uid,
+        'Session 04',
+        'Form 1040-NR · U.S.-Source Income',
+        `A Nonresident Alien living abroad earns U.S.-source Effectively Connected Income (ECI) in 2026. Which tax return form must they file?`,
+        `বিদেশে বসবাসকারী একজন Nonresident Alien ২০২৬ সালে U.S.-source ECI আয় করেছেন। তাঁকে কোন ফর্মে রিটার্ন জমা দিতে হবে?`,
+        [
+          {
+            textEn: 'Form 1040-NR (U.S. Nonresident Alien Income Tax Return)',
+            textBn: 'Form 1040-NR (Nonresident Alien ইনকাম ট্যাক্স রিটার্ন)',
+            isCorrect: true,
+          },
+          {
+            textEn: 'Form 1040-SR',
+            textBn: 'Form 1040-SR',
+            isCorrect: false,
+          },
+          {
+            textEn: 'Form W-3',
+            textBn: 'Form W-3',
+            isCorrect: false,
+          },
+          {
+            textEn: 'Form 1040-X only',
+            textBn: 'শুধু Form 1040-X',
+            isCorrect: false,
+          },
+        ],
+        `Answer: Form 1040-NR is used by Nonresident Aliens with U.S.-source income / ECI.`,
+        `উত্তর: Nonresident Alien-দের U.S.-source আয়ের জন্য Form 1040-NR ব্যবহার হয়।`,
+        'Nonresident Aliens generally cannot file MFJ or take the standard deduction unless specific treaty exceptions apply.',
+        '1040-NR-এ সাধারণত স্ট্যান্ডার্ড ডিডাকশন বা MFJ প্রযোজ্য হয় না।'
+      );
+    },
+  },
+
+  // =========================================================
+  // BUSINESS / 1099-NEC / 1099-K / 4797 / SCH E / FARM EXTRA PATTERNS
+  // =========================================================
+  {
+    topic: 'business-1099nec-k',
+    session: 'Schedule 1',
+    gen: (uid) => {
+      const name = pick(NAMES);
+      const cost = randInt(1200, 2400, 200);
+      const soldLoss = cost - randInt(300, 600, 100);
+      const isGain = Math.random() > 0.5;
+      const proceeds = isGain ? cost + randInt(300, 700, 100) : soldLoss;
+      return buildQuestion(
+        uid,
+        'Schedule 1',
+        '1099-K · Personal Item Gain vs Loss',
+        `${name} received a Form 1099-K showing ${fmt(proceeds)} from selling a personal used item online that originally cost ${fmt(cost)}. How is this treated?`,
+        `${name} নিজের ব্যবহৃত একটি ব্যক্তিগত জিনিস (যার কেনা দাম ছিল ${fmt(cost)}) অনলাইনে ${fmt(proceeds)}-এ বিক্রি করে Form 1099-K পেয়েছেন। এর ট্যাক্স হিসাব কী হবে?`,
+        [
+          {
+            textEn: isGain
+              ? `Personal item sold at a GAIN (${fmt(proceeds - cost)}): taxable gain reported via Form 8949 / Schedule D`
+              : `Personal item sold at a LOSS: loss is NOT deductible; zero out gross ${fmt(proceeds)} on Schedule 1 top 1099-K line`,
+            textBn: isGain
+              ? `লাভে বিক্রি (${fmt(proceeds - cost)}): লাভটুকু Form 8949 / Schedule D-তে করযোগ্য`
+              : `লসে বিক্রি: ব্যক্তিগত লস বাদযোগ্য নয়; Schedule 1-এর শুরুর 1099-K ঘরে ${fmt(proceeds)} দিয়ে শূন্য (offset) করবেন`,
+            isCorrect: true,
+          },
+          {
+            textEn: `Report full ${fmt(proceeds)} on Schedule C as business income`,
+            textBn: `পুরো ${fmt(proceeds)} ব্যবসায়িক আয় হিসেবে Schedule C-তে বসাবেন`,
+            isCorrect: false,
+          },
+          {
+            textEn: isGain
+              ? 'Exclude personal gain because used items are never taxable'
+              : `Deduct the -${fmt(cost - proceeds)} personal loss on Schedule 1 Line 8a`,
+            textBn: isGain
+              ? 'ব্যক্তিগত জিনিসের লাভ কখনোই করযোগ্য নয়'
+              : `-${fmt(cost - proceeds)} ব্যক্তিগত লস Schedule 1 Line 8a-তে বাদ দেবেন`,
+            isCorrect: false,
+          },
+          {
+            textEn: 'Report on Schedule 1 Line 7 as unemployment',
+            textBn: 'Schedule 1 Line 7-এ বসাবেন',
+            isCorrect: false,
+          },
+        ],
+        isGain
+          ? `Answer: A personal item sold at a GAIN (${fmt(proceeds - cost)}) produces taxable capital gain (Form 8949/Sch D), never a tax-free sale.`
+          : `Answer: A personal item sold at a LOSS is a nondeductible personal loss—use Schedule 1's top 1099-K adjustment field to report & offset the ${fmt(proceeds)} so it isn't taxed.`,
+        isGain
+          ? `উত্তর: ব্যক্তিগত জিনিস লাভে বিক্রি করলে লাভটুকু (${fmt(proceeds - cost)}) করযোগ্য হয় (Form 8949 / Sch D)।`
+          : `উত্তর: ব্যক্তিগত জিনিস লসে বিক্রি করলে সেই লস বাদ যায় না; Schedule 1-এর উপরের 1099-K সমন্বয় ঘরে ${fmt(proceeds)} বসিয়ে শূন্য করবেন।`,
+        'Check basis of any personal-use items shown on Form 1099-K—never dump gross 1099-K blindly onto Schedule C.',
+        '1099-K-তে ব্যক্তিগত জিনিস বিক্রির টাকা থাকলে কেনা দাম মিলিয়ে তবেই এন্ট্রি দিন।'
+      );
+    },
+  },
+  {
+    topic: 'business-1099nec-k',
+    session: 'Schedule 1',
+    gen: (uid) => {
+      const name = pick(NAMES);
+      const rev = randInt(18000, 36000, 2000);
+      const hasServices = Math.random() > 0.45;
+      return buildQuestion(
+        uid,
+        'Schedule 1',
+        'Airbnb / Short-Term Rental · Sch E vs C',
+        `${name} earned ${fmt(rev)} from a short-term rental (Airbnb/VRBO) in 2026 and ${
+          hasServices
+            ? 'provided daily maid service, breakfast, and concierge tours (substantial services)'
+            : 'only provided standard utilities, internet, and turnover cleaning between stays (NO substantial services)'
+        }. Where does it belong?`,
+        `${name} ২০২৬ সালে Airbnb/VRBO থেকে ${fmt(rev)} আয় করেছেন এবং ${
+          hasServices
+            ? 'প্রতিদিন রুম পরিষ্কার, নাশতা ও গাইড সার্ভিস (Substantial services) দিয়েছেন'
+            : 'শুধু সাধারণ ইউটিলিটি ও গেস্ট বদলের সময় পরিষ্কার করেছেন (কোনো অতিরিক্ত সেবা দেননি)'
+        }। এটি কোন শিডিউলে বসবে?`,
+        [
+          {
+            textEn: hasServices
+              ? 'Schedule C (Line 3) + Self-Employment (SE) Tax because substantial services were provided'
+              : 'Schedule E (Line 5) passive rental income — NO SE Tax',
+            textBn: hasServices
+              ? 'Schedule C (Line 3) + SE ট্যাক্স, কারণ Substantial services দেওয়া হয়েছে'
+              : 'Schedule E (Line 5) প্যাসিভ রেন্টাল আয় — কোনো SE ট্যাক্স নেই',
+            isCorrect: true,
+          },
+          {
+            textEn: hasServices
+              ? 'Schedule E (Line 5) — all rentals always go on Schedule E'
+              : 'Schedule C (Line 3) + SE Tax — all Airbnb always requires SE Tax',
+            textBn: hasServices
+              ? 'Schedule E (Line 5) — সব রেন্টালই Schedule E-তে যায়'
+              : 'Schedule C + SE ট্যাক্স — সব Airbnb-তেই SE ট্যাক্স দিতে হয়',
+            isCorrect: false,
+          },
+          {
+            textEn: 'Schedule 1 Line 8l (Personal Property Rental)',
+            textBn: 'Schedule 1 Line 8l (ব্যক্তিগত সম্পত্তি ভাড়া)',
+            isCorrect: false,
+          },
+          {
+            textEn: 'Form 1040 Line 1b (Household Employee)',
+            textBn: 'Form 1040 Line 1b',
+            isCorrect: false,
+          },
+        ],
+        hasServices
+          ? `Answer: Schedule C + SE Tax. Short-term rentals with substantial hotel-like services (daily cleaning, meals, tours) are active business income on Schedule C (Schedule 1 Line 3).`
+          : `Answer: Schedule E (Schedule 1 Line 5) with NO Self-Employment tax because only normal maintenance/turnover cleaning was provided.`,
+        hasServices
+          ? `উত্তর: হোটেলের মতো অতিরিক্ত সেবা দিলে তা Schedule C (Line 3) ও SE ট্যাক্সের আওতায় পড়ে।`
+          : `উত্তর: শুধু সাধারণ ভাড়া ও গেস্ট বদলের সময় পরিষ্কার করলে তা Schedule E (Line 5)-এ বসে এবং SE ট্যাক্স হয় না।`,
+        'Ask Airbnb/VRBO hosts about daily housekeeping/meals—substantial services move income from Schedule E to Schedule C!',
+        'Airbnb ক্লায়েন্টকে জিজ্ঞেস করুন দৈনিক সেবা বা খাবার দেন কি না—তাহলে Schedule E বদলে Schedule C হবে।'
+      );
+    },
+  },
+  {
+    topic: 'business-1099nec-k',
+    session: 'Schedule 1',
+    gen: (uid) => {
+      const name = pick(NAMES);
+      return buildQuestion(
+        uid,
+        'Schedule 1',
+        'Sch 1 Line 5 · 4-Step Loss Ordering',
+        `${name} receives a Schedule K-1 showing a large partnership/S-corp business loss. In what exact order must loss limitations be applied before deducting on Schedule 1 Line 5?`,
+        `${name}-এর পার্টনারশিপ/S-corp Schedule K-1-এ বড় লস এসেছে। Schedule 1 Line 5-এ বসানোর আগে কোন সঠিক ক্রমে (Order) লস লিমিটগুলো চেক করতে হয়?`,
+        [
+          {
+            textEn: '1. Basis -> 2. At-Risk (Form 6198) -> 3. Passive Activity (Form 8582) -> 4. Excess Business Loss (Form 461)',
+            textBn: '১. Basis -> ২. At-Risk (Form 6198) -> ৩. Passive Activity (Form 8582) -> ৪. Excess Business Loss (Form 461)',
+            isCorrect: true,
+          },
+          {
+            textEn: '1. Form 461 -> 2. Passive Activity -> 3. At-Risk -> 4. Basis',
+            textBn: '১. Form 461 -> ২. Passive -> ৩. At-Risk -> ৪. Basis',
+            isCorrect: false,
+          },
+          {
+            textEn: '1. Passive Activity -> 2. Basis -> 3. Form 461 -> 4. At-Risk',
+            textBn: '১. Passive -> ২. Basis -> ৩. Form 461 -> ৪. At-Risk',
+            isCorrect: false,
+          },
+          {
+            textEn: 'K-1 losses have no limitations and enter Schedule 1 Line 5 in full',
+            textBn: 'K-1 লসে কোনো সীমা নেই—পুরোটাই Line 5-এ বসে',
+            isCorrect: false,
+          },
+        ],
+        `Answer: Strict 4-step loss ordering: (1) Basis -> (2) At-Risk (Form 6198) -> (3) Passive Activity (Form 8582) -> (4) Section 461(l) Excess Business Loss (Form 461 -> carried to Line 8p).`,
+        `উত্তর: সঠিক ৪ ধাপের ক্রম: Basis -> At-Risk (6198) -> Passive (8582) -> Excess Business Loss (461)।`,
+        'Enter K-1 basis tracking in ProSeries first; skipping basis lets disallowed losses slip onto Line 5.',
+        'ProSeries-এ K-1 লস নেওয়ার আগে অবশ্যই Basis যাচাই করে নেবেন।'
+      );
+    },
+  },
+  {
+    topic: 'business-1099nec-k',
+    session: 'Schedule 1',
+    gen: (uid) => {
+      const name = pick(NAMES);
+      return buildQuestion(
+        uid,
+        'Schedule 1',
+        'Sch 1 Line 6 · Pure Farm vs Livestock',
+        `${name} runs a farm in 2026: sells corn/wheat crops ($55,000), resale feeder calves ($18,000), and older dairy cows used on the farm ($14,000). Which items go on Schedule F (Line 6) vs Form 4797 (Line 4)?`,
+        `${name} ২০২৬-এ খামার থেকে ফসল ($55,000), বিক্রির জন্য কেনা বাছুর ($18,000) ও দুগ্ধ উৎপাদনে ব্যবহৃত পুরনো গাভী ($14,000) বিক্রি করেছেন। কোনটি Schedule F (Line 6) এবং কোনটি Form 4797 (Line 4)-এ যাবে?`,
+        [
+          {
+            textEn: 'Crops & resale feeder calves -> Schedule F (Line 6); dairy cows held for farm use -> Form 4797 (Line 4)',
+            textBn: 'ফসল ও বিক্রির বাছুর -> Schedule F (Line 6); খামারে ব্যবহৃত দুগ্ধ গাভী -> Form 4797 (Line 4)',
+            isCorrect: true,
+          },
+          {
+            textEn: 'All three items go on Schedule F (Line 6)',
+            textBn: 'তিনটিই Schedule F (Line 6)-এ যাবে',
+            isCorrect: false,
+          },
+          {
+            textEn: 'All three items go on Form 4797 (Line 4)',
+            textBn: 'তিনটিই Form 4797 (Line 4)-এ যাবে',
+            isCorrect: false,
+          },
+          {
+            textEn: 'Dairy cows go on Schedule 1 Line 8j as hobby income',
+            textBn: 'দুগ্ধ গাভী Schedule 1 Line 8j-তে বসবে',
+            isCorrect: false,
+          },
+        ],
+        `Answer: Farm crops & livestock held for resale go on Schedule F (Schedule 1 Line 6); breeding, dairy, or work livestock used in the farm business may belong on Form 4797 (Schedule 1 Line 4).`,
+        `উত্তর: ফসল ও বিক্রির পশু যায় Schedule F (Line 6)-এ; আর খামারে ব্যবহৃত Breeding/Dairy পশু যায় Form 4797 (Line 4)-এ।`,
+        'Separate Schedule F resale livestock from Form 4797 business breeding/dairy livestock in ProSeries.',
+        'ProSeries-এ বিক্রির পশু (Schedule F) ও খামারের দুগ্ধ/প্রজনন পশু (Form 4797) আলাদা করুন।'
+      );
+    },
+  },
+
+  // =========================================================
+  // PAYROLL PAYCHECK EXTRA PATTERNS (Payroll)
+  // =========================================================
+  {
+    topic: 'payroll-paycheck',
+    session: 'Payroll',
+    gen: (uid) => {
+      const name = pick(NAMES);
+      const gross = randInt(1200, 2600, 200);
+      const sec125 = randInt(100, 300, 50);
+      const ficaBase = gross - sec125;
+      return buildQuestion(
+        uid,
+        'Payroll',
+        'Section 125 Pre-Tax vs FICA Math',
+        `Employee ${name} earns ${fmt(gross)} gross this pay period and pays ${fmt(sec125)} toward a pre-tax Section 125 cafeteria health insurance plan (no 401(k)). What taxable wage base applies for FIT AND for FICA (Social Security/Medicare)?`,
+        `কর্মচারী ${name}-এর Gross Pay ${fmt(gross)} এবং Section 125 প্রি-ট্যাক্স হেলথ প্রিমিয়াম কাটা হয়েছে ${fmt(sec125)} (কোনো 401(k) নেই)। তাঁর FIT এবং FICA (SS/Medicare) কোন বেতনের ওপর হিসাব হবে?`,
+        [
+          {
+            textEn: `BOTH FIT and FICA are taxed on ${fmt(ficaBase)} (Section 125 lowers BOTH income tax and FICA wages)`,
+            textBn: `FIT ও FICA উভয়ই ${fmt(ficaBase)}-এর ওপর (Section 125 ইনকাম ট্যাক্স ও FICA দুইটাই কমায়)`,
+            isCorrect: true,
+          },
+          {
+            textEn: `FIT is taxed on ${fmt(ficaBase)}, while FICA is still taxed on ${fmt(gross)}`,
+            textBn: `FIT ${fmt(ficaBase)}-এ কিন্তু FICA পুরো ${fmt(gross)}-এ`,
+            isCorrect: false,
+          },
+          {
+            textEn: `Both FIT and FICA are taxed on ${fmt(gross)}`,
+            textBn: `উভয়ই পুরো ${fmt(gross)}-এর ওপর`,
+            isCorrect: false,
+          },
+          {
+            textEn: `FICA is taxed on ${fmt(ficaBase)}, while FIT is taxed on ${fmt(gross)}`,
+            textBn: `FICA ${fmt(ficaBase)}-এ কিন্তু FIT ${fmt(gross)}-এ`,
+            isCorrect: false,
+          },
+        ],
+        `Answer: Both FIT and FICA use ${fmt(ficaBase)}. Unlike Traditional 401(k) (which lowers FIT only), Section 125 cafeteria health premiums lower BOTH FIT and FICA taxable wages.`,
+        `উত্তর: FIT ও FICA দুইটাই ${fmt(ficaBase)}-এর ওপর হবে। Traditional 401(k) শুধু FIT কমায়, কিন্তু Section 125 হেলথ প্রিমিয়াম FIT ও FICA উভয়ই কমায়।`,
+        'Check payroll deduction codes: Section 125 medical must reduce W-2 Boxes 1, 3, and 5.',
+        'Section 125 হেলথ প্রিমিয়াম W-2 Box 1, 3 এবং 5—তিনটিই কমায় কি না যাচাই করুন।'
+      );
+    },
+  },
+  {
+    topic: 'payroll-paycheck',
+    session: 'Payroll',
+    gen: (uid) => {
+      const name = pick(NAMES);
+      const cashTips = randInt(3200, 7400, 600);
+      return buildQuestion(
+        uid,
+        'Payroll',
+        '2026 W-2 Codes · TP & Box 14b (Tips)',
+        `Restaurant server ${name} earned ${fmt(cashTips)} in qualified cash tips in 2026. Under the 2026 W-2 (OBBBA) reporting updates, where are qualified cash tips and the tipped occupation code shown?`,
+        `রেস্তোরাঁ ওয়েটার ${name} ২০২৬ সালে ${fmt(cashTips)} যোগ্য নগদ টিপস (Qualified cash tips) পেয়েছেন। ২০২৬ W-2 (OBBBA) আপডেট অনুযায়ী নগদ টিপস ও পেশার কোড কোথায় বসবে?`,
+        [
+          {
+            textEn: 'Box 12 Code TP (Qualified Cash Tips) and Box 14b (Tipped Occupation Code)',
+            textBn: 'Box 12 Code TP (নগদ টিপস) এবং Box 14b (টিপড পেশার কোড)',
+            isCorrect: true,
+          },
+          {
+            textEn: 'Box 12 Code TT (Overtime) and Box 14a',
+            textBn: 'Box 12 Code TT ও Box 14a',
+            isCorrect: false,
+          },
+          {
+            textEn: 'Box 12 Code TA and Form 1099-NEC',
+            textBn: 'Box 12 Code TA এবং Form 1099-NEC',
+            isCorrect: false,
+          },
+          {
+            textEn: 'Box 12 Code DD and Schedule C',
+            textBn: 'Box 12 Code DD এবং Schedule C',
+            isCorrect: false,
+          },
+        ],
+        `Answer: 2026 Form W-2 uses Box 12 Code TP for qualified cash tips and Box 14b for the employee's tipped occupation code.`,
+        `উত্তর: ২০২৬ W-2-তে Box 12 Code TP হলো নগদ টিপস এবং Box 14b হলো পেশার কোড (Tipped occupation code)।`,
+        'Compare all 2026 OBBBA W-2 codes: TT = 0.5× Overtime, TP = Cash Tips, 14b = Occupation Code, TA = Trump Account.',
+        '২০২৬ W-2 কোডগুলো মনে রাখুন: TT = ০.৫× ওভারটাইম, TP = নগদ টিপস, 14b = পেশার কোড, TA = Trump account।'
+      );
+    },
+  },
+  {
+    topic: 'payroll-paycheck',
+    session: 'Payroll',
+    gen: (uid) => {
+      const name = pick(NAMES);
+      const contrib = pick([1500, 2000, 2500]);
+      return buildQuestion(
+        uid,
+        'Payroll',
+        '2026 W-2 Code TA · Trump Account',
+        `In 2026, an employer contributes ${fmt(contrib)} to employee ${name}'s new Trump Account (yearly limit $2,500). Which 2026 Form W-2 Box 12 code reports this employer contribution?`,
+        `২০২৬ সালে নিয়োগকর্তা কর্মচারী ${name}-এর Trump Account-এ ${fmt(contrib)} জমা দিয়েছেন (সর্বোচ্চ বার্ষিক সীমা $2,500)। এটি ২০২৬ Form W-2-এর Box 12-এ কোন কোডে বসবে?`,
+        [
+          {
+            textEn: 'Box 12 Code TA (Employer Trump Account contribution, up to $2,500/year)',
+            textBn: 'Box 12 Code TA (Trump Account অনুদান, সর্বোচ্চ $2,500/বছর)',
+            isCorrect: true,
+          },
+          {
+            textEn: 'Box 12 Code TT',
+            textBn: 'Box 12 Code TT',
+            isCorrect: false,
+          },
+          {
+            textEn: 'Box 12 Code TP',
+            textBn: 'Box 12 Code TP',
+            isCorrect: false,
+          },
+          {
+            textEn: 'Box 14b',
+            textBn: 'Box 14b',
+            isCorrect: false,
+          },
+        ],
+        `Answer: Box 12 Code TA reports 2026 employer Trump Account contributions (subject to the $2,500 annual limit).`,
+        `উত্তর: Box 12 Code TA (২০২৬-এ নিয়োগকর্তার Trump Account অনুদান, বার্ষিক সীমা $2,500)।`,
+        'Track Code TA employer contributions separately from 401(k) deferrals in payroll setup.',
+        'পেরোলে Code TA অনুদান 401(k) থেকে আলাদাভাবে ট্র্যাক করুন।'
+      );
+    },
+  },
+  {
+    topic: 'payroll-paycheck',
+    session: 'Payroll',
+    gen: (uid) => {
+      const name = pick(NAMES);
+      const salary = randInt(220000, 300000, 20000);
+      const regMed = Math.round(salary * 0.0145);
+      return buildQuestion(
+        uid,
+        'Payroll',
+        '2026 Medicare · 1.45% No Wage Cap',
+        `Executive ${name} earns ${fmt(salary)} in 2026. Unlike Social Security (capped at $184,500), how much REGULAR 1.45% Medicare tax is withheld from ${name} AND matched by the employer?`,
+        `কর্মচারী ${name} ২০২৬ সালে ${fmt(salary)} আয় করেন। Social Security ($184,500 সীমা)-এর মতো না হয়ে, নিয়মিত ১.৪৫% Medicare ট্যাক্স কর্মচারী ও নিয়োগকর্তার পক্ষে কত হবে?`,
+        [
+          {
+            textEn: `${fmt(regMed)} employee + ${fmt(regMed)} employer (1.45% on ALL ${fmt(salary)} — NO wage cap)`,
+            textBn: `কর্মচারী ${fmt(regMed)} + নিয়োগকর্তা ${fmt(regMed)} (পুরো ${fmt(salary)}-এ ১.৪৫%, কোনো সীমা নেই)`,
+            isCorrect: true,
+          },
+          {
+            textEn: '$2,675.25 each (capped at $184,500 like Social Security)',
+            textBn: 'উভয় পক্ষে $2,675.25 (SS-এর মতো $184,500-এ সীমাবদ্ধ)',
+            isCorrect: false,
+          },
+          {
+            textEn: `${fmt(regMed)} employee only; employer does not match regular Medicare`,
+            textBn: `শুধু কর্মচারী ${fmt(regMed)}; নিয়োগকর্তা ম্যাচ করেন না`,
+            isCorrect: false,
+          },
+          {
+            textEn: '$0 — regular Medicare stops once 0.9% Additional Medicare begins at $200,000',
+            textBn: '$0 — $200,000-এর পর নিয়মিত Medicare বন্ধ হয়ে যায়',
+            isCorrect: false,
+          },
+        ],
+        `Answer: ${fmt(regMed)} each side (1.45% × ${fmt(salary)}). Regular Medicare has NO wage cap and IS matched 1.45% by the employer (whereas the extra 0.9% over $200,000 is employee-only).`,
+        `উত্তর: কর্মচারী ও নিয়োগকর্তা উভয় পক্ষেই ${fmt(regMed)} (১.৪৫%)। নিয়মিত Medicare-এ কোনো আয় সীমা নেই এবং নিয়োগকর্তা তা ম্যাচ করেন।`,
+        'Remember: Regular Medicare = 1.45% each, NO cap. Additional Medicare = 0.9% > $200k, employee-only.',
+        'নিয়মিত ১.৪৫% Medicare-এ কোনো সীমা নেই এবং উভয়েই দেয়; শুধু ০.৯% (>$200k) কেবল কর্মচারীর।'
+      );
+    },
+  },
+
+  // =========================================================
+  // PAYROLL EFTPS / FUTA / DEADLINES EXTRA PATTERNS (Payroll)
+  // =========================================================
+  {
+    topic: 'payroll-eftps',
+    session: 'Payroll',
+    gen: (uid) => {
+      const taxDay = randInt(105000, 145000, 10000);
+      return buildQuestion(
+        uid,
+        'Payroll',
+        'EFTPS · $100,000 Next-Day Rule',
+        `A Monthly depositor normally sends taxes by the 15th of the next month, but accumulates ${fmt(taxDay)} of federal payroll tax liability on a single Wednesday payday. When is the EFTPS deposit due?`,
+        `একজন Monthly ডিপোজিটর সাধারণত পরের মাসের ১৫ তারিখে ট্যাক্স দেন, কিন্তু বুধবারের এক পে-ডেতেই তাঁর ${fmt(taxDay)} পেরোল ট্যাক্স জমে যায়। এখন EFTPS-এ কবে জমা দিতে হবে?`,
+        [
+          {
+            textEn: 'By the NEXT business day (Thursday) — triggering Semiweekly schedule for the rest of 2026 & all of 2027',
+            textBn: 'পরের বিজনেস দিনেই (বৃহস্পতিবার) — এবং বছরের বাকি অংশ ও পরের পুরো বছর Semiweekly হয়ে যাবে',
+            isCorrect: true,
+          },
+          {
+            textEn: 'By the 15th of the following month (Monthly rule still applies)',
+            textBn: 'পরের মাসের ১৫ তারিখের মধ্যে',
+            isCorrect: false,
+          },
+          {
+            textEn: 'Wait until the Form 941 quarterly due date',
+            textBn: 'কোয়ার্টারলি Form 941-এর ডেডলাইন পর্যন্ত অপেক্ষা করতে পারবেন',
+            isCorrect: false,
+          },
+          {
+            textEn: 'Within 16 business days with a 2% surcharge',
+            textBn: '১৬ বিজনেস দিনের মধ্যে ২% ফি দিয়ে',
+            isCorrect: false,
+          },
+        ],
+        `Answer: Next business day! Accumulating $100,000 or more on any single day immediately requires a next-business-day EFTPS deposit AND converts a Monthly depositor to Semiweekly for the rest of the current year and all of the next year.`,
+        `উত্তর: যেকোনো একদিনে $100,000+ বকেয়া হলে পরের বিজনেস দিনেই জমা দিতে হয় এবং এরপর থেকে ওই বছর ও পরের বছর Semiweekly নিয়ম চালু হয়ে যায়।`,
+        'Watch big bonus/commission payroll runs carefully so $100k+ next-day deposits are never missed (10% late penalty risk!).',
+        'বড় বোনাস বা কমিশন পে-রোলে $100,000 ছাড়ালে পরের বিজনেস দিনেই জমা দিতে ভুলবেন না!'
+      );
+    },
+  },
+  {
+    topic: 'payroll-eftps',
+    session: 'Payroll',
+    gen: (uid) => {
+      const q = pick([
+        { qName: 'Q1 (Jan–Mar 2026)', due: 'April 30, 2026', wrong1: 'April 15, 2026', wrong2: 'May 15, 2026' },
+        { qName: 'Q2 (Apr–Jun 2026)', due: 'July 31, 2026', wrong1: 'July 15, 2026', wrong2: 'August 31, 2026' },
+        { qName: 'Q3 (Jul–Sep 2026)', due: 'October 31, 2026', wrong1: 'October 15, 2026', wrong2: 'November 15, 2026' },
+        { qName: 'Q4 (Oct–Dec 2026)', due: 'February 1, 2027 (Jan 31 falls on Sunday)', wrong1: 'April 15, 2027', wrong2: 'March 31, 2027' },
+      ]);
+      return buildQuestion(
+        uid,
+        'Payroll',
+        'Form 941 Quarterly Deadlines',
+        `What is the filing deadline for 2026 Form 941 covering ${q.qName}?`,
+        `${q.qName}-এর জন্য ২০২৬ Form 941 জমা দেওয়ার শেষ তারিখ কবে?`,
+        [
+          { textEn: q.due, textBn: q.due, isCorrect: true },
+          { textEn: q.wrong1, textBn: q.wrong1, isCorrect: false },
+          { textEn: q.wrong2, textBn: q.wrong2, isCorrect: false },
+          { textEn: 'May 31, 2027', textBn: 'May 31, 2027', isCorrect: false },
+        ],
+        `Answer: ${q.due}. Form 941 is due the last day of the month following the end of each quarter (Apr 30, Jul 31, Oct 31, and Jan 31 -> Feb 1, 2027).`,
+        `উত্তর: ${q.due}। Form 941 প্রতি কোয়ার্টার শেষের পরের মাসের শেষ দিনে জমা দিতে হয় (Apr 30, Jul 31, Oct 31, Feb 1, 2027)।`,
+        'Remember all four 941 quarter-end dates: Apr 30, Jul 31, Oct 31, and Feb 1, 2027 (plus keep records 4 years!).',
+        'Form 941-এর ৪টি ডেডলাইন মুখস্থ রাখুন ও কাগজপত্র কমপক্ষে ৪ বছর সংরক্ষণ করুন।'
+      );
+    },
+  },
+  {
+    topic: 'payroll-eftps',
+    session: 'Payroll',
+    gen: (uid) => {
+      const name = pick(NAMES);
+      return buildQuestion(
+        uid,
+        'Payroll',
+        'IRS 3 Worker Control Tests',
+        `An employer sets ${name}'s exact 9-to-5 schedule, provides the laptop and software, pays an hourly wage with benefits, and wants to issue a Form 1099-NEC instead of W-2. Under the IRS 3-factor test, how should ${name} be classified?`,
+        `একটি প্রতিষ্ঠান ${name}-এর কাজের সময় (৯–৫টা), ল্যাপটপ ও সফটওয়্যার সব নিয়ন্ত্রণ করে এবং ঘণ্টা হিসেবে বেতন দেয়, কিন্তু W-2 না দিয়ে 1099-NEC দিতে চায়। IRS-এর ৩টি নিয়ন্ত্রণ পরীক্ষা অনুযায়ী ${name} কী হিসেবে গণ্য হবেন?`,
+        [
+          {
+            textEn: 'W-2 Employee — fails Behavioral, Financial, and Relationship tests for contractor status; misclassifying triggers back taxes & penalties',
+            textBn: 'W-2 কর্মচারী — Behavioral, Financial ও Relationship নিয়ন্ত্রণ থাকায় তিনি কন্ট্রাক্টর নন; ভুল করলে বকেয়া ট্যাক্স ও জরিমানা হবে',
+            isCorrect: true,
+          },
+          {
+            textEn: 'Independent Contractor (1099-NEC) as long as a written agreement calls them one',
+            textBn: 'কাগজে কন্ট্রাক্টর লিখলেই 1099-NEC দেওয়া যাবে',
+            isCorrect: false,
+          },
+          {
+            textEn: 'Independent Contractor because the 2026 threshold is $2,000',
+            textBn: '২০২৬-এ $2,000 সীমা থাকায় কন্ট্রাক্টর হিসেবে গণ্য হবেন',
+            isCorrect: false,
+          },
+          {
+            textEn: 'Household employee reported on Schedule 1 Line 8j',
+            textBn: 'Schedule 1 Line 8j-তে গৃহস্থালি কর্মচারী হিসেবে',
+            isCorrect: false,
+          },
+        ],
+        `Answer: W-2 Employee. The IRS evaluates Behavioral control, Financial control, and Relationship of the parties—control over hours, tools, and ongoing benefits makes ${name} an employee regardless of contract labels.`,
+        `উত্তর: W-2 কর্মচারী। কাজের সময়, যন্ত্রপাতি ও সম্পর্ক নিয়ন্ত্রণ করলে চুক্তির নাম যাই হোক IRS তাঁকে কর্মচারী ধরবে।`,
+        'Never classify an employee as 1099-NEC just to save FICA/FUTA—misclassification carries back payroll taxes, penalties, and interest.',
+        'FICA/FUTA বাঁচাতে কর্মচারীকে কখনোই 1099-NEC দেখাবেন না—এতে বড় জরিমানা হয়।'
+      );
+    },
+  },
+
+  // =========================================================
+  // ACRONYMS EXTRA PATTERNS (Reverse Lookup + Application Context)
+  // =========================================================
+  {
+    topic: 'acronyms',
+    session: 'All' as unknown as Exclude<SessionScope, 'All'>, // handled safely below via explicit 'Schedule 1' / 'Payroll' / 'Session 04' / 'Session 05'
+    gen: (uid) => {
+      const item = pick([
+        {
+          session: 'Payroll' as const,
+          full: 'Federal Unemployment Tax Act',
+          abbr: 'FUTA',
+          wrong1: 'SUTA',
+          wrong2: 'FICA',
+          wrong3: 'EFTPS',
+          descBn: 'শুধু নিয়োগকর্তার দেওয়া ফেডারেল বেকারত্ব ট্যাক্স (Form 940, প্রথম $7,000-এ ০.৬%)',
+        },
+        {
+          session: 'Payroll' as const,
+          full: 'State Unemployment Tax Act',
+          abbr: 'SUTA',
+          wrong1: 'FUTA',
+          wrong2: 'FIT',
+          wrong3: 'OBBBA',
+          descBn: 'স্টেট বেকারত্ব ট্যাক্স (প্রতিটি স্টেটে আছে; যেমন Texas-এ $9,000 সীমা)',
+        },
+        {
+          session: 'Payroll' as const,
+          full: 'Electronic Federal Tax Payment System',
+          abbr: 'EFTPS',
+          wrong1: 'FICA',
+          wrong2: 'FUTA',
+          wrong3: 'YTD',
+          descBn: 'অনলাইনে ফেডারেল পেরোল ট্যাক্স জমা দেওয়ার সিস্টেম',
+        },
+        {
+          session: 'Schedule 1' as const,
+          full: 'Qualified Business Asset Investment',
+          abbr: 'QBAI',
+          wrong1: 'NCTI',
+          wrong2: 'NOL',
+          wrong3: 'PFD',
+          descBn: 'পুরনো GILTI হিসাবে ১০% রিটার্ন হিসেবে ব্যবহৃত সম্পদ (২০২৬ NCTI নিয়মে বাদ দেওয়া হয়েছে)',
+        },
+        {
+          session: 'Schedule 1' as const,
+          full: 'Net CFC Tested Income',
+          abbr: 'NCTI',
+          wrong1: 'QBAI',
+          wrong2: 'SALT',
+          wrong3: 'EBL',
+          descBn: 'আগের GILTI-র ২০২৬ সালের নতুন নাম (Schedule 1 Line 8o)',
+        },
+        {
+          session: 'Session 05' as const,
+          full: 'Qualified Charitable Distribution',
+          abbr: 'QCD',
+          wrong1: 'RMD',
+          wrong2: 'PSO',
+          wrong3: 'QSS',
+          descBn: '৭০.৫+ বয়সীর IRA থেকে সরাসরি চ্যারিটিতে পাঠানো করমুক্ত অনুদান (Line 4b)',
+        },
+        {
+          session: 'Session 04' as const,
+          full: 'Individual Taxpayer Identification Number',
+          abbr: 'ITIN',
+          wrong1: 'ATIN',
+          wrong2: 'PTIN',
+          wrong3: 'SSN',
+          descBn: 'SSN না পাওয়া করদাতাদের জন্য IRS-প্রদত্ত ৯-ডিজিট নম্বর (Form W-7)',
+        },
+        {
+          session: 'Session 04' as const,
+          full: 'Preparer Tax Identification Number',
+          abbr: 'PTIN',
+          wrong1: 'ITIN',
+          wrong2: 'ATIN',
+          wrong3: 'QSS',
+          descBn: 'পেইড ট্যাক্স প্রিপেয়ারারদের বাধ্যতামূলক রেজিস্ট্রেশন নম্বর',
+        },
+      ]);
+      return buildQuestion(
+        uid,
+        item.session,
+        `Reverse Acronym · ${item.abbr}`,
+        `Which tax/payroll acronym stands for "${item.full}"?`,
+        `"${item.full}"—এর সংক্ষিপ্ত রূপ (Acronym) নিচের কোনটি?`,
+        [
+          { textEn: `${item.abbr} (${item.descBn})`, textBn: `${item.abbr} — ${item.descBn}`, isCorrect: true },
+          { textEn: item.wrong1, textBn: item.wrong1, isCorrect: false },
+          { textEn: item.wrong2, textBn: item.wrong2, isCorrect: false },
+          { textEn: item.wrong3, textBn: item.wrong3, isCorrect: false },
+        ],
+        `Answer: ${item.abbr} stands for ${item.full} (${item.descBn}).`,
+        `উত্তর: "${item.full}"-এর সংক্ষিপ্ত রূপ হলো ${item.abbr}।`,
+        'Check the A–Z Acronyms Glossary in Tricks & Tables for every abbreviation across all 5 sheets.',
+        '৫টি শিটের সব পূর্ণরূপ একসাথে দেখতে Tricks & Tables-এর A–Z Acronyms গ্লসারি দেখুন।'
+      );
+    },
+  },
+];
+
+export const EXTRA_TOPIC_MULTIS: TaggedGenerator[] = [
+  // 1099-G Multi 1: Core Rules (Line 1 vs Line 7, Standard Deduction, Same-Year vs Prior-Year)
+  {
+    topic: '1099-g',
+    session: 'Schedule 1',
+    gen: (uid) => {
+      const numCorrect = Math.random() > 0.5 ? 2 : 3;
+      const correctPool = [
+        {
+          textEn: 'Form 1099-G can report either Unemployment (Schedule 1 Line 7) or a State/Local Tax Refund (Schedule 1 Line 1)',
+          textBn: 'Form 1099-G-তে বেকার ভাতা (Schedule 1 Line 7) অথবা স্টেট ট্যাক্স রিফান্ড (Schedule 1 Line 1) থাকতে পারে',
+        },
+        {
+          textEn: 'A state tax refund on Form 1099-G is NOT automatically taxable—if the client took the prior-year Standard Deduction, it is generally $0',
+          textBn: 'Form 1099-G থাকলেই স্টেট রিফান্ড অটো করযোগ্য নয়—আগের বছর Standard Deduction নিলে সাধারণত $0 হয়',
+        },
+        {
+          textEn: 'Unemployment received AND repaid in 2026 is netted on Line 7, whereas prior-year repayments require separate analysis',
+          textBn: '২০২৬-এ পাওয়া বেকার ভাতা ২০২৬-এই ফেরত দিলে Line 7-এ নেট হয়, কিন্তু আগের বছরের ফেরত অটো বাদ দেওয়া যায় না',
+        },
+        {
+          textEn: 'Both Schedule 1 Line 1 and Line 7 roll into Schedule 1 Line 10 and flow to Form 1040 Line 8',
+          textBn: 'Schedule 1 Line 1 ও Line 7 যোগ হয়ে Line 10 হয়ে Form 1040 Line 8-এ যায়',
+        },
+      ];
+      const distractorPool = [
+        {
+          textEn: 'Every Form 1099-G state tax refund is 100% taxable regardless of whether the client itemized or used Standard Deduction',
+          textBn: 'Standard Deduction নিলেও সব Form 1099-G স্টেট রিফান্ড ১০০% করযোগ্য',
+        },
+        {
+          textEn: 'Prior-year unemployment repaid in 2026 should always be subtracted directly from 2026 Box 1 on Line 7',
+          textBn: 'আগের বছরের ভাতা ২০২৬-এ ফেরত দিলে সরাসরি চলতি বছরের Line 7 থেকে বিয়োগ করতে হয়',
+        },
+        {
+          textEn: 'Form 1099-G Box 1 unemployment is reported on Form 1040 Line 1a as W-2 wages',
+          textBn: 'Form 1099-G Box 1 বেকার ভাতা Form 1040 Line 1a-তে বসে',
+        },
+      ];
+      return buildMultiQuestion(
+        uid,
+        'Schedule 1',
+        'Multi-Select · Form 1099-G Core Rules',
+        'Reviewing Form 1099-G (State Tax Refunds & Unemployment) for Tax Year 2026, which statements are TRUE? Select all that apply.',
+        '২০২৬ সালের Form 1099-G (স্টেট রিফান্ড ও বেকার ভাতা) সম্পর্কে নিচের কোন বক্তব্যগুলো সঠিক? সঠিক সবগুলো সিলেক্ট করুন।',
+        correctPool,
+        distractorPool,
+        numCorrect,
+        'Answer: Form 1099-G maps unemployment (Box 1) to Line 7 and taxable state refunds to Line 1; refunds are only taxable if the prior-year deduction created a federal tax benefit; same-year repayments net on Line 7 while prior-year repayments require separate analysis; and Line 10 flows to 1040 Line 8.',
+        'উত্তর: Box 1 বেকার ভাতা Line 7-এ, করযোগ্য স্টেট রিফান্ড Line 1-এ (Standard নিলে $0), একই বছরের ফেরত নেট হয় (আগের বছর নয়), এবং Line 10 থেকে 1040 Line 8-এ যায়।',
+        'Always verify which box on Form 1099-G is populated before entering in ProSeries.',
+        'ProSeries-এ তোলার আগে 1099-G-এর কোন বক্সে টাকা আছে তা অবশ্যই যাচাই করুন।'
+      );
+    },
+  },
+
+  // 1099-G Multi 2: Preparer Mistakes to AVOID
+  {
+    topic: '1099-g',
+    session: 'Schedule 1',
+    gen: (uid) => {
+      const numCorrect = Math.random() > 0.5 ? 2 : 3;
+      const correctPool = [
+        {
+          textEn: 'Automatically including 100% of a Form 1099-G state tax refund on Line 1 without checking the prior-year return & Schedule A',
+          textBn: 'আগের বছরের রিটার্ন ও Schedule A না দেখেই 1099-G স্টেট রিফান্ডের ১০০% অটো Line 1-এ বসানো',
+        },
+        {
+          textEn: 'Automatically subtracting a prior-year (e.g., 2024) unemployment repayment directly from 2026 Form 1099-G Box 1 income',
+          textBn: 'আগের বছরের (যেমন ২০২৪) ফেরত দেওয়া ভাতা সরাসরি ২০২৬-এর Box 1 থেকে অটো বিয়োগ করা',
+        },
+        {
+          textEn: 'Mixing up Form 1099-G Unemployment (Line 7) with State Tax Refund (Line 1) in ProSeries',
+          textBn: 'ProSeries-এ 1099-G বেকার ভাতা (Line 7) ও স্টেট রিফান্ড (Line 1) গুলিয়ে ফেলা',
+        },
+        {
+          textEn: 'Ignoring the SALT limitation when computing how much of a prior-year itemized refund actually produced a tax benefit',
+          textBn: 'আগের বছর Itemize করা রিফান্ডের ট্যাক্স সুবিধা হিসাবের সময় SALT সীমা হিসাব না করা',
+        },
+      ];
+      const distractorPool = [
+        {
+          textEn: 'Reviewing prior-year Schedule A and running the State Tax Refund Worksheet before reporting Line 1',
+          textBn: 'Line 1 বসানোর আগে আগের বছরের Schedule A ও State Tax Refund Worksheet দেখা',
+        },
+        {
+          textEn: 'Reporting net taxable unemployment on Line 7 when an overpayment was received and repaid in 2026',
+          textBn: '২০২৬-এ পাওয়া অতিরিক্ত ভাতা ২০২৬-এই ফেরত দিলে Line 7-এ নিট অঙ্ক বসানো',
+        },
+        {
+          textEn: 'Treating a state tax refund as $0 when the taxpayer claimed the Standard Deduction in 2025',
+          textBn: '২০২৫-এ Standard Deduction নিয়ে থাকলে স্টেট রিফান্ড $0 ধরা',
+        },
+      ];
+      return buildMultiQuestion(
+        uid,
+        'Schedule 1',
+        'Multi-Select · 1099-G Preparer Traps',
+        'Which of the following are PREPARER MISTAKES to AVOID when handling Form 1099-G? Select all that apply.',
+        'Form 1099-G হ্যান্ডেল করার সময় নিচের কোন ভুলগুলো প্রিপেয়ারারের এড়িয়ে চলা উচিত? প্রযোজ্য সবগুলো সিলেক্ট করুন।',
+        correctPool,
+        distractorPool,
+        numCorrect,
+        'Answer: Preparers must avoid blindly taxing 100% of a 1099-G state refund without checking prior Schedule A & SALT limits, blindly subtracting prior-year unemployment repayments from current Line 7, or mixing Line 1 and Line 7.',
+        'উত্তর: আগের Schedule A ও SALT সীমা না দেখে পুরো রিফান্ড করযোগ্য ধরা, আগের বছরের বেকার ভাতা ফেরত অটো বিয়োগ করা, এবং Line 1 ও Line 7 গুলিয়ে ফেলা—এগুলো বড় ভুল।',
+        'Run a quick check: 1099-G State Refund = check prior return + worksheet; Unemployment = check repayment tax year.',
+        'দুটি চেক মনে রাখুন: স্টেট রিফান্ড = আগের রিটার্ন + ওয়ার্কশিট; বেকার ভাতা = কোন বছরের টাকা ফেরত।'
+      );
+    },
+  },
+
+  // 1099-G Multi 3: Source Records, SALT Benefit & 1040 Integration
+  {
+    topic: '1099-g',
+    session: 'Schedule 1',
+    gen: (uid) => {
+      const numCorrect = Math.random() > 0.5 ? 2 : 3;
+      const correctPool = [
+        {
+          textEn: 'Prior-year tax return (year the refunded state/local tax was deducted) and prior-year Schedule A are required sources for Line 1',
+          textBn: 'Line 1 যাচাইয়ের জন্য আগের বছরের ট্যাক্স রিটার্ন এবং Schedule A প্রয়োজনীয় কাগজ',
+        },
+        {
+          textEn: 'The applicable state-tax refund worksheet determines actual federal tax benefit considering the SALT limitation',
+          textBn: 'State-tax refund worksheet-এ SALT সীমা বিবেচনা করে প্রকৃত ফেডারেল ট্যাক্স সুবিধা বের করা হয়',
+        },
+        {
+          textEn: 'A refund is NOT taxable merely because Form 1099-G was issued by the state',
+          textBn: 'স্টেট থেকে Form 1099-G ইস্যু করলেই কোনো রিফান্ড অটোমেটিক করযোগ্য হয়ে যায় না',
+        },
+        {
+          textEn: 'Taxable 1099-G unemployment on Line 7 adds positively into Schedule 1 Line 10 and Form 1040 Line 8',
+          textBn: 'Line 7-এর করযোগ্য বেকার ভাতা পজিটিভ (+) হিসেবে Schedule 1 Line 10 ও Form 1040 Line 8-এ যোগ হয়',
+        },
+      ];
+      const distractorPool = [
+        {
+          textEn: 'Form 1099-G Box 1 unemployment is reported on Schedule B alongside bank interest',
+          textBn: '1099-G Box 1 বেকার ভাতা ব্যাংক সুদের সাথে Schedule B-তে বসে',
+        },
+        {
+          textEn: 'Taxable state tax refunds flow to Form 1040 Line 1z as earned income',
+          textBn: 'করযোগ্য স্টেট রিফান্ড Earned Income হিসেবে Form 1040 Line 1z-এ যায়',
+        },
+        {
+          textEn: 'You only need Form W-2 and never need prior-year Schedule A to check a 1099-G state refund',
+          textBn: '1099-G স্টেট রিফান্ডের জন্য কখনোই আগের বছরের Schedule A লাগে না',
+        },
+      ];
+      return buildMultiQuestion(
+        uid,
+        'Schedule 1',
+        'Multi-Select · 1099-G Records & Flow',
+        'Concerning source documents, tax-benefit calculation, and Form 1040 flow for Form 1099-G, which statements are TRUE? Select all that apply.',
+        'Form 1099-G-এর ডকুমেন্ট, ট্যাক্স-বেনিফিট হিসাব ও Form 1040 প্রবাহ সম্পর্কে নিচের কোন বক্তব্যগুলো সঠিক? সবগুলো সিলেক্ট করুন।',
+        correctPool,
+        distractorPool,
+        numCorrect,
+        'Answer: Line 1 requires the 1099-G, prior-year return, Schedule A, and the state-tax refund worksheet (considering SALT cap). A 1099-G does not automatically make a refund taxable, and taxable Line 1 + Line 7 flow via Line 10 to 1040 Line 8.',
+        'উত্তর: Line 1-এ 1099-G, আগের বছরের রিটার্ন, Schedule A ও রিফান্ড ওয়ার্কশিট লাগে; 1099-G ইস্যু হলেই অটো করযোগ্য হয় না; এবং Line 1 + Line 7 যোগ হয়ে 1040 Line 8-এ যায়।',
+        'Never guess Line 1 without prior-year Schedule A in front of you.',
+        'হাতে আগের বছরের Schedule A না নিয়ে কখনোই Line 1 অনুমান করে বসাবেন না।'
+      );
+    },
+  },
+
+  // W-2 & Earned Income Extra Multi (2 new)
+  {
+    topic: 'w2-earned',
+    session: 'Session 05',
+    gen: (uid) => {
+      const numCorrect = Math.random() > 0.5 ? 2 : 3;
+      const correctPool = [
+        { textEn: 'Line 1i (Nontaxable combat pay) is NOT added into Line 1z Total Wages, though it can impact credits', textBn: 'Line 1i (Nontaxable combat pay) Line 1z-এ যোগ হয় না, তবে ক্রেডিটে প্রভাব ফেলতে পারে' },
+        { textEn: 'Line 1d reports taxable Medicaid waiver payments from Form(s) W-2 or excludes eligible ones', textBn: 'Line 1d-তে Medicaid waiver পেমেন্ট বসে (যোগ্য হলে বাদ হতে পারে)' },
+        { textEn: 'Line 1b captures household employee wages NOT reported on a Form W-2', textBn: 'Line 1b-তে W-2 ছাড়া পাওয়া গৃহস্থালি কাজের বেতন বসে' },
+        { textEn: 'Line 1g uses Form 8919 when an employer misclassified a worker on 1099-NEC instead of W-2', textBn: 'নিয়োগকর্তা W-2-এর বদলে ভুল করে 1099-NEC দিলে Line 1g-তে Form 8919 ব্যবহার হয়' },
+      ];
+      const distractorPool = [
+        { textEn: 'Line 1i Nontaxable combat pay is always added directly into Line 1z and Line 9', textBn: 'Line 1i কমব্যাট পে সবসময় Line 1z ও Line 9-এ যোগ হয়' },
+        { textEn: 'Form 4852 substitutes for Form 1099-INT when a bank closes', textBn: 'ব্যাংক বন্ধ হলে Form 1099-INT-এর বদলে Form 4852 ব্যবহৃত হয়' },
+        { textEn: 'Line 1e (Form 2441) and Line 1f (Form 8839) are reported on Schedule B', textBn: 'Line 1e ও Line 1f Schedule B-তে বসে' },
+      ];
+      return buildMultiQuestion(
+        uid,
+        'Session 05',
+        'Multi-Select · W-2 Special Lines & Traps',
+        'Evaluating Form 1040 Lines 1a–1z special situations, which statements are TRUE? Select all that apply.',
+        'Form 1040 Lines 1a–1z-এর বিশেষ নিয়মগুলো সম্পর্কে কোন বক্তব্যগুলো সঠিক? সঠিক সবগুলো সিলেক্ট করুন।',
+        correctPool,
+        distractorPool,
+        numCorrect,
+        'Answer: Line 1b = household wages without W-2; Line 1d = Medicaid waiver; Line 1g = Form 8919 uncollected SS/Medicare; and Line 1i (combat pay) is NOT summed into Line 1z.',
+        'উত্তর: 1b গৃহস্থালি আয়, 1d Medicaid waiver, 1g Form 8919 এবং Line 1i Line 1z-এ যোগ হয় না।',
+        'Check Line 1z math carefully whenever Line 1i has an amount.',
+        'Line 1i-তে অঙ্ক থাকলে Line 1z-এ যেন তা যোগ না হয়, সেদিকে খেয়াল রাখুন।'
+      );
+    },
+  },
+  {
+    topic: 'w2-earned',
+    session: 'Session 05',
+    gen: (uid) => {
+      const numCorrect = Math.random() > 0.5 ? 2 : 3;
+      const correctPool = [
+        { textEn: 'Combine ALL Form W-2 Box 1 amounts from multiple employers onto Form 1040 Line 1a', textBn: 'একাধিক নিয়োগকর্তার সব W-2 Box 1 যোগ করে Form 1040 Line 1a-তে বসান' },
+        { textEn: 'Use Form 4852 (Substitute W-2) only after contacting employer and IRS for a missing/wrong W-2', textBn: 'নিয়োগকর্তা ও IRS-এ চেষ্টা করার পরও W-2 না পেলে Form 4852 ব্যবহার করুন' },
+        { textEn: 'Unreported cash tips under $20/month or not reported to employer go on Line 1c (Form 4137 if $20+)', textBn: 'অপ্রদর্শিত টিপস Line 1c-তে বসে ($20+ হলে Form 4137 লাগে)' },
+        { textEn: 'Line 1e (Form 2441 dependent care) and Line 1f (Form 8839 adoption) sum into Line 1z', textBn: 'Line 1e (Form 2441) ও Line 1f (Form 8839) Line 1z-এ যোগ হয়' },
+      ];
+      const distractorPool = [
+        { textEn: 'File separate Form 1040 returns when a client has more than one W-2', textBn: 'একাধিক W-2 থাকলে আলাদা আলাদা Form 1040 ফাইল করতে হয়' },
+        { textEn: 'Household employee wages without W-2 go on Schedule 1 Line 8j (Hobby)', textBn: 'W-2 ছাড়া গৃহস্থালি বেতন Schedule 1 Line 8j-তে বসে' },
+        { textEn: 'Unreported tips are tax-exempt if received in cash', textBn: 'নগদ টিপস কখনোই করযোগ্য নয়' },
+      ];
+      return buildMultiQuestion(
+        uid,
+        'Session 05',
+        'Multi-Select · W-2, Tips & Earned Forms',
+        'Which of the following W-2 and Line 1a–1z procedures are CORRECT? Select all that apply.',
+        'W-2 ও Lines 1a–1z-এর নিচের কোন পদ্ধতিগুলো সঠিক? সঠিক সবগুলো সিলেক্ট করুন।',
+        correctPool,
+        distractorPool,
+        numCorrect,
+        'Answer: Sum all W-2 Box 1 values on Line 1a; follow Form 4852 rules after employer/IRS outreach; report unreported tips on Line 1c; and include 1e/1f in Line 1z.',
+        'উত্তর: সব W-2 Box 1 Line 1a-তে যোগ হয়, না পেলে Form 4852, অপ্রদর্শিত টিপস Line 1c ও 1e/1f Line 1z-এ যোগ হয়।',
+        'Check W-2 count against prior-year jobs during client interview.',
+        'ক্লায়েন্ট সাক্ষাৎকারে সব চাকরি থেকে W-2 এসেছে কি না মিলিয়ে নিন।'
+      );
+    },
+  },
+
+  // INT / DIV / CAP GAINS Extra Multi (2 new)
+  {
+    topic: 'int-div-cap',
+    session: 'Session 05',
+    gen: (uid) => {
+      const numCorrect = Math.random() > 0.5 ? 2 : 3;
+      const correctPool = [
+        { textEn: 'Line 2a (tax-exempt interest) is NOT added into Form 1040 Line 9, though it impacts Social Security taxability', textBn: 'Line 2a (করমুক্ত সুদ) Line 9-এ যোগ হয় না, তবে Social Security হিসাবে কাজে লাগে' },
+        { textEn: 'Line 3a (Qualified Dividends) is a subset already inside Line 3b (Ordinary Dividends)—never add 3a + 3b', textBn: 'Line 3a হলো Line 3b-এরই ভেতরের অংশ—কখনোই 3a + 3b যোগ করবেন না' },
+        { textEn: 'A child’s unearned income can use Form 8814 on parents’ return OR the child’s own Form 1040', textBn: 'সন্তানের বিনিয়োগ আয় বাবা-মায়ের রিটার্নে Form 8814 দিয়ে বা সন্তানের নিজস্ব 1040-তে দেখানো যায়' },
+        { textEn: 'Schedule B is required if taxable interest OR ordinary dividends exceed $1,500, or for foreign accounts', textBn: 'করযোগ্য সুদ বা Ordinary Dividends $1,500 ছাড়ালে বা বিদেশি অ্যাকাউন্ট থাকলে Schedule B লাগে' },
+      ];
+      const distractorPool = [
+        { textEn: 'Include both Line 2a and Line 2b when adding up Form 1040 Line 9 Total Income', textBn: 'Line 9 হিসাব করার সময় 2a ও 2b দুটোই যোগ করবেন' },
+        { textEn: 'Add Qualified Dividends (3a) on top of Ordinary Dividends (3b) in Line 9', textBn: 'Line 9-এ 3a ও 3b দুটোই যোগ করবেন' },
+        { textEn: 'Schedule B Part III foreign account question is skipped unless interest > $10,000', textBn: 'সুদ $10,000 না ছাড়ালে Schedule B Part III পূরণ করতে হয় না' },
+      ];
+      return buildMultiQuestion(
+        uid,
+        'Session 05',
+        'Multi-Select · Interest, Dividends & Sch B',
+        'Reviewing Interest (2a/2b), Dividends (3a/3b), and Schedule B rules, which statements are TRUE? Select all that apply.',
+        'সুদ (2a/2b), লভ্যাংশ (3a/3b) ও Schedule B-এর নিয়ম সম্পর্কে নিচের কোন বক্তব্যগুলো সঠিক? সবগুলো সিলেক্ট করুন।',
+        correctPool,
+        distractorPool,
+        numCorrect,
+        'Answer: Include only 2b and 3b in Line 9 (2a and 3a are never added to Line 9); Schedule B triggers >$1,500 or foreign accounts; and child income uses Form 8814 or own 1040.',
+        'উত্তর: Line 9-এ শুধু 2b ও 3b যোগ হয় (2a/3a নয়); $1,500+ বা বিদেশি অ্যাকাউন্টে Schedule B লাগে; সন্তানের আয়ে Form 8814 বা নিজস্ব 1040।',
+        'Always verify "a" lines are excluded from Line 9 Total Income.',
+        'Line 9-এ কোনো "a" লাইন (2a, 3a) যেন যোগ না হয় তা নিশ্চিত করুন।'
+      );
+    },
+  },
+  {
+    topic: 'int-div-cap',
+    session: 'Session 05',
+    gen: (uid) => {
+      const numCorrect = Math.random() > 0.5 ? 2 : 3;
+      const correctPool = [
+        { textEn: 'Net capital loss deduction against ordinary income on Line 7 is capped at -$3,000 (-$1,500 if MFS)', textBn: 'Line 7-এ সাধারণ আয়ের বিপরীতে ক্যাপিটাল লস কাটার সীমা -$3,000 (MFS হলে -$1,500)' },
+        { textEn: 'Unused capital losses above the $3,000 ($1,500 MFS) limit carry forward to future tax years', textBn: 'সীমার বেশি থাকা অব্যবহৃত ক্যাপিটাল লস পরবর্তী বছরগুলোতে Carryforward হয়' },
+        { textEn: 'Capital gain distributions (1099-DIV Box 2a) go on Form 1040 Line 7 (directly if no Schedule D is required)', textBn: 'Capital gain distribution (1099-DIV Box 2a) Form 1040 Line 7-এ বসে' },
+        { textEn: 'Foreign financial accounts exceeding $10,000 aggregate value also trigger FinCEN Form 114 (FBAR) beyond Schedule B', textBn: 'বিদেশি অ্যাকাউন্ট $10,000 ছাড়ালে Schedule B-এর পাশাপাশি FBAR (FinCEN 114) লাগে' },
+      ];
+      const distractorPool = [
+        { textEn: 'MFS filers get the same -$3,000 annual capital loss limit as Single and MFJ filers', textBn: 'MFS ফাইলিংয়েও Single/MFJ-এর মতো -$3,000 সীমা থাকে' },
+        { textEn: 'Unused capital loss above $3,000 expires forever after one year', textBn: '$3,000-এর বেশি ক্যাপিটাল লস এক বছর পর বাতিল হয়ে যায়' },
+        { textEn: 'Capital gain distributions from mutual funds go on Schedule 1 Line 8z', textBn: 'মিউচুয়াল ফান্ডের Capital gain distribution বসে Schedule 1 Line 8z-এ' },
+      ];
+      return buildMultiQuestion(
+        uid,
+        'Session 05',
+        'Multi-Select · Cap Gains, Loss & FBAR',
+        'Checking Form 1040 Line 7 (Capital Gain/Loss) and foreign account rules, which statements are TRUE? Select all that apply.',
+        'Form 1040 Line 7 (ক্যাপিটাল গেইন/লস) ও বিদেশি অ্যাকাউন্টের নিয়ম সম্পর্কে কোন বক্তব্যগুলো সঠিক? সবগুলো সিলেক্ট করুন।',
+        correctPool,
+        distractorPool,
+        numCorrect,
+        'Answer: Capital losses cap at -$3,000 (-$1,500 MFS) with excess carrying forward; capital gain distributions go on Line 7; and foreign accounts >$10,000 trigger FBAR (FinCEN 114) plus Schedule B Part III.',
+        'উত্তর: ক্যাপিটাল লস সীমা -$3,000 (-$1,500 MFS) ও বাকি Carryforward; Cap gain distribution Line 7-এ; বিদেশি অ্যাকাউন্ট >$10,000 হলে FBAR ও Schedule B Part III।',
+        'Always check MFS capital loss limits and foreign account checkboxes.',
+        'MFS লস সীমা এবং Schedule B Part III-এর বিদেশি অ্যাকাউন্ট প্রশ্ন সবসময় দেখবেন।'
+      );
+    },
+  },
+
+  // RETIREMENT & SSA Extra Multi (2 new)
+  {
+    topic: 'retirement-ssa',
+    session: 'Session 05',
+    gen: (uid) => {
+      const numCorrect = Math.random() > 0.5 ? 2 : 3;
+      const correctPool = [
+        { textEn: 'Provisional Income = Other AGI + Tax-Exempt Interest (Line 2a) + 50% of Social Security benefits', textBn: 'Provisional Income = অন্যান্য AGI + করমুক্ত সুদ (Line 2a) + Social Security-র ৫০%' },
+        { textEn: 'Single SS thresholds: <=$25k (0%), $25k–$34k (up to 50%), >$34k (up to 85%)', textBn: 'Single সীমা: ≤$25k (0%), $25k–$34k (৫০%), >$34k (৮৫%)' },
+        { textEn: 'MFJ SS thresholds: <=$32k (0%), $32k–$44k (up to 50%), >$44k (up to 85%)', textBn: 'MFJ সীমা: ≤$32k (0%), $32k–$44k (৫০%), >$44k (৮৫%)' },
+        { textEn: 'Check Form 1040 Line 6c when electing the lump-sum method for prior-year SS back benefits', textBn: 'আগের বছরের বকেয়া SS-এর Lump-sum ইলেকশন নিলে Line 6c চেকবক্সে টিক দিতে হয়' },
+      ];
+      const distractorPool = [
+        { textEn: '100% of Social Security benefits can be taxed on Form 1040 Line 6b at high incomes', textBn: 'আয় বেশি হলে Social Security-র ১০০%-ই করযোগ্য হয়' },
+        { textEn: 'Tax-exempt municipal interest (Line 2a) has zero effect on Social Security taxability', textBn: 'Line 2a করমুক্ত সুদের সাথে Social Security করযোগ্যতার কোনো সম্পর্ক নেই' },
+        { textEn: 'Social Security is reported on Schedule 1 Line 7 instead of Form 1040 Line 6', textBn: 'Social Security Form 1040 Line 6-এর বদলে Schedule 1 Line 7-এ বসে' },
+      ];
+      return buildMultiQuestion(
+        uid,
+        'Session 05',
+        'Multi-Select · Social Security & Provisional Income',
+        'Reviewing Social Security (Form 1040 Lines 6a–6c) and Provisional Income, which statements are TRUE? Select all that apply.',
+        'Social Security (Lines 6a–6c) ও Provisional Income সম্পর্কে নিচের কোন বক্তব্যগুলো সঠিক? সবগুলো সিলেক্ট করুন।',
+        correctPool,
+        distractorPool,
+        numCorrect,
+        'Answer: Provisional income adds AGI + Line 2a tax-exempt interest + 50% SS; max taxable share is 85% (never 100%); Single thresholds are $25k/$34k and MFJ are $32k/$44k; and Line 6c marks Lump-Sum election.',
+        'উত্তর: Provisional income = AGI + Line 2a + ৫০% SS; সর্বোচ্চ ৮৫% করযোগ্য; Single ($25k/$34k) ও MFJ ($32k/$44k) সীমা; এবং Line 6c Lump-sum।',
+        'Watch Line 2a interest—municipal bonds often push retired clients from 0% to 50% or 85% SS taxability!',
+        'Line 2a করমুক্ত সুদ থাকলে তা অনেক সময় পেনশনারের SS ট্যাক্সেবল অংশ বাড়িয়ে দেয়।'
+      );
+    },
+  },
+  {
+    topic: 'retirement-ssa',
+    session: 'Session 05',
+    gen: (uid) => {
+      const numCorrect = Math.random() > 0.5 ? 2 : 3;
+      const correctPool = [
+        { textEn: 'Direct IRA/401(k) rollovers (Code G) go on Line 4a/5a with $0 taxable on Line 4b/5b and Rollover marked', textBn: 'সরাসরি রোলওভার (Code G) Line 4a/5a-তে বসলেও Line 4b/5b-তে $0 ও Rollover টিক হয়' },
+        { textEn: 'Qualified Charitable Distribution (QCD, age 70½+) goes directly to charity and is excluded from Line 4b', textBn: 'QCD (৭০.৫+ বয়স) সরাসরি চ্যারিটিতে গেলে তা Line 4b-তে করযোগ্য আয় থেকে বাদ থাকে' },
+        { textEn: 'Public Safety Officers (PSO) can exclude up to $3,000/year of eligible health/LTC premiums from Line 5b', textBn: 'Public Safety Officer (PSO) বছরে সর্বোচ্চ $3,000 হেলথ প্রিমিয়াম Line 5b থেকে বাদ দিতে পারেন' },
+        { textEn: 'Early distributions under age 59½ generally face a 10% additional tax via Form 5329 unless exempt', textBn: '৫৯.৫ বছর বয়সের আগে টাকা তুললে ছাড় না থাকলে Form 5329 দিয়ে ১০% অতিরিক্ত জরিমানা হয়' },
+      ];
+      const distractorPool = [
+        { textEn: 'Form 1099-R with $0 taxable (Code G rollover) should be omitted completely from Form 1040', textBn: 'ট্যাক্স $0 হলে Code G রোলওভার 1099-R রিটার্নে তোলার দরকার নেই' },
+        { textEn: 'QCD distributions under Line 4b have no age requirement and apply starting at age 50', textBn: '৫০ বছর বয়স থেকেই QCD পাওয়া যায়' },
+        { textEn: 'Public Safety Officers can exclude unlimited health premiums up to 100% of their pension', textBn: 'PSO নিয়মে পেনশনের ১০০% পর্যন্ত আনলিমিটেড হেলথ প্রিমিয়াম বাদ দেওয়া যায়' },
+      ];
+      return buildMultiQuestion(
+        uid,
+        'Session 05',
+        'Multi-Select · IRA, Rollover, QCD, PSO & 5329',
+        'Checking Form 1040 Lines 4 & 5 (Form 1099-R) rules, which statements are TRUE? Select all that apply.',
+        'Form 1040 Lines 4 ও 5 (Form 1099-R)-এর নিচের কোন নিয়মগুলো সঠিক? সঠিক সবগুলো সিলেক্ট করুন।',
+        correctPool,
+        distractorPool,
+        numCorrect,
+        'Answer: Report Code G rollovers on 4a/5a ($0 on 4b/5b); exclude QCDs (70½+) on 4b; cap PSO health exclusion at $3,000 on 5b; and use Form 5329 for 10% early withdrawal penalty/exceptions.',
+        'উত্তর: Code G রোলওভার 4a/5a-তে ($0 4b/5b), QCD (৭০.৫+) 4b থেকে বাদ, PSO সর্বোচ্চ $3,000 বাদ, এবং <৫৯.৫-এ Form 5329 জরিমানা।',
+        'Never ignore 1099-R Box 7 codes (G, 1, 7)—they dictate rollover, penalty, and normal rules.',
+        '1099-R Box 7-এর কোড (G, 1, 7) দেখে রোলওভার ও জরিমানা আলাদা করুন।'
+      );
+    },
+  },
+
+  // FILING STATUS & DEPENDENTS Extra Multi (1 new -> total 3)
+  {
+    topic: 'filing-dependents',
+    session: 'Session 04',
+    gen: (uid) => {
+      const numCorrect = Math.random() > 0.5 ? 2 : 3;
+      const correctPool = [
+        { textEn: '2026 base Standard Deductions: Single/MFS $16,100 · HOH $24,150 · MFJ/QSS $32,200', textBn: '২০২৬ মূল Standard Deduction: Single/MFS $16,100 · HOH $24,150 · MFJ/QSS $32,200' },
+        { textEn: '2026 Age 65+/Blind add-on: $2,050 (Single/HOH) or $1,650 per spouse condition (MFJ/MFS/QSS)', textBn: '২০২৬ ৬৫+/অন্ধত্ব বাড়তি ছাড়: $2,050 (Single/HOH) এবং $1,650 প্রতি শর্তে (MFJ/MFS/QSS)' },
+        { textEn: 'On MFS returns, if one spouse itemizes on Schedule A, the other spouse’s Standard Deduction drops to $0', textBn: 'MFS-এ একজন Itemize করলে অন্যজনের Standard Deduction $0 হয়ে যায়' },
+        { textEn: 'QSS applies for 2 tax years after spouse’s death when unmarried with a qualifying dependent child ($32,200)', textBn: 'জীবনসঙ্গী মৃত্যুর পর ২ বছর ডিপেন্ডেন্ট সন্তান থাকলে QSS ($32,200) প্রযোজ্য হয়' },
+      ];
+      const distractorPool = [
+        { textEn: 'MFS spouses can freely pick Standard Deduction even when the other spouse itemized', textBn: 'অন্যজন Itemize করলেও MFS স্পাউজ Standard Deduction নিতে পারেন' },
+        { textEn: 'In 2026, Single Standard Deduction is $24,150 and HOH is $16,100', textBn: '২০২৬-এ Single Standard Deduction $24,150 এবং HOH $16,100' },
+        { textEn: 'Age 65+ add-on for Single filers in 2026 is $500', textBn: '২০২৬-এ Single ৬৫+ বাড়তি ছাড় হলো $500' },
+      ];
+      return buildMultiQuestion(
+        uid,
+        'Session 04',
+        'Multi-Select · 2026 Standard Deduction & Filing Status',
+        'Verifying 2026 Standard Deductions and Filing Status rules, which statements are TRUE? Select all that apply.',
+        '২০২৬ Standard Deduction ও ফাইলিং স্ট্যাটাস সম্পর্কে কোন বক্তব্যগুলো সঠিক? সঠিক সবগুলো সিলেক্ট করুন।',
+        correctPool,
+        distractorPool,
+        numCorrect,
+        'Answer: 2026 Standard Deductions are $16,100 (Single/MFS), $24,150 (HOH), $32,200 (MFJ/QSS) plus $2,050 (unmarried) / $1,650 (married) for 65+/blind; MFS itemizing binds the other spouse; and QSS lasts 2 years post-death year.',
+        'উত্তর: ২০২৬ সীমা $16,100 / $24,150 / $32,200, ৬৫+ বাড়তি $2,050/$1,650, MFS-এ একজন Itemize করলে অন্যজন বাধ্য এবং QSS ২ বছর।',
+        'Always verify age 65+, blindness, and spouse’s MFS method before finalizing deductions.',
+        'ফাইনাল করার আগে বয়স ৬৫+, অন্ধত্ব ও MFS জীবনসঙ্গীর পদ্ধতি যাচাই করুন।'
+      );
+    },
+  },
+
+  // FORMS, DEADLINES & TINS Extra Multi (1 new -> total 3)
+  {
+    topic: 'forms-deadlines-tins',
+    session: 'Session 04',
+    gen: (uid) => {
+      const numCorrect = Math.random() > 0.5 ? 2 : 3;
+      const correctPool = [
+        { textEn: 'Form 4868 extends the time to FILE to October 15, NOT the time to PAY tax owed past April 15', textBn: 'Form 4868 রিটার্ন দাখিলের সময় ১৫ অক্টোবর পর্যন্ত বাড়ায়, কিন্তু ট্যাক্স পরিশোধের সময় বাড়ায় না' },
+        { textEn: 'U.S. citizens/residents living abroad get an automatic 2-month extension to June 15 (still must pay interest on unpaid tax after Apr 15)', textBn: 'বিদেশে থাকা আমেরিকানরা অটোমেটিক ১৫ জুন পর্যন্ত ২ মাস সময় পান (তবে ১৫ এপ্রিলের পর সুদ প্রযোজ্য)' },
+        { textEn: 'Combat zone taxpayers get 180 days after leaving the combat zone plus remaining time left in filing season', textBn: 'কমব্যাট জোনে থাকা করদাতারা এলাকা ছাড়ার পর ১৮০ দিন + অবশিষ্ট সময় পান' },
+        { textEn: 'Form 1040-X amendments for refunds are generally due within 3 years of filing or 2 years of payment (whichever is later)', textBn: 'রিফান্ডের জন্য Form 1040-X সাধারণত দাখিলের ৩ বছর বা পরিশোধের ২ বছরের মধ্যে দিতে হয়' },
+      ];
+      const distractorPool = [
+        { textEn: 'Form 4868 waives all late-payment penalties and interest until October 15', textBn: 'Form 4868 দিলে ১৫ অক্টোবর পর্যন্ত কোনো সুদ বা লেট-পেমেন্ট জরিমানা লাগে না' },
+        { textEn: 'Form 1040-SR is required for Nonresident Aliens earning U.S. income', textBn: 'Nonresident Alien-দের জন্য Form 1040-SR ব্যবহৃত হয়' },
+        { textEn: 'An ITIN (W-7) automatically qualifies a child for the $2,200 Child Tax Credit', textBn: 'সন্তানের ITIN থাকলেই $2,200 Child Tax Credit পাওয়া যায়' },
+      ];
+      return buildMultiQuestion(
+        uid,
+        'Session 04',
+        'Multi-Select · Extensions, Combat Zone & Amendments',
+        'Reviewing tax deadlines, extensions, and amendments in Session 04, which statements are TRUE? Select all that apply.',
+        'Session 04 অনুযায়ী ডেডলাইন, এক্সটেনশন ও সংশোধিত রিটার্ন সম্পর্কে কোন বক্তব্যগুলো সঠিক? সবগুলো সিলেক্ট করুন।',
+        correctPool,
+        distractorPool,
+        numCorrect,
+        'Answer: Form 4868 extends filing (not payment); living abroad extends to June 15; Combat zone grants 180+ days; and Form 1040-X refunds follow the 3-year/2-year rule.',
+        'উত্তর: Form 4868 ফাইলিং বাড়ায় (পেমেন্ট নয়), বিদেশে ১৫ জুন, কমব্যাট জোন ১৮০+ দিন, এবং Form 1040-X-এ ৩/২ বছর নিয়ম।',
+        'Check April 15 payment vouchers even when filing Form 4868 extensions.',
+        'Form 4868 দিলেও ১৫ এপ্রিলের আগে বকেয়া ট্যাক্স জমা দেওয়ার ব্যবস্থা করুন।'
+      );
+    },
+  },
+
+  // BUSINESS / 1099-NEC / 1099-K / 4797 Extra Multi (2 new -> total 3)
+  {
+    topic: 'business-1099nec-k',
+    session: 'Schedule 1',
+    gen: (uid) => {
+      const numCorrect = Math.random() > 0.5 ? 2 : 3;
+      const correctPool = [
+        { textEn: '2026 Form 1099-K reporting threshold restored to >$20,000 AND >200 transactions (though taxable business income is always taxable)', textBn: '২০২৬-এ 1099-K রিপোর্টিং সীমা >$20,000 এবং >200 লেনদেন (তবে ব্যবসার আয় সবসময়ই করযোগ্য)' },
+        { textEn: '2026 Form 1099-NEC reporting threshold increased from $600 to $2,000', textBn: '২০২৬-এ Form 1099-NEC সীমা $600 থেকে বেড়ে $2,000 হয়েছে' },
+        { textEn: 'Never automatically enter 100% of Form 1099-K on Schedule C—separate personal reimbursements, personal losses, and avoid double-counting 1099-NEC', textBn: 'কখনোই পুরো 1099-K অটো Schedule C-তে দেবেন না—ব্যক্তিগত টাকা বাদ দিন ও 1099-NEC ডাবল এন্ট্রি এড়িয়ে চলুন' },
+        { textEn: 'Personal items sold at a loss on 1099-K are nondeductible (offset on Schedule 1 top line); gains are taxable', textBn: 'ব্যক্তিগত জিনিস লসে বিক্রি করলে তা বাদ যায় না (Sch 1 শুরুর ঘরে অফসেট), কিন্তু লাভে বিক্রি করযোগ্য' },
+      ];
+      const distractorPool = [
+        { textEn: 'If a client receives $1,500 on Form 1099-NEC, it is tax-free in 2026 because the threshold is $2,000', textBn: '২০২৬-এ সীমা $2,000 হওয়ায় $1,500 ফ্রিল্যান্স আয় সম্পূর্ণ করমুক্ত' },
+        { textEn: 'Enter the full Form 1099-K total on Schedule C even if it overlaps with 1099-NEC income', textBn: '1099-NEC-এর সাথে মিল থাকলেও পুরো 1099-K আবার Schedule C-তে যোগ করুন' },
+        { textEn: 'Personal-use items sold at a loss on 1099-K reduce Form 1040 Line 9 as negative ordinary loss', textBn: 'ব্যক্তিগত জিনিসের লস Form 1040 Line 9 কমিয়ে দেয়' },
+      ];
+      return buildMultiQuestion(
+        uid,
+        'Schedule 1',
+        'Multi-Select · 2026 1099-K & 1099-NEC Rules',
+        'Auditing 2026 Form 1099-K and Form 1099-NEC business receipts, which statements are TRUE? Select all that apply.',
+        '২০২৬ সালের Form 1099-K ও Form 1099-NEC আয় যাচাই সম্পর্কে নিচের কোন বক্তব্যগুলো সঠিক? সবগুলো সিলেক্ট করুন।',
+        correctPool,
+        distractorPool,
+        numCorrect,
+        'Answer: 2026 thresholds are $20k/200+ for 1099-K and $2,000 for 1099-NEC (income under threshold is still taxable to recipient); separate personal items/reimbursements; and never double-count 1099-K with 1099-NEC.',
+        'উত্তর: ২০২৬ সীমা 1099-K ($20k/200+) ও 1099-NEC ($2,000) হলেও আয় করযোগ্য থাকে; ব্যক্তিগত টাকা ও ডাবল কাউন্ট বাদ দিতে হবে।',
+        'Reconcile gross bookkeeping receipts against 1099-K and 1099-NEC before finalizing Schedule C.',
+        'Schedule C চূড়ান্ত করার আগে বুককিপিং, 1099-K ও 1099-NEC মিলিয়ে ডাবল কাউন্ট বাদ দিন।'
+      );
+    },
+  },
+  {
+    topic: 'business-1099nec-k',
+    session: 'Schedule 1',
+    gen: (uid) => {
+      const numCorrect = Math.random() > 0.5 ? 2 : 3;
+      const correctPool = [
+        { textEn: 'Schedule 1 Line 5 loss ordering: 1. Basis -> 2. At-Risk (6198) -> 3. Passive (8582) -> 4. EBL (461)', textBn: 'Schedule 1 Line 5 লস সীমা ক্রম: Basis -> At-Risk -> Passive -> EBL (Form 461)' },
+        { textEn: 'Short-term rentals (Airbnb) with substantial hotel-like services move from Schedule E to Schedule C + SE Tax', textBn: 'Airbnb-তে হোটেলের মতো অতিরিক্ত সেবা (Substantial services) দিলে Schedule E নয়, Schedule C + SE ট্যাক্স হয়' },
+        { textEn: 'Form 4797 (Line 4) reports business equipment sales, depreciation recapture, and farm breeding/dairy livestock', textBn: 'Form 4797 (Line 4)-এ ব্যবসার যন্ত্রপাতি বিক্রি, Depreciation recapture ও খামারের দুগ্ধ/প্রজনন পশু বসে' },
+        { textEn: 'Farm crops and resale livestock belong on Schedule F (Schedule 1 Line 6)', textBn: 'খামারের ফসল ও বিক্রির জন্য কেনা পশু বসে Schedule F (Line 6)-এ' },
+      ];
+      const distractorPool = [
+        { textEn: 'All short-term Airbnb rentals are strictly passive on Schedule E regardless of daily meals/maid service', textBn: 'দৈনিক নাশতা বা সার্ভিস দিলেও সব Airbnb সবসময় Schedule E-তে বসে' },
+        { textEn: 'Passive losses are limited BEFORE checking Partnership/S-Corp Basis', textBn: 'Basis দেখার আগেই Passive লস সীমা প্রয়োগ করা হয়' },
+        { textEn: 'Business equipment depreciation recapture goes on Schedule D instead of Form 4797', textBn: 'ব্যবসার যন্ত্রপাতির Depreciation recapture Form 4797-এর বদলে Schedule D-তে যায়' },
+      ];
+      return buildMultiQuestion(
+        uid,
+        'Schedule 1',
+        'Multi-Select · 4797, Rental/K-1 & Farm',
+        'Reviewing Schedule 1 Lines 3–6 (Schedule C, Form 4797, Schedule E/K-1, Schedule F), which statements are TRUE? Select all that apply.',
+        'Schedule 1 Lines 3–6 (Sch C, 4797, Sch E/K-1, Sch F) সম্পর্কে কোন বক্তব্যগুলো সঠিক? সবগুলো সিলেক্ট করুন।',
+        correctPool,
+        distractorPool,
+        numCorrect,
+        'Answer: Follow Basis -> At-Risk -> Passive -> EBL order; send Airbnb with substantial services to Schedule C + SE Tax; report equipment/breeding livestock on Form 4797; and farm crops/resale livestock on Schedule F.',
+        'উত্তর: Basis -> At-Risk -> Passive -> EBL ক্রম; সেবাযুক্ত Airbnb Schedule C-তে; যন্ত্রপাতি ও প্রজনন পশু Form 4797-এ; ফসল Schedule F-এ।',
+        'Separate Schedule E passive rentals from Schedule C active short-term rentals during client intake.',
+        'রেন্টাল ক্লায়েন্টের ক্ষেত্রে সাধারণ ভাড়া বনাম সেবাযুক্ত স্বল্পমেয়াদী ভাড়া আলাদা করুন।'
+      );
+    },
+  },
+
+  // PAYROLL EFTPS / FUTA / DEADLINES Extra Multi (1 new -> total 3)
+  {
+    topic: 'payroll-eftps',
+    session: 'Payroll',
+    gen: (uid) => {
+      const numCorrect = Math.random() > 0.5 ? 2 : 3;
+      const correctPool = [
+        { textEn: 'FUTA is employer-only at 0.6% (after credit) on the first $7,000 per employee ($42/year max, Form 940)', textBn: 'FUTA শুধু নিয়োগকর্তা দেয়: প্রথম $7,000-এ ০.৬% (সর্বোচ্চ $42/বছর, Form 940)' },
+        { textEn: 'Every state has SUTA (Texas has $9,000 wage base even with $0 state personal income tax)', textBn: 'প্রতিটি স্টেটেই SUTA আছে (Texas-এ স্টেট ইনকাম ট্যাক্স $0 হলেও $9,000 SUTA সীমা আছে)' },
+        { textEn: 'New hires require Form I-9 within 3 business days (kept by employer) and State New Hire report within 20 days', textBn: 'নতুন কর্মীর Form I-9 ৩ বিজনেস দিনে (প্রতিষ্ঠানে সংরক্ষিত) এবং স্টেট রিপোর্ট ২০ দিনে দিতে হয়' },
+        { textEn: 'Keep all payroll tax records for at least 4 years; Q4 Form 941, Form 940, W-2/W-3 & 1099-NEC are due Feb 1, 2027', textBn: 'পেরোল কাগজ কমপক্ষে ৪ বছর রাখুন; Q4 941, 940, W-2/W-3 ও 1099-NEC ডেডলাইন Feb 1, 2027' },
+      ];
+      const distractorPool = [
+        { textEn: 'Employees pay half of FUTA (0.3%) and employers pay the other half (0.3%)', textBn: 'কর্মচারীরা FUTA-র অর্ধেক (০.৩%) নিজের বেতন থেকে দেন' },
+        { textEn: 'Texas has no SUTA unemployment tax because it has no state personal income tax', textBn: 'Texas-এ ইনকাম ট্যাক্স না থাকায় SUTA ট্যাক্সও নেই' },
+        { textEn: 'Employers only need to keep payroll tax records for 1 year', textBn: 'পেরোল কাগজপত্র শুধু ১ বছর রাখলেই চলে' },
+      ];
+      return buildMultiQuestion(
+        uid,
+        'Payroll',
+        'Multi-Select · FUTA, SUTA, Onboarding & Records',
+        'Verifying employer payroll taxes, new-hire rules, and recordkeeping for 2026, which statements are TRUE? Select all that apply.',
+        '২০২৬ পেরোলের FUTA/SUTA, নতুন কর্মী নিয়োগ ও রেকর্ড সংরক্ষণ সম্পর্কে কোন বক্তব্যগুলো সঠিক? সবগুলো সিলেক্ট করুন।',
+        correctPool,
+        distractorPool,
+        numCorrect,
+        'Answer: FUTA is employer-only (0.6% on $7k = $42 max); SUTA applies in every state (TX $9k); I-9 within 3 days / State report 20 days; keep records 4 years; and 2026 annual forms are due Feb 1, 2027.',
+        'উত্তর: FUTA শুধু নিয়োগকর্তার ($42 সর্বোচ্চ), সব স্টেটে SUTA (TX $9k), I-9 ৩ দিনে, স্টেট ২০ দিনে, রেকর্ড ৪ বছর এবং বার্ষিক ডেডলাইন Feb 1, 2027।',
+        'Remember: "No state income tax" (like Texas/Florida) NEVER means "no SUTA".',
+        'স্টেট ইনকাম ট্যাক্স না থাকলেও SUTA সব স্টেটেই প্রযোজ্য—এটা ভুলবেন না।'
+      );
+    },
+  },
+
+  // ACRONYMS Extra Multi (M20: Session 04 & 05 Acronyms -> total 3 multis)
+  {
+    topic: 'acronyms',
+    session: 'Session 04',
+    gen: (uid) => {
+      const numCorrect = Math.random() > 0.5 ? 2 : 3;
+      const correctPool = [
+        { textEn: 'QCD = Qualified Charitable Distribution (age 70½+ IRA transfer excluded from Line 4b)', textBn: 'QCD = Qualified Charitable Distribution (৭০.৫+ বয়সীদের সরাসরি চ্যারিটি অনুদান)' },
+        { textEn: 'RMD = Required Minimum Distribution · PSO = Public Safety Officer ($3,000 health exclusion)', textBn: 'RMD = Required Minimum Distribution · PSO = Public Safety Officer ($3,000 ছাড়)' },
+        { textEn: 'ITIN = Individual Taxpayer Identification Number (Form W-7) · ATIN = Adoption TIN', textBn: 'ITIN = Individual Taxpayer Identification Number · ATIN = Adoption TIN' },
+        { textEn: 'QSS = Qualifying Surviving Spouse · CTC = Child Tax Credit ($2,200) · ODC = Credit for Other Dependents ($500)', textBn: 'QSS = Qualifying Surviving Spouse · CTC = $2,200 · ODC = $500' },
+        { textEn: 'PTIN = Preparer Tax Identification Number · ECI = Effectively Connected Income (1040-NR)', textBn: 'PTIN = Preparer TIN · ECI = Effectively Connected Income' },
+      ];
+      const distractorPool = [
+        { textEn: 'QCD = Quarterly Credit Deduction for self-employed taxpayers', textBn: 'QCD = স্বনির্ভরদের ত্রৈমাসিক ক্রেডিট' },
+        { textEn: 'ITIN = International Business Corporate Tax Number', textBn: 'ITIN = আন্তর্জাতিক ব্যবসার কর্পোরেট নম্বর' },
+        { textEn: 'PSO = Private Savings Option for retirement rollovers', textBn: 'PSO = রোলওভারের ব্যক্তিগত সেভিংস অপশন' },
+      ];
+      return buildMultiQuestion(
+        uid,
+        'Session 04',
+        'Multi-Select · Session 04 & 05 Acronyms',
+        'Which Form 1040 (Session 04 & Session 05) acronyms and full forms are matched CORRECTLY? Select all that apply.',
+        'Form 1040 (Session 04 ও 05)-এর নিচের কোন সংক্ষিপ্ত রূপ ও পূর্ণরূপের জোড়াগুলো সঠিক? সঠিক সবগুলো সিলেক্ট করুন।',
+        correctPool,
+        distractorPool,
+        numCorrect,
+        'Answer: QCD = Qualified Charitable Distribution; RMD = Required Minimum Distribution; PSO = Public Safety Officer; ITIN/ATIN/PTIN = Individual/Adoption/Preparer TIN; QSS = Qualifying Surviving Spouse; CTC/ODC = Child/Other Dependent Credit; ECI = Effectively Connected Income.',
+        'উত্তর: QCD, RMD, PSO, ITIN, ATIN, PTIN, QSS, CTC, ODC এবং ECI—প্রতিটির পূর্ণরূপ ও ব্যবহার সঠিকভাবে মেলানো আছে।',
+        'Review the A–Z Acronyms table whenever an unfamiliar tax abbreviation appears on a client slip.',
+        'ক্লায়েন্টের কাগজে কোনো সংক্ষিপ্ত রূপ দেখলেই Tricks & Tables-এর A–Z Acronyms তালিকা থেকে মিলিয়ে নিন।'
+      );
+    },
+  },
+];

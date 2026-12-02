@@ -1,4 +1,14 @@
 import { PracticeQA } from '../data/practiceQuestionsData';
+import {
+  EXTRA_TOPIC_MULTIS,
+  EXTRA_TOPIC_SINGLES,
+  SessionScope,
+  TOPIC_FOCUS_OPTIONS,
+  TopicFocus,
+} from './topicGenerators';
+
+export type { SessionScope, TopicFocus };
+export { TOPIC_FOCUS_OPTIONS };
 
 const CLIENT_NAMES = [
   'Michael',
@@ -3839,30 +3849,167 @@ const MULTI_SELECT_GENERATORS: { session: 'Session 05' | 'Session 04' | 'Schedul
   },
 ];
 
+type FocusTopicId = Exclude<TopicFocus, 'all'>;
+
+const SESSION_05_TOPIC_MAP: FocusTopicId[] = [
+  'w2-earned', // 0: Multi-W-2
+  'w2-earned', // 1: Form 4852
+  'w2-earned', // 2: 1b Household
+  'w2-earned', // 3: 1c Tips
+  'w2-earned', // 4: 1d Medicaid
+  'w2-earned', // 5: 1e/1f 2441/8839
+  'w2-earned', // 6: 1g 8919
+  'w2-earned', // 7: 1z + 1i Combat
+  'business-1099nec-k', // 8: 1099-NEC Trap
+  'int-div-cap', // 9: 2a/2b & Sch B
+  'int-div-cap', // 10: Foreign Account
+  'int-div-cap', // 11: 3a/3b Dividends
+  'int-div-cap', // 12: Child 8814
+  'retirement-ssa', // 13: IRA 4a/4b
+  'retirement-ssa', // 14: Pension 5a/5b
+  'retirement-ssa', // 15: SS 6a/6b
+  'int-div-cap', // 16: Cap Loss
+  'sch1-other', // 17: Line 8
+  'w2-earned', // 18: Line 9 Audit
+  'acronyms', // 19: Session 05 Acronyms
+];
+
+const SESSION_04_TOPIC_MAP: FocusTopicId[] = [
+  'forms-deadlines-tins', // 0: Forms
+  'forms-deadlines-tins', // 1: Deadlines
+  'filing-dependents', // 2: Deceased/Estate
+  'filing-dependents', // 3: Filing Status & Std Ded
+  'filing-dependents', // 4: Dependents QC/QR
+  'forms-deadlines-tins', // 5: Tax Authority
+  'forms-deadlines-tins', // 6: 301.9100-2 & Combat
+  'forms-deadlines-tins', // 7: TINs
+  'acronyms', // 8: Session 04 Acronyms
+];
+
+const SCHEDULE_1_TOPIC_MAP: (FocusTopicId | null)[] = [
+  'business-1099nec-k', // 0: 1099-K
+  '1099-g', // 1: State Refund 1099-G
+  'sch1-other', // 2: Alimony
+  'business-1099nec-k', // 3: 1099-NEC / Sch C / Airbnb
+  'business-1099nec-k', // 4: Form 4797
+  'business-1099nec-k', // 5: Rental & K-1 Loss
+  null, // 6: Mixed Farm/Unemp (kept in broad scopes; pure split versions in EXTRA_TOPIC_SINGLES)
+  'sch1-other', // 7: 8a NOL
+  'sch1-other', // 8: 8b Gambling
+  'sch1-other', // 9: 8c COD
+  'sch1-other', // 10: 8d FEIE
+  'sch1-other', // 11: 8e/8f MSA/HSA
+  'sch1-other', // 12: 8h/8i/8j/8l
+  'sch1-other', // 13: 8k/8o NCTI
+  'sch1-other', // 14: 8p EBL
+  'sch1-other', // 15: 8q-8u ABLE/Medicaid
+  'sch1-other', // 16: 8v/8z Crypto
+  'sch1-other', // 17: Line 9 & 10 Audit
+  'acronyms', // 18: Sch 1 Acronyms
+];
+
+const PAYROLL_TOPIC_MAP: FocusTopicId[] = [
+  'payroll-paycheck', // 0: OT & Code TT
+  'payroll-paycheck', // 1: 401k vs Sec 125
+  'payroll-paycheck', // 2: SS Cap & Addl Med
+  'payroll-eftps', // 3: Employee vs 1099-NEC
+  'payroll-eftps', // 4: EFTPS Lookback
+  'payroll-eftps', // 5: Late Penalties
+  'payroll-eftps', // 6: Onboarding
+  'payroll-eftps', // 7: FUTA & Texas SUTA
+  'payroll-paycheck', // 8: Bonus & Trust Fund
+  'payroll-paycheck', // 9: 2026 W-2 Codes
+  'payroll-eftps', // 10: 2027 Deadlines
+  'acronyms', // 11: Payroll Acronyms
+];
+
+const MULTI_TOPIC_MAP: FocusTopicId[] = [
+  'w2-earned', // M1
+  'int-div-cap', // M2
+  'sch1-other', // M3
+  'sch1-other', // M4
+  'sch1-other', // M5
+  'forms-deadlines-tins', // M6
+  'w2-earned', // M7
+  'retirement-ssa', // M8
+  'business-1099nec-k', // M9
+  'sch1-other', // M10
+  'forms-deadlines-tins', // M11
+  'filing-dependents', // M12
+  'filing-dependents', // M13
+  'payroll-paycheck', // M14
+  'payroll-paycheck', // M15
+  'payroll-paycheck', // M16
+  'payroll-eftps', // M17
+  'acronyms', // M18
+  'acronyms', // M19
+];
+
 export function generatePracticeTest(
   count: 15 | 20,
-  scope: 'All' | 'Session 05' | 'Session 04' | 'Schedule 1' | 'Payroll',
-  seenSignatures: Set<string>
+  scope: SessionScope,
+  seenSignatures: Set<string>,
+  topicFocus: TopicFocus = 'all'
 ): PracticeQA[] {
-  const singlePool: GeneratorFn[] =
-    scope === 'Session 05'
-      ? SESSION_05_GENERATORS
-      : scope === 'Session 04'
-      ? SESSION_04_GENERATORS
-      : scope === 'Schedule 1'
-      ? SCHEDULE_1_GENERATORS
-      : scope === 'Payroll'
-      ? PAYROLL_GENERATORS
-      : [
-          ...SESSION_05_GENERATORS,
-          ...SCHEDULE_1_GENERATORS,
-          ...SESSION_04_GENERATORS,
-          ...PAYROLL_GENERATORS,
-        ];
+  let singlePool: GeneratorFn[] = [];
+  let multiPool: GeneratorFn[] = [];
 
-  const multiPool: GeneratorFn[] = MULTI_SELECT_GENERATORS.filter(
-    (m) => scope === 'All' || m.session === scope
-  ).map((m) => m.gen);
+  if (topicFocus !== 'all') {
+    SESSION_05_GENERATORS.forEach((gen, idx) => {
+      if (SESSION_05_TOPIC_MAP[idx] === topicFocus) singlePool.push(gen);
+    });
+    SESSION_04_GENERATORS.forEach((gen, idx) => {
+      if (SESSION_04_TOPIC_MAP[idx] === topicFocus) singlePool.push(gen);
+    });
+    SCHEDULE_1_GENERATORS.forEach((gen, idx) => {
+      if (SCHEDULE_1_TOPIC_MAP[idx] === topicFocus) singlePool.push(gen);
+    });
+    PAYROLL_GENERATORS.forEach((gen, idx) => {
+      if (PAYROLL_TOPIC_MAP[idx] === topicFocus) singlePool.push(gen);
+    });
+    EXTRA_TOPIC_SINGLES.forEach((item) => {
+      if (item.topic === topicFocus) singlePool.push(item.gen);
+    });
+
+    MULTI_SELECT_GENERATORS.forEach((m, idx) => {
+      if (MULTI_TOPIC_MAP[idx] === topicFocus) multiPool.push(m.gen);
+    });
+    EXTRA_TOPIC_MULTIS.forEach((item) => {
+      if (item.topic === topicFocus) multiPool.push(item.gen);
+    });
+  } else {
+    const baseSingles: GeneratorFn[] =
+      scope === 'Session 05'
+        ? SESSION_05_GENERATORS
+        : scope === 'Session 04'
+        ? SESSION_04_GENERATORS
+        : scope === 'Schedule 1'
+        ? SCHEDULE_1_GENERATORS
+        : scope === 'Payroll'
+        ? PAYROLL_GENERATORS
+        : [
+            ...SESSION_05_GENERATORS,
+            ...SCHEDULE_1_GENERATORS,
+            ...SESSION_04_GENERATORS,
+            ...PAYROLL_GENERATORS,
+          ];
+
+    const extraSingles = EXTRA_TOPIC_SINGLES.filter(
+      (item) => scope === 'All' || item.session === scope
+    ).map((item) => item.gen);
+
+    singlePool = [...baseSingles, ...extraSingles];
+
+    const baseMultis = MULTI_SELECT_GENERATORS.filter(
+      (m) => scope === 'All' || m.session === scope
+    ).map((m) => m.gen);
+
+    const extraMultis = EXTRA_TOPIC_MULTIS.filter(
+      (item) => scope === 'All' || item.session === scope
+    ).map((item) => item.gen);
+
+    multiPool = [...baseMultis, ...extraMultis];
+  }
 
   const results: PracticeQA[] = [];
   const usedTagsInThisTest = new Map<string, number>();
@@ -3883,19 +4030,19 @@ export function generatePracticeTest(
   const shuffledMultiPool = [...multiPool].sort(() => Math.random() - 0.5);
   let multiAdded = 0;
   let multiAttempts = 0;
-  while (multiAdded < targetMultiCount && multiAttempts < 120) {
+  while (multiAdded < targetMultiCount && multiAttempts < 140) {
     const gen = shuffledMultiPool[multiAttempts % shuffledMultiPool.length];
     multiAttempts++;
     const candidate = gen(`dyn-m-${Date.now()}-${multiAttempts}-${Math.random().toString(36).slice(2, 7)}`);
 
     const tagCount = usedTagsInThisTest.get(candidate.topicTag) || 0;
     const maxMultiPerTag = Math.ceil(targetMultiCount / shuffledMultiPool.length);
-    if (tagCount >= maxMultiPerTag && multiAttempts < 80) {
+    if (tagCount >= maxMultiPerTag && multiAttempts < 90) {
       continue;
     }
 
     const sig = candidate.questionEn + '|' + candidate.options.map((o) => o.textEn).join(',');
-    if (seenSignatures.has(sig) && multiAttempts < 95) {
+    if (seenSignatures.has(sig) && multiAttempts < 105) {
       continue;
     }
 
@@ -3905,22 +4052,28 @@ export function generatePracticeTest(
     multiAdded++;
   }
 
-  // Phase 2: Fill remaining slots with single-choice scenario questions
+  // Phase 2: Fill remaining slots by cycling through distinct shuffled single-choice patterns first
+  const shuffledSinglePool = [...singlePool].sort(() => Math.random() - 0.5);
+  const remainingTarget = count - results.length;
   let singleAttempts = 0;
-  while (results.length < count && singleAttempts < 450) {
+  let cursor = 0;
+  while (results.length < count && singleAttempts < 500 && shuffledSinglePool.length > 0) {
+    const gen = shuffledSinglePool[cursor % shuffledSinglePool.length];
+    cursor++;
     singleAttempts++;
-    const gen = singlePool[Math.floor(Math.random() * singlePool.length)];
     const candidate = gen(`dyn-s-${Date.now()}-${singleAttempts}-${Math.random().toString(36).slice(2, 7)}`);
 
     const tagCount = usedTagsInThisTest.get(candidate.topicTag) || 0;
-    const remainingTarget = count - targetMultiCount;
-    const maxPerTag = singlePool.length < remainingTarget ? Math.ceil(remainingTarget / singlePool.length) + 1 : 1;
-    if (tagCount >= maxPerTag && singleAttempts < 280) {
+    const maxPerTag =
+      shuffledSinglePool.length < remainingTarget
+        ? Math.ceil(remainingTarget / shuffledSinglePool.length) + 1
+        : 1;
+    if (tagCount >= maxPerTag && singleAttempts < 320) {
       continue;
     }
 
     const sig = candidate.questionEn + '|' + candidate.options.map((o) => o.textEn).join(',');
-    if (seenSignatures.has(sig) && singleAttempts < 340) {
+    if (seenSignatures.has(sig) && singleAttempts < 390) {
       continue;
     }
 

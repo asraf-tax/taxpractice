@@ -51,7 +51,7 @@ export default function App() {
             Form 1040 · Tax Year 2026
           </a>
 
-          <nav aria-label="Primary Navigation" className="hidden md:flex items-center gap-6">
+          <nav aria-label="Primary Navigation" className="hidden lg:flex items-center gap-4 xl:gap-6">
             {navItems.map((item) => {
               const isActive = activeTab === item.id;
               return (
@@ -82,8 +82,8 @@ export default function App() {
           </div>
         </div>
 
-        {/* Mobile Nav Bar (Single-line scrollable tabs on small viewports) */}
-        <div className="flex items-center gap-2 overflow-x-auto border-t border-slate-100 px-4 py-2 md:hidden">
+        {/* Mobile & Tablet Nav Bar (Single-line scrollable tabs below lg) */}
+        <div className="flex items-center gap-2 overflow-x-auto border-t border-slate-100 px-4 py-2 lg:hidden">
           {navItems.map((item) => {
             const isActive = activeTab === item.id;
             return (
