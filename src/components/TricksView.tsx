@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { AlertTriangle, CheckCircle2, FileText } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { AlertTriangle, CheckCircle2, FileText, RotateCcw, Search } from 'lucide-react';
 
 interface TricksViewProps {
   showBengali: boolean;
@@ -7,6 +7,7 @@ interface TricksViewProps {
 
 interface BucketTrick {
   id: string;
+  shortLabel: string;
   bucketTitleEn: string;
   bucketTitleBn: string;
   oneLineTrickEn: string;
@@ -24,6 +25,7 @@ interface BucketTrick {
 const BUCKETS: BucketTrick[] = [
   {
     id: 'work',
+    shortLabel: 'Bucket 1 · Work & W-2',
     bucketTitleEn: 'Bucket 1 · Work & Earned Income (Line 1 vs. Line 8)',
     bucketTitleBn: 'ধাপ ১ · কাজের আয় (Line 1 বনাম Line 8)',
     oneLineTrickEn:
@@ -62,11 +64,12 @@ const BUCKETS: BucketTrick[] = [
         form1040Line: 'Line 8 (NOT 1a)',
       },
     ],
-    watchOutEn: 'Do not put 1099-NEC contractor income on Line 1a.',
-    watchOutBn: 'সবচেয়ে বড় ভুল: 1099-NEC ভুলেও Line 1a-তে দেবেন না!',
+    watchOutEn: 'Do not put 1099-NEC contractor income on Line 1a, and never skip reporting cash/Zelle work under $2,000.',
+    watchOutBn: 'সবচেয়ে বড় ভুল: 1099-NEC ভুলেও Line 1a-তে দেবেন না; $2,000-এর নিচে Zelle/ক্যাশ আয়ও বাদ দেবেন না।',
   },
   {
     id: 'bank-market',
+    shortLabel: 'Bucket 2 · Bank & Cap Gains',
     bucketTitleEn: 'Bucket 2 · Bank, Dividends & Asset Sales (Lines 2, 3, 7)',
     bucketTitleBn: 'ধাপ ২ · ব্যাংক সুদ, ডিভিডেন্ড ও শেয়ার বিক্রি (Lines 2, 3, 7)',
     oneLineTrickEn:
@@ -87,19 +90,20 @@ const BUCKETS: BucketTrick[] = [
         form1040Line: 'Lines 3a / 3b / 3C',
       },
       {
-        doc: 'Form 8949 / Schedule D (Stocks, ETF, Crypto, 2nd Home)',
+        doc: 'Form 8949 / Schedule D (Stocks, ETF, Crypto Swap, 2nd Home)',
         proSeriesActionEn: 'Net gain/loss -> 7a. Loss cap: max -$3,000/yr (-$1,500 MFS); rest carries forward',
         proSeriesActionBn: 'নিট লাভ/লস -> 7a। লস সীমা: বছরে সর্বোচ্চ -$3,000 (MFS -$1,500); বাকিটা carry forward',
         form1040Line: 'Lines 7a / 7b',
       },
     ],
     watchOutEn:
-      'Attach Schedule B if taxable interest > $1,500, ordinary dividends > $1,500, or foreign accounts > $10,000. Never add 3a separately to 3b.',
+      'Attach Schedule B if taxable interest > $1,500, ordinary dividends > $1,500, or foreign accounts > $10,000 (FBAR). Never add 3a separately to 3b.',
     watchOutBn:
       'সুদ $1,500+, ডিভিডেন্ড $1,500+, বা বিদেশি অ্যাকাউন্ট $10,000+ হলে Schedule B লাগবে। আর 3a আলাদা যোগ করবেন না।',
   },
   {
     id: 'retirement',
+    shortLabel: 'Bucket 3 · Retirement & SS',
     bucketTitleEn: 'Bucket 3 · Retirement & Social Security (Lines 4, 5, 6)',
     bucketTitleBn: 'ধাপ ৩ · অবসর ও সোশ্যাল সিকিউরিটি (Lines 4, 5, 6)',
     oneLineTrickEn:
@@ -125,26 +129,51 @@ const BUCKETS: BucketTrick[] = [
         proSeriesActionBn: 'মোট -> 6a | করযোগ্য (0%/50%/85%) -> 6b | 6c বকেয়া, 6d MFS সারা বছর আলাদা',
         form1040Line: 'Lines 6a / 6b / 6c / 6d',
       },
+      {
+        doc: 'Backdoor Roth Conversion (Form 8606)',
+        proSeriesActionEn: 'Aggregate ALL Dec 31 Traditional/SEP/SIMPLE IRA balances under Pro-Rata Rule on Form 8606',
+        proSeriesActionBn: '৩১ ডিসেম্বরে থাকা সব Trad/SEP/SIMPLE IRA যোগ করে Form 8606 Pro-Rata হিসাব করতে হয়',
+        form1040Line: 'Line 4a / 4b + Form 8606',
+      },
     ],
     watchOutEn:
-      'Do not manually assume 85% taxable for Social Security; early IRA distributions may trigger penalty on Schedule 2 / Form 5329.',
+      'MFS living together 1+ day = $0 Social Security tax-free base! Also QSS SS base is $25k/$34k (NOT $32k/$44k). Early withdrawals -> Form 5329.',
     watchOutBn:
-      'সবার Social Security মুখস্থ ৮৫% ধরবেন না! আর বয়সের আগে IRA তুললে Schedule 2 / Form 5329-এ পেনাল্টি চেক করবেন।',
+      'MFS-এ ১ দিন একসাথে থাকলে SS-এর করমুক্ত সীমা $0; আর QSS-এ বেস $25k/$34k ($32k নয়)। অকালে টাকা তুললে Form 5329 চেক করুন।',
   },
   {
     id: 'other',
-    bucketTitleEn: 'Bucket 4 · Everything Else & Final Total (Lines 8 & 9)',
-    bucketTitleBn: 'ধাপ ৪ · অন্যান্য আয় ও সর্বমোট যোগফল (Lines 8 ও 9)',
+    shortLabel: 'Bucket 4 · Sch 1 & Line 8',
+    bucketTitleEn: 'Bucket 4 · Schedule 1 Part I, Line 8 & Final Line 9',
+    bucketTitleBn: 'ধাপ ৪ · Schedule 1 Part I, Line 8 ও সর্বমোট Line 9',
     oneLineTrickEn:
-      'Business, rental, K-1, unemployment, gambling, debt cancellation -> Schedule 1 Line 10 -> Line 8. Final Line 9 adds ONLY taxable columns.',
+      'Before Line 1 (1099-K errors), Lines 1–7 (1099-G, Sch C/E/F), and Line 9 (Sum of 8a–8z) total into Sch 1 Line 10 -> Form 1040 Line 8.',
     oneLineTrickBn:
-      'ব্যবসা, ভাড়া, K-1, বেকার ভাতা, জুয়া, ঋণ মাফ -> সব Schedule 1 হয়ে Line 8। শেষে Line 9-এ শুধু করযোগ্য লাইনগুলো যোগ হয়।',
+      'Before Line 1 (1099-K ভুল বাদ), Lines 1–7 ও Line 9 (8a–8z এর যোগফল) সব Schedule 1 Line 10 হয়ে Form 1040 Line 8-এ যায়।',
     documentToLine: [
       {
-        doc: 'Schedule 1 Part I (Business, Rental, K-1, Unemployment, Gambling W-2G, Debt Cancel, Other)',
-        proSeriesActionEn: 'Flows from Schedule 1, line 10 directly into Form 1040 Line 8',
-        proSeriesActionBn: 'Schedule 1 line 10 থেকে সরাসরি Form 1040 Line 8-এ আসে',
-        form1040Line: 'Line 8',
+        doc: 'Form 1099-K Personal Sales / Errors',
+        proSeriesActionEn: 'Use top entry "Before Line 1" to back out personal-loss items or errors (NOT a business expense)',
+        proSeriesActionBn: 'ভুল বা ব্যক্তিগত লোকসান বাদ দিতে Schedule 1-এর ওপরে ("Before Line 1") ব্যবহার করুন',
+        form1040Line: 'Sch 1 Before Line 1',
+      },
+      {
+        doc: '1099-G (State Refund vs Unemployment)',
+        proSeriesActionEn: 'State refund (Tax Benefit Rule) -> Line 1 (nontaxable if Std Ded) | Unemployment -> Line 7',
+        proSeriesActionBn: 'স্টেট রিফান্ড -> Line 1 (আগের বছর Std Ded নিলে $0) | বেকার ভাতা -> Line 7',
+        form1040Line: 'Sch 1 Line 1 / Line 7',
+      },
+      {
+        doc: '8a (NOL) · 8d (FEIE 2555) · 8s (Medicaid) · 8p (EBL 461)',
+        proSeriesActionEn: '8a, 8d ($132,900 max), and 8s are NEGATIVE (-); 8p Form 461 ($512k MFJ / $256k Other) is POSITIVE (+)',
+        proSeriesActionBn: '8a, 8d ও 8s সবসময় বিয়োগ (-) হয়; আর 8p (Form 461) অতিরিক্ত লস যোগ (+) হয়',
+        form1040Line: 'Sch 1 Lines 8a / 8d / 8p / 8s',
+      },
+      {
+        doc: '8b Gambling · 8c 1099-C · 8j Hobby · 8v Crypto Rewards · 8z Jury/Prizes',
+        proSeriesActionEn: 'All flow into Line 9 -> Line 10 -> Form 1040 Line 8 (Line 2b alimony date NOT summed)',
+        proSeriesActionBn: 'সবগুলো Line 9 হয়ে Line 10 -> Form 1040 Line 8-এ যায় (Line 2b তারিখ যোগ হয় না)',
+        form1040Line: 'Sch 1 Line 10 -> Line 8',
       },
       {
         doc: 'Form 1040 Total Income Check',
@@ -153,8 +182,84 @@ const BUCKETS: BucketTrick[] = [
         form1040Line: 'Line 9',
       },
     ],
-    watchOutEn: 'Line 9 is total income before adjustments.',
-    watchOutBn: 'মনে রাখবেন: Line 9 হলো Adjustments বাদ দেওয়ার আগের Total Income।',
+    watchOutEn: 'Schedule 1 Line 10 flows to Form 1040 Line 8 (Additional Income) — NOT Form 1040 Line 10 (Adjustments)!',
+    watchOutBn: 'মনে রাখবেন: Schedule 1 Line 10 যায় Form 1040 Line 8-এ; আর Schedule 1 Line 26 যায় Form 1040 Line 10-এ!',
+  },
+  {
+    id: 'business-entities',
+    shortLabel: 'Bucket 5 · Business (02)',
+    bucketTitleEn: 'Bucket 5 · Business Entities, Elections & Deadlines (Session 02)',
+    bucketTitleBn: 'ধাপ ৫ · বিজনেস এনটিটি, ইলেকশন ও ডেডলাইন (Session 02)',
+    oneLineTrickEn:
+      'Pass-throughs (1065 & 1120-S) due March 15 + issue K-1. Sole Prop (Sch C) & C-Corp (1120) due April 15. Form 8832 = C-Corp; Form 2553 = S-Corp.',
+    oneLineTrickBn:
+      'Partnership (1065) ও S-Corp (1120-S) ডেডলাইন ১৫ মার্চ; Sole Prop (Sch C) ও C-Corp (1120) ১৫ এপ্রিল। 8832 = C-Corp, 2553 = S-Corp।',
+    documentToLine: [
+      {
+        doc: 'Sole Prop / Single-Member LLC (SMLLC)',
+        proSeriesActionEn: 'Disregarded entity -> Schedule C + Schedule SE (+ QBI Form 8995 20% deduction)',
+        proSeriesActionBn: 'আলাদা কর্পোরেট রিটার্ন নেই -> Schedule C, Schedule SE ও ২০% QBI (Form 8995)',
+        form1040Line: 'Sch C -> Sch 1 Line 3',
+      },
+      {
+        doc: 'Partnership / Multi-Member LLC (Form 1065)',
+        proSeriesActionEn: 'Due March 15 (Ext Sept 15); issues Schedule K-1; partners pay SE tax on active share + guaranteed payments',
+        proSeriesActionBn: 'ডেডলাইন ১৫ মার্চ (এক্সটেনশন ১৫ সেপ্টেম্বর); পার্টনাররা Schedule K-1 পেয়ে Sch E-তে বসান',
+        form1040Line: 'Form 1065 -> K-1 -> Sch E',
+      },
+      {
+        doc: 'S-Corporation (Form 1120-S + Form 2553)',
+        proSeriesActionEn: 'Elect via Form 2553 by Mar 15; owner MUST take W-2 Reasonable Compensation; remaining profit via K-1 (no SE tax)',
+        proSeriesActionBn: 'Form 2553 দিয়ে S-Corp; মালিককে অবশ্যই W-2 বেতন নিতে হবে, বাকি লাভ K-1-এ SE ট্যাক্স মুক্ত',
+        form1040Line: '1120-S -> W-2 + K-1',
+      },
+      {
+        doc: 'C-Corporation (Form 1120 + Form 8832)',
+        proSeriesActionEn: 'Flat 21% corporate tax; double taxation on dividends (1099-DIV); Form 8832 changes default LLC classification',
+        proSeriesActionBn: '২১% ফ্ল্যাট কর্পোরেট ট্যাক্স ও ডিভিডেন্ডে Double Taxation; Form 8832 দিয়ে C-Corp বেছে নেওয়া যায়',
+        form1040Line: 'Form 1120 (Due Apr 15)',
+      },
+    ],
+    watchOutEn: 'Hobby Loss (§183): If no profit motive (3-of-5 profitable years presumption failed), gross income goes to Sch 1 Line 8j with $0 expenses!',
+    watchOutBn: 'টানা লস ও লাভের উদ্দেশ্য না থাকলে IRS ব্যবসাকে Hobby (§183) ধরে নেয়—পুরো আয় ট্যাক্সেবল, কিন্তু $0 খরচ বাদ যায়!',
+  },
+  {
+    id: 'adj-cred-ea',
+    shortLabel: 'Bucket 6 · Line 10, Credits & EA',
+    bucketTitleEn: 'Bucket 6 · Adjustments, Credits, Amendments & EA Part 3',
+    bucketTitleBn: 'ধাপ ৬ · Adjustments, Credits, 1040-X ও EA Part 3',
+    oneLineTrickEn:
+      'Form 4868 extends filing NOT payment. MFS -> MFJ OK in 3 yrs (1040-X), MFJ -> MFS LOCKED after Apr 15. Advocate = Form 2848; View = Form 8821.',
+    oneLineTrickBn:
+      '4868 শুধু ফাইলিং বাড়ায়, পেমেন্ট নয়। MFS->MFJ ৩ বছরে করা যায়, কিন্তু MFJ->MFS বন্ধ। IRS-এ কথা বলতে Form 2848; তথ্য দেখতে 8821।',
+    documentToLine: [
+      {
+        doc: 'Adjustments (Student Loan 1098-E, HSA 8889, Trad IRA)',
+        proSeriesActionEn: 'Schedule 1 Part II (Line 26) -> Form 1040 Line 10 (reduces Total Income to AGI); MFS = $0 Student Loan',
+        proSeriesActionBn: 'Schedule 1 Line 26 -> Form 1040 Line 10 (AGI কমায়); MFS হলে Student Loan $0',
+        form1040Line: 'Sch 1 Line 26 -> Line 10',
+      },
+      {
+        doc: 'Credits (CTC, ODC, 2441, EITC, AOTC 8863)',
+        proSeriesActionEn: '2441 (<13) | CTC ($2,200, <=16, SSN) | ODC ($500, 17+/ITIN) | EITC (SSN all, inv <=$12.2k) | MFS bans 8863',
+        proSeriesActionBn: '2441 (<১৩) | CTC ($2,200, <=১৬, SSN) | ODC ($500, ITIN) | EITC (সবার SSN) | MFS-এ 8863 বন্ধ',
+        form1040Line: 'Lines 19, 27–31 + Sch 3',
+      },
+      {
+        doc: 'Amendments, Safe Harbor & FBAR',
+        proSeriesActionEn: 'Form 1040-X (3 yrs) | Form 2210 110% Safe Harbor (>$150k / >$75k MFS) | FBAR FinCEN 114 (>$10k agg)',
+        proSeriesActionBn: '1040-X (৩ বছর) | 2210 ১১০% (>$150k / >$75k MFS) | FBAR বিদেশি সব অ্যাকাউন্ট মিলে >$10k',
+        form1040Line: '1040-X / 2210 / FinCEN 114',
+      },
+      {
+        doc: 'EA Part 3 (2848, 8821, 9465, 656, 843, 911, CP2000)',
+        proSeriesActionEn: '2848 POA (EA/CPA/Attorney unlimited) | 9465 Payment Plan | 656 OIC | 843 Penalty Abate | 911 TAS | CP2000 (30d)',
+        proSeriesActionBn: '2848 POA | 9465 কিস্তি | 656 OIC ছাড় | 843 জরিমানা মওকুফ | 911 TAS | CP2000 ৩০ দিনে উত্তর',
+        form1040Line: 'EA Part 3 Practice',
+      },
+    ],
+    watchOutEn: 'Form 8867 Due Diligence penalty ($635+ each) stacks separately per failed HOH, EITC, CTC/ACTC/ODC, and AOTC on the same return!',
+    watchOutBn: 'একই রিটার্নে HOH, EITC, CTC ও AOTC ভুল হলে Form 8867-এর প্রতিটির জন্য আলাদাভাবে $635+ জরিমানা যোগ হয়!',
   },
 ];
 
@@ -183,26 +288,120 @@ const NUMBER_HOOKS = [
   { line: 'Line 9', hook: '9 = Final Total', meaning: 'Total income = 1z + 2b + 3b + 4b + 5b + 6b + 7a + 8' },
 ];
 
+const SCH1_LINE8_HOOKS = [
+  { line: 'Before 1', sign: '±', hook: '1099-K Personal / Error', meaning: 'Remove erroneous or personal-loss 1099-K (not a business expense)' },
+  { line: 'Line 1 / 7', sign: '+', hook: '1099-G Pair', meaning: 'Line 1 = State tax refund (Tax Benefit Rule) | Line 7 = Unemployment' },
+  { line: 'Line 8a', sign: '(-)', hook: 'NOL (80% Cap)', meaning: 'Post-2017 Net Operating Loss deduction (always NEGATIVE)' },
+  { line: 'Line 8b', sign: '+', hook: 'b = Bet (W-2G)', meaning: 'Gross gambling winnings (2026 Sch A losses capped at 90%)' },
+  { line: 'Line 8c', sign: '+', hook: 'c = Canceled Debt', meaning: '1099-C canceled debt (check Form 982 insolvency/bankruptcy)' },
+  { line: 'Line 8d', sign: '(-)', hook: 'd = Desh-Bidesh (2555)', meaning: 'Foreign Earned Income Exclusion up to $132,900 (NEGATIVE; SE still applies)' },
+  { line: 'Line 8j', sign: '+', hook: 'j = Joy / Hobby (§183)', meaning: 'Hobby income reported gross ($0 deductible business expenses)' },
+  { line: 'Line 8k', sign: '+', hook: 'k = Stock Options', meaning: 'Nonqualified stock option exercise income' },
+  { line: 'Line 8o', sign: '+', hook: 'NCTI (old GILTI)', meaning: 'Section 951A(a) Net CFC Tested Income (QBAI removed in 2026)' },
+  { line: 'Line 8p', sign: '(+)', hook: 'p = Plus Back (461)', meaning: 'Excess Business Loss add-back: $512k MFJ / $256k Other (POSITIVE)' },
+  { line: 'Line 8s', sign: '(-)', hook: 's = Subtract Medicaid', meaning: 'Nontaxable Medicaid waiver back-out from Line 1d (NEGATIVE)' },
+  { line: 'Line 8v', sign: '+', hook: 'v = Virtual Rewards', meaning: 'Crypto staking, mining & airdrop rewards (sales -> Form 8949)' },
+  { line: 'Line 8z', sign: '+', hook: 'z = Jury / Prizes', meaning: 'Other taxable income (Jury duty, sweepstakes, prizes) -> sums to Line 9' },
+];
+
 export default function TricksView({ showBengali }: TricksViewProps) {
   const [activeBucketId, setActiveBucketId] = useState<string>('work');
+  const [searchQuery, setSearchQuery] = useState<string>('');
+
+  const q = searchQuery.trim().toLowerCase();
 
   const activeBucket = BUCKETS.find((b) => b.id === activeBucketId) || BUCKETS[0];
 
+  const filteredLetterHooks = useMemo(
+    () =>
+      !q
+        ? LETTER_HOOKS
+        : LETTER_HOOKS.filter(
+            (i) =>
+              i.line.toLowerCase().includes(q) ||
+              i.hook.toLowerCase().includes(q) ||
+              i.meaning.toLowerCase().includes(q)
+          ),
+    [q]
+  );
+
+  const filteredNumberHooks = useMemo(
+    () =>
+      !q
+        ? NUMBER_HOOKS
+        : NUMBER_HOOKS.filter(
+            (i) =>
+              i.line.toLowerCase().includes(q) ||
+              i.hook.toLowerCase().includes(q) ||
+              i.meaning.toLowerCase().includes(q)
+          ),
+    [q]
+  );
+
+  const filteredSch1Hooks = useMemo(
+    () =>
+      !q
+        ? SCH1_LINE8_HOOKS
+        : SCH1_LINE8_HOOKS.filter(
+            (i) =>
+              i.line.toLowerCase().includes(q) ||
+              i.hook.toLowerCase().includes(q) ||
+              i.meaning.toLowerCase().includes(q)
+          ),
+    [q]
+  );
+
+  const matchingBuckets = useMemo(() => {
+    if (!q) return BUCKETS;
+    return BUCKETS.filter(
+      (b) =>
+        b.bucketTitleEn.toLowerCase().includes(q) ||
+        b.oneLineTrickEn.toLowerCase().includes(q) ||
+        b.watchOutEn.toLowerCase().includes(q) ||
+        b.documentToLine.some(
+          (r) =>
+            r.doc.toLowerCase().includes(q) ||
+            r.proSeriesActionEn.toLowerCase().includes(q) ||
+            r.form1040Line.toLowerCase().includes(q)
+        )
+    );
+  }, [q]);
+
+  const displayedBucket =
+    matchingBuckets.find((b) => b.id === activeBucket.id) || matchingBuckets[0] || activeBucket;
+
   return (
     <div className="space-y-6">
-      <div className="space-y-1.5 border-b border-slate-200 pb-6">
-        <p className="text-xs font-medium tracking-wide text-slate-500">
-          ProSeries Workflow · Visual &amp; Document Memory System
-        </p>
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl text-balance">
-          Line Meaning Hooks &amp; 4-Bucket Tricks (Sessions 04, 05, Schedule 1 &amp; Payroll)
-        </h1>
-        {showBengali && (
-          <p className="max-w-3xl text-sm leading-relaxed text-slate-600">
-            প্রতিটি লাইন নম্বর (যেমন 1e বা Line 6) দেখলেই যেন মনে পড়ে এর ভেতরে কী থাকে—তার জন্য অক্ষর ও
-            সংখ্যার সহজ সংযোগ এবং কাগজ দেখে ফর্ম চেনার উপায়।
+      <div className="flex flex-col gap-4 border-b border-slate-200 pb-6 lg:flex-row lg:items-end lg:justify-between">
+        <div className="space-y-1.5">
+          <p className="text-xs font-medium tracking-wide text-slate-500">
+            ProSeries Workflow · Complete Memory Hooks &amp; 6-Bucket System (Sessions 01–05, Schedule 1, Payroll &amp; Form 1040)
           </p>
-        )}
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl text-balance">
+            Master Memory Hooks, Line Routing &amp; Trap Playbook
+          </h1>
+          {showBengali && (
+            <p className="max-w-3xl text-sm leading-relaxed text-slate-600">
+              প্রতিটি লাইন নম্বর, Schedule 1-এর (-) বনাম (+) চিহ্ন, বিজনেস এনটিটি, পেরোল কোড ও EA Part 3 নিয়ম
+              এক নজরে মনে রাখার সম্পূর্ণ সিস্টেম।
+            </p>
+          )}
+        </div>
+
+        <div className="relative w-full lg:w-72 shrink-0">
+          <Search
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+            aria-hidden="true"
+          />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Filter hooks, lines, forms (e.g. 8d, TT, 8332)..."
+            aria-label="Filter tricks and memory hooks"
+            className="w-full rounded-lg border border-slate-200 bg-white py-2 pl-9 pr-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-600/20"
+          />
+        </div>
       </div>
 
       {/* Letter & Number Hooks Grid */}
@@ -218,30 +417,34 @@ export default function TricksView({ showBengali }: TricksViewProps) {
               </p>
             )}
           </div>
-          <div className="overflow-x-auto rounded-lg border border-slate-200">
-            <table className="w-full text-left text-xs">
-              <thead className="border-b border-slate-200 bg-slate-50 font-semibold text-slate-600">
-                <tr>
-                  <th className="px-3 py-2">Line</th>
-                  <th className="px-3 py-2">Memory Hook</th>
-                  <th className="px-3 py-2">Sheet Meaning</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-200">
-                {LETTER_HOOKS.map((item) => (
-                  <tr key={item.line}>
-                    <td className="px-3 py-2 font-mono-tabular font-semibold text-sky-700 whitespace-nowrap">
-                      {item.line}
-                    </td>
-                    <td className="px-3 py-2 font-medium text-slate-900 whitespace-nowrap">
-                      {item.hook}
-                    </td>
-                    <td className="px-3 py-2 text-slate-600">{item.meaning}</td>
+          {filteredLetterHooks.length === 0 ? (
+            <p className="text-xs text-slate-500 py-3">No Line 1a–1z hooks match &ldquo;{searchQuery}&rdquo;.</p>
+          ) : (
+            <div className="overflow-x-auto rounded-lg border border-slate-200">
+              <table className="w-full text-left text-xs">
+                <thead className="border-b border-slate-200 bg-slate-50 font-semibold text-slate-600">
+                  <tr>
+                    <th className="px-3 py-2">Line</th>
+                    <th className="px-3 py-2">Memory Hook</th>
+                    <th className="px-3 py-2">Sheet Meaning</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-slate-200">
+                  {filteredLetterHooks.map((item) => (
+                    <tr key={item.line} className="hover:bg-slate-50/70">
+                      <td className="px-3 py-2 font-mono-tabular font-semibold text-sky-700 whitespace-nowrap">
+                        {item.line}
+                      </td>
+                      <td className="px-3 py-2 font-medium text-slate-900 whitespace-nowrap">
+                        {item.hook}
+                      </td>
+                      <td className="px-3 py-2 text-slate-600">{item.meaning}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
 
         <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-3">
@@ -255,37 +458,112 @@ export default function TricksView({ showBengali }: TricksViewProps) {
               </p>
             )}
           </div>
+          {filteredNumberHooks.length === 0 ? (
+            <p className="text-xs text-slate-500 py-3">No Lines 1–9 hooks match &ldquo;{searchQuery}&rdquo;.</p>
+          ) : (
+            <div className="overflow-x-auto rounded-lg border border-slate-200">
+              <table className="w-full text-left text-xs">
+                <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
+                  <tr>
+                    <th className="px-3 py-2">Line</th>
+                    <th className="px-3 py-2">Memory Hook</th>
+                    <th className="px-3 py-2">Sheet Meaning</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-200">
+                  {filteredNumberHooks.map((item) => (
+                    <tr key={item.line} className="hover:bg-slate-50/70">
+                      <td className="px-3 py-2 font-mono-tabular font-semibold text-sky-700 whitespace-nowrap">
+                        {item.line}
+                      </td>
+                      <td className="px-3 py-2 font-medium text-slate-900 whitespace-nowrap">
+                        {item.hook}
+                      </td>
+                      <td className="px-3 py-2 text-slate-600">{item.meaning}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* NEW: Schedule 1 Part I (Before Line 1 & Lines 8a–8z) Complete Hook & Sign Table */}
+      <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-base font-semibold text-slate-900">
+              Tricky Line 8 Decoder: Schedule 1 Part I Sign &amp; Code Hooks (Before Line 1 &amp; 8a–8z)
+            </h2>
+            {showBengali && (
+              <p className="text-xs text-slate-500">
+                Schedule 1 Part I-এর কোন লাইন বিয়োগ (-) হয় (8a, 8d, 8s), কোনটি যোগ (+) হয় (8p) ও কোনটিতে কী বসে—এক নজরে।
+              </p>
+            )}
+          </div>
+          {q && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-slate-200 px-3 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap shrink-0"
+            >
+              <RotateCcw className="h-3 w-3" aria-hidden="true" />
+              Clear Search
+            </button>
+          )}
+        </div>
+
+        {filteredSch1Hooks.length === 0 ? (
+          <p className="text-xs text-slate-500 py-3">No Schedule 1 hooks match &ldquo;{searchQuery}&rdquo;.</p>
+        ) : (
           <div className="overflow-x-auto rounded-lg border border-slate-200">
             <table className="w-full text-left text-xs">
               <thead className="border-b border-slate-200 bg-slate-50 font-semibold text-slate-600">
                 <tr>
-                  <th className="px-3 py-2">Line</th>
+                  <th className="px-3 py-2">Schedule 1 Line</th>
+                  <th className="px-3 py-2">Sign</th>
                   <th className="px-3 py-2">Memory Hook</th>
-                  <th className="px-3 py-2">Sheet Meaning</th>
+                  <th className="px-3 py-2">Exact 2026 Rule</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200">
-                {NUMBER_HOOKS.map((item) => (
-                  <tr key={item.line}>
-                    <td className="px-3 py-2 font-mono-tabular font-semibold text-sky-700 whitespace-nowrap">
-                      {item.line}
-                    </td>
-                    <td className="px-3 py-2 font-medium text-slate-900 whitespace-nowrap">
-                      {item.hook}
-                    </td>
-                    <td className="px-3 py-2 text-slate-600">{item.meaning}</td>
-                  </tr>
-                ))}
+                {filteredSch1Hooks.map((item) => {
+                  const isNeg = item.sign === '(-)';
+                  const isAddBack = item.sign === '(+)';
+                  return (
+                    <tr key={item.line} className="hover:bg-slate-50/70">
+                      <td className="px-3 py-2 font-mono-tabular font-semibold text-sky-700 whitespace-nowrap">
+                        {item.line}
+                      </td>
+                      <td
+                        className={`px-3 py-2 font-mono-tabular font-semibold whitespace-nowrap ${
+                          isNeg
+                            ? 'text-rose-700'
+                            : isAddBack
+                            ? 'text-amber-700'
+                            : 'text-slate-700'
+                        }`}
+                      >
+                        {item.sign}
+                      </td>
+                      <td className="px-3 py-2 font-medium text-slate-900 whitespace-nowrap">
+                        {item.hook}
+                      </td>
+                      <td className="px-3 py-2 text-slate-600">{item.meaning}</td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
-        </div>
+        )}
       </div>
 
-      {/* 4 Bucket Tabs */}
+      {/* 6 Bucket Tabs */}
       <div className="flex flex-wrap gap-1.5 rounded-xl border border-slate-200 bg-white p-1.5">
-        {BUCKETS.map((b, i) => {
-          const isActive = b.id === activeBucket.id;
+        {matchingBuckets.map((b) => {
+          const isActive = b.id === displayedBucket.id;
           return (
             <button
               key={b.id}
@@ -297,7 +575,7 @@ export default function TricksView({ showBengali }: TricksViewProps) {
                   : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
               }`}
             >
-              Bucket {i + 1}
+              {b.shortLabel}
             </button>
           );
         })}
@@ -306,15 +584,15 @@ export default function TricksView({ showBengali }: TricksViewProps) {
       {/* Active Bucket Card */}
       <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-5">
         <div className="space-y-1.5 border-b border-slate-100 pb-4">
-          <h2 className="text-xl font-semibold text-slate-900">{activeBucket.bucketTitleEn}</h2>
+          <h2 className="text-xl font-semibold text-slate-900">{displayedBucket.bucketTitleEn}</h2>
           {showBengali && (
-            <p className="text-sm font-medium text-sky-700">{activeBucket.bucketTitleBn}</p>
+            <p className="text-sm font-medium text-sky-700">{displayedBucket.bucketTitleBn}</p>
           )}
           <div className="mt-2 rounded-lg border border-sky-200 bg-sky-50/70 p-3.5 space-y-1">
             <p className="text-xs font-semibold text-sky-900">One-Line Memory Rule</p>
-            <p className="text-sm font-medium text-slate-900">{activeBucket.oneLineTrickEn}</p>
+            <p className="text-sm font-medium text-slate-900">{displayedBucket.oneLineTrickEn}</p>
             {showBengali && (
-              <p className="text-sm text-slate-700">{activeBucket.oneLineTrickBn}</p>
+              <p className="text-sm text-slate-700">{displayedBucket.oneLineTrickBn}</p>
             )}
           </div>
         </div>
@@ -325,13 +603,13 @@ export default function TricksView({ showBengali }: TricksViewProps) {
             <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
               <tr>
                 <th className="px-4 py-3">Document / Situation</th>
-                <th className="px-4 py-3">ProSeries Action (Per Sheet)</th>
-                <th className="px-4 py-3">1040 Destination</th>
+                <th className="px-4 py-3">Workflow Action</th>
+                <th className="px-4 py-3">Destination</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200">
-              {activeBucket.documentToLine.map((row, idx) => (
-                <tr key={idx}>
+              {displayedBucket.documentToLine.map((row, idx) => (
+                <tr key={idx} className="hover:bg-slate-50/60">
                   <td className="px-4 py-3 font-medium text-slate-900">
                     <span className="inline-flex items-center gap-2">
                       <FileText className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
@@ -359,140 +637,114 @@ export default function TricksView({ showBengali }: TricksViewProps) {
         <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-4 flex items-start gap-3">
           <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" aria-hidden="true" />
           <div className="space-y-1">
-            <p className="text-xs font-semibold text-amber-900">ProSeries Review Trap</p>
-            <p className="text-sm font-medium text-slate-900">{activeBucket.watchOutEn}</p>
+            <p className="text-xs font-semibold text-amber-900">Critical Review Trap</p>
+            <p className="text-sm font-medium text-slate-900">{displayedBucket.watchOutEn}</p>
             {showBengali && (
-              <p className="text-sm text-slate-700">{activeBucket.watchOutBn}</p>
+              <p className="text-sm text-slate-700">{displayedBucket.watchOutBn}</p>
             )}
           </div>
         </div>
       </div>
 
-      {/* Session 04 4-Second Recall Strip */}
-      <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-4">
-        <div className="flex items-center gap-2">
+      {/* Golden Rapid-Recall Playbook Grid (All Key Traps Across All Sessions) */}
+      <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-5">
+        <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
           <CheckCircle2 className="h-4 w-4 text-emerald-700" aria-hidden="true" />
           <h2 className="text-base font-semibold text-slate-900">
-            Session 04 · 4-Second Client Setup Tricks
-          </h2>
-        </div>
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <div className="rounded-lg border border-slate-200 bg-slate-50/60 p-4 space-y-1">
-            <p className="text-xs font-semibold text-slate-900">
-              Forms &amp; IDs (Topics 1 &amp; 7)
-            </p>
-            <p className="text-xs leading-relaxed text-slate-700">
-              Citizen/Resident → <strong>1040</strong> (65+ optional <strong>1040-SR</strong>) ·
-              Nonresident → <strong>1040-NR</strong> · Fix error → <strong>1040-X</strong> ·
-              Estate after death → <strong>1041</strong>
-            </p>
-            {showBengali && (
-              <p className="text-xs text-slate-500">
-                IDs: নাগরিক SSN (SSA) · SSN-হীন ITIN (W-7) · দত্তক ATIN (W-7A) · প্রিপেয়ার PTIN
-              </p>
-            )}
-          </div>
-
-          <div className="rounded-lg border border-slate-200 bg-slate-50/60 p-4 space-y-1">
-            <p className="text-xs font-semibold text-slate-900">
-              2026 Standard Deduction &amp; Credits (Topics 8 &amp; 9)
-            </p>
-            <p className="font-mono-tabular text-xs leading-relaxed text-slate-700">
-              Single/MFS: <strong>$16,100</strong> · MFJ/QSS (2x): <strong>$32,200</strong> ·
-              HOH (middle): <strong>$24,150</strong>
-            </p>
-            {showBengali && (
-              <p className="text-xs text-slate-500">
-                Child (&lt;17, SSN, no income cap) → CTC up to $2,200 · Relative (income &lt;$5,300) → ODC up to $500
-              </p>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* Schedule 1 Part I ProSeries Tricks & Negative-Sign Hooks */}
-      <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-4">
-        <div className="flex items-center gap-2">
-          <CheckCircle2 className="h-4 w-4 text-sky-700" aria-hidden="true" />
-          <h2 className="text-base font-semibold text-slate-900">
-            Schedule 1 Part I · 2026 High-Frequency Hooks &amp; 3 Negative Lines
+            4-Second Rapid Recall Strips (All High-Frequency Exam Traps)
           </h2>
         </div>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div className="rounded-lg border border-slate-200 bg-slate-50/60 p-4 space-y-1.5">
             <p className="text-xs font-semibold text-slate-900">
-              3 Negative (-) Lines in 8a–8z (Don’t Flip Signs!)
-            </p>
-            <p className="font-mono-tabular text-xs leading-relaxed text-slate-700">
-              <strong>8a</strong> NOL (80% post-2017 limit) · <strong>8d</strong> FEIE Form 2555
-              (2026 max $132,900) · <strong>8s</strong> Nontaxable Medicaid Waiver back-out
-            </p>
-            {showBengali && (
-              <p className="text-xs text-slate-500">
-                ৮০% NOL (8a), বিদেশি আয় ছাড় (8d) এবং Medicaid waiver বাদ (8s)—এই তিনটি সবসময় (-) হয়;
-                আর <strong>8p</strong> Form 461 ($256k / $512k MFJ) (+) হিসেবে Add back হয়!
-              </p>
-            )}
-          </div>
-
-          <div className="rounded-lg border border-slate-200 bg-slate-50/60 p-4 space-y-1.5">
-            <p className="text-xs font-semibold text-slate-900">
-              Schedule 1 → Form 1040 Line 8 Quick Trap Check
+              1. Forms, TINs &amp; Amendments (Session 04 &amp; 1040-X)
             </p>
             <p className="text-xs leading-relaxed text-slate-700">
-              <strong>1099-K</strong> errors/personal-loss → Top area (not Sch C) ·{' '}
-              <strong>1099-NEC</strong> $2,000 threshold (report even &lt;$2k on Sch C) ·{' '}
-              <strong>8b</strong> Gross gambling (2026 Sch A 90% loss limit) ·{' '}
-              <strong>8v</strong> Crypto rewards only (sales → 8949/Sch D)
+              Citizen/Resident → <strong>1040</strong> (65+ <strong>1040-SR</strong>) · NRA → <strong>1040-NR</strong> ·
+              Estate → <strong>1041</strong> · MFS → MFJ OK in 3 yrs (<strong>1040-X</strong>),{' '}
+              <strong>MFJ → MFS LOCKED</strong> after Apr 15 · <strong>4868</strong> extends filing only!
             </p>
             {showBengali && (
               <p className="text-xs text-slate-500">
-                মনে রাখবেন: Schedule 1 Line 10 = Line 1 + 2a + 3..7 + 9 (Line 2b তারিখ যোগ হয় না) →
-                সরাসরি Form 1040 Line 8-এ যায়।
-              </p>
-            )}
-          </div>
-        </div>
-      </div>
-      {/* Payroll 2026 Quick Memory Hooks */}
-      <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-4">
-        <div className="flex items-center gap-2">
-          <CheckCircle2 className="h-4 w-4 text-sky-700" aria-hidden="true" />
-          <h2 className="text-base font-semibold text-slate-900">
-            Payroll &amp; Payroll Tax 2026 · Quick Memory Hooks
-          </h2>
-        </div>
-
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <div className="rounded-lg border border-slate-200 bg-slate-50/60 p-4 space-y-1.5">
-            <p className="text-xs font-semibold text-slate-900">
-              2026 W-2 OBBBA Codes &amp; 401(k) vs. Sec. 125 Trap
-            </p>
-            <p className="font-mono-tabular text-xs leading-relaxed text-slate-700">
-              <strong>TT</strong> = Two-halves (extra 0.5× OT only) · <strong>TP</strong> = Tips ·{' '}
-              <strong>14b</strong> = Tipped Occ Code · <strong>TA</strong> = Trump Acct ($2,500)
-            </p>
-            {showBengali && (
-              <p className="text-xs text-slate-500">
-                মনে রাখুন: Traditional 401(k) শুধু FIT কমায় (FICA নয়); কিন্তু Section 125 হেলথ প্রিমিয়াম
-                FIT + FICA উভয়ই কমায়!
+                IDs: SSN (SSA) · ITIN (W-7, ৩ বছর না ব্যবহারে বাতিল) · ATIN (W-7A) · PTIN (বার্ষিক রিনিউ)।
               </p>
             )}
           </div>
 
           <div className="rounded-lg border border-slate-200 bg-slate-50/60 p-4 space-y-1.5">
             <p className="text-xs font-semibold text-slate-900">
-              941 vs. 940, Lookback &amp; 2% / 5% / 10% Penalties
+              2. MFS Split Time Traps: 6-Month vs. 12-Month Rule
             </p>
             <p className="text-xs leading-relaxed text-slate-700">
-              <strong>941</strong> = Quarterly FIT/FICA · <strong>940</strong> = Annual FUTA ($7k / $42) ·{' '}
-              <strong>W-3</strong> = W-2 Summary to SSA · Missing W-4 → <strong>Single</strong>
+              <strong>Last 6 Months Apart:</strong> HOH (§7703(b)) &amp; EITC allowed ·{' '}
+              <strong>Lived Together ANY Day (12-Mo Rule):</strong> Rental $25k Loss = <strong>$0</strong> (8582) ·
+              Social Security Base = <strong>$0</strong> · IRA Limit = <strong>$0–$10k</strong> · Safe Harbor 110% at{' '}
+              <strong>&gt;$75k</strong>!
             </p>
             {showBengali && (
               <p className="text-xs text-slate-500">
-                Lookback ≤$50k Monthly (১৫ তারিখ), &gt;$50k Semiweekly (বুধ/শুক্র), $100k+ Next-day; আর দেরিতে
-                জরিমানা ১–৫ দিনে ২%, ৬–১৫ দিনে ৫%, ১৬+ দিনে ১০%।
+                একই ছাদের নিচে আলাদা রুমে থাকলে "lived apart" হয় না; আর CA/TX সহ ৯টি Community State-এ ৫০/৫০ ভাগ (8958)।
+              </p>
+            )}
+          </div>
+
+          <div className="rounded-lg border border-slate-200 bg-slate-50/60 p-4 space-y-1.5">
+            <p className="text-xs font-semibold text-slate-900">
+              3. 2026 Standard Deduction, 65+/Blind &amp; Credits Cutoffs
+            </p>
+            <p className="font-mono-tabular text-xs leading-relaxed text-slate-700">
+              Std Ded: <strong>$16,100</strong> / <strong>$24,150</strong> / <strong>$32,200</strong> (+<strong>$2,050</strong> Single/HOH, +<strong>$1,650</strong> Married) ·
+              Child Care (2441) <strong>&lt;13</strong> · CTC <strong>$2,200</strong> (&le;16, SSN) · ODC <strong>$500</strong> (17+/ITIN)
+            </p>
+            {showBengali && (
+              <p className="text-xs text-slate-500">
+                ডিপেন্ডেন্ট হলে Std Ded = max($1,350 বা Earned+$450); EITC-তে সবার SSN ও বিনিয়োগ আয় ~$12,200-এর কম লাগে।
+              </p>
+            )}
+          </div>
+
+          <div className="rounded-lg border border-slate-200 bg-slate-50/60 p-4 space-y-1.5">
+            <p className="text-xs font-semibold text-slate-900">
+              4. Schedule 1 Negative Lines &amp; Non-Summed Lines
+            </p>
+            <p className="font-mono-tabular text-xs leading-relaxed text-slate-700">
+              <strong>8a</strong> NOL (80%) · <strong>8d</strong> FEIE Form 2555 ($132,900) ·{' '}
+              <strong>8s</strong> Medicaid Waiver → Always <strong>(-)</strong> · <strong>8p</strong> Form 461 ($512k/$256k) → <strong>(+)</strong>
+            </p>
+            {showBengali && (
+              <p className="text-xs text-slate-500">
+                1040 Line 9-এ 1i, 2a, 3a, 4a, 5a, 6a যোগ হয় না; Sch 1 Line 10 → 1040 Line 8 এবং Sch 1 Line 26 → 1040 Line 10।
+              </p>
+            )}
+          </div>
+
+          <div className="rounded-lg border border-slate-200 bg-slate-50/60 p-4 space-y-1.5">
+            <p className="text-xs font-semibold text-slate-900">
+              5. Payroll 2026: OBBBA Codes, Sec. 125 &amp; EFTPS Penalties
+            </p>
+            <p className="font-mono-tabular text-xs leading-relaxed text-slate-700">
+              <strong>TT</strong> = 0.5× OT half only · <strong>TP</strong> = Tips · <strong>14b</strong> = Occ ·{' '}
+              <strong>TA</strong> = $2,500 · <strong>401(k)</strong> lowers FIT only · <strong>Sec 125</strong> lowers FIT+FICA
+            </p>
+            {showBengali && (
+              <p className="text-xs text-slate-500">
+                Lookback ≤$50k Monthly (১৫ তারিখ), &gt;$50k Semiweekly, $100k+ Next-day; জরিমানা ২% (১–৫d), ৫% (৬–১৫d), ১০% (১৬+d)।
+              </p>
+            )}
+          </div>
+
+          <div className="rounded-lg border border-slate-200 bg-slate-50/60 p-4 space-y-1.5">
+            <p className="text-xs font-semibold text-slate-900">
+              6. EA Part 3, Due Diligence (8867) &amp; FBAR Traps
+            </p>
+            <p className="text-xs leading-relaxed text-slate-700">
+              <strong>2848</strong> POA vs <strong>8821</strong> Info · <strong>9465</strong> Installment vs <strong>656</strong> OIC vs <strong>CNC</strong> ·{' '}
+              <strong>8867</strong> $635+ stacked/credit · <strong>FBAR</strong> &gt;$10k aggregate foreign balance
+            </p>
+            {showBengali && (
+              <p className="text-xs text-slate-500">
+                AFSP সীমিত শুধু নিজের তৈরি রিটার্নের অডিটে; CP2000-এর উত্তর ৩০ দিনে দিন; বিদেশি সব অ্যাকাউন্ট মিলে $10k হলেই FBAR।
               </p>
             )}
           </div>
