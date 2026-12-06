@@ -15,6 +15,7 @@ import {
 import { SESSION_04_TOPICS } from '../data/session04Data';
 import { SESSION_05_SECTIONS } from '../data/session05Data';
 import { SESSIONS_01_02_03_TOPICS } from '../data/sessions010203Data';
+import { ALL_14_SCHEDULES } from '../data/allSchedulesData';
 import {
   AUDIT_CORRECTIONS,
   CRITICAL_CASES,
@@ -556,6 +557,56 @@ function buildKnowledgeCards(): KnowledgeCard[] {
         t.keyTakeawayEn,
         ...t.refs,
         t.table ? `${t.table.titleEn} ${t.table.rows.flat().join(' ')}` : '',
+      ]
+        .join(' | ')
+        .toLowerCase(),
+    });
+  }
+
+  // 7. All 14 IRS Schedules Master Reference
+  for (const s of ALL_14_SCHEDULES) {
+    const partFactsEn = s.keyPartsAndLines.map(
+      (row) => `${row.partOrLine} (${row.titleEn}): ${row.roleEn}`
+    );
+    const partFactsBn = s.keyPartsAndLines.map(
+      (row) => `${row.partOrLine} (${row.titleEn}): ${row.roleBn}`
+    );
+    const termFactsEn = s.termNotes.map((t) => `${t.term}: ${t.meaningEn}`);
+    const termFactsBn = s.termNotes.map((t) => `${t.term}: ${t.meaningBn}`);
+
+    cards.push({
+      id: `all-sch-${s.id}`,
+      session: 'Form 1040 & IRS',
+      refLabel: `IRS ${s.code} (${s.primary1040Target})`,
+      titleEn: `${s.code} — ${s.officialTitleEn}`,
+      titleBn: `${s.code} — ${s.titleBn}`,
+      ruleEn: s.purposeEn,
+      ruleBn: s.purposeBn,
+      extraFactsEn: [...s.whenRequiredEn, ...partFactsEn, ...termFactsEn],
+      extraFactsBn: [...s.whenRequiredBn, ...partFactsBn, ...termFactsBn],
+      exampleEn: `${s.workedCase.scenarioEn} ${s.workedCase.mathStepsEn.join(' ')} (${s.workedCase.finalPlacementEn})`,
+      exampleBn: `${s.workedCase.scenarioBn} ${s.workedCase.mathStepsBn.join(' ')} (${s.workedCase.finalPlacementBn})`,
+      reviewEn: s.commonTrapsEn.join(' | '),
+      reviewBn: s.commonTrapsBn.join(' | '),
+      softwareTipEn: `Flow check for ${s.code}: ${s.shortRoleEn}. Verify source docs: ${s.sourceDocuments.map((d) => d.doc).join(', ')}.`,
+      softwareTipBn: `${s.code} ফ্লো যাচাই: ${s.shortRoleEn}। মূল ডকুমেন্ট: ${s.sourceDocuments.map((d) => d.doc).join(', ')}।`,
+      searchBlob: [
+        s.code,
+        s.groupLabelEn,
+        s.officialTitleEn,
+        s.shortRoleEn,
+        s.ircAuthority,
+        s.primary1040Target,
+        s.purposeEn,
+        ...s.whenRequiredEn,
+        ...partFactsEn,
+        ...s.flowsFrom.map((f) => `${f.label} ${f.exactLine} ${f.detailEn}`),
+        ...s.flowsInto.map((f) => `${f.label} ${f.exactLine} ${f.detailEn}`),
+        ...s.sourceDocuments.map((d) => `${d.doc} ${d.useEn}`),
+        s.workedCase.titleEn,
+        s.workedCase.scenarioEn,
+        ...s.commonTrapsEn,
+        ...termFactsEn,
       ]
         .join(' | ')
         .toLowerCase(),

@@ -12,6 +12,7 @@ import TricksAndTablesView from './components/TricksAndTablesView';
 import Schedule1Part1View from './components/Schedule1Part1View';
 import PayrollView from './components/PayrollView';
 import Sessions010203View from './components/Sessions010203View';
+import AllSchedulesView from './components/AllSchedulesView';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { OfflineIndicator } from './components/OfflineIndicator';
 
@@ -21,6 +22,7 @@ type ActiveTab =
   | 'session-04'
   | 'session-05'
   | 'schedule-1'
+  | 'schedules-hub'
   | 'payroll'
   | 'income-flow'
   | 'tricks-tables';
@@ -35,6 +37,7 @@ export default function App() {
     { id: 'session-04', label: 'Session 04' },
     { id: 'session-05', label: 'Session 05' },
     { id: 'schedule-1', label: 'Schedule 1' },
+    { id: 'schedules-hub', label: '14 Schedules' },
     { id: 'payroll', label: 'Payroll 2026' },
     { id: 'income-flow', label: 'Line 9 Flow' },
     { id: 'tricks-tables', label: 'Tricks & Tables' },
@@ -56,7 +59,7 @@ export default function App() {
             Form 1040 · Tax Year 2026
           </a>
 
-          <nav aria-label="Primary Navigation" className="hidden lg:flex items-center gap-3 xl:gap-5">
+          <nav aria-label="Primary Navigation" className="hidden lg:flex items-center gap-2.5 xl:gap-4">
             {navItems.map((item) => {
               const isActive = activeTab === item.id;
               return (
@@ -113,6 +116,7 @@ export default function App() {
         {activeTab === 'sessions-01-03' && <Sessions010203View showBengali={showBengali} />}
         {activeTab === 'session-05' && <Session05View showBengali={showBengali} />}
         {activeTab === 'schedule-1' && <Schedule1Part1View showBengali={showBengali} />}
+        {activeTab === 'schedules-hub' && <AllSchedulesView showBengali={showBengali} />}
         {activeTab === 'session-04' && <Session04View showBengali={showBengali} />}
         {activeTab === 'payroll' && <PayrollView showBengali={showBengali} />}
         {activeTab === 'income-flow' && <IncomeFlowView showBengali={showBengali} />}
@@ -122,7 +126,7 @@ export default function App() {
       <footer className="border-t border-slate-200 bg-white py-5">
         <div className="mx-auto flex max-w-[1280px] flex-col gap-1 px-4 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <span>U.S. Individual Taxation, Business Tax, EA Part 3 &amp; Payroll (2026)</span>
-          <span>Prepared from Sessions 01–05, Schedule 1 (Parts I &amp; II), Payroll 2026 &amp; Form 1040 IRS Rules</span>
+          <span>Prepared from Sessions 01–05, All 14 IRS Schedules, Payroll 2026 &amp; Form 1040 IRS Rules</span>
         </div>
       </footer>
 
