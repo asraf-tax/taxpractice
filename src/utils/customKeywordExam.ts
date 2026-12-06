@@ -7,6 +7,11 @@ import {
   CHEFS_MISTAKES,
   SCHEDULE_1_LINES,
 } from '../data/schedule1Part1Data';
+import {
+  PART2_DOCUMENT_TABLE,
+  PART2_INTERVIEW_CHECKLIST,
+  SCHEDULE_1_PART_2_LINES,
+} from '../data/schedule1Part2Data';
 import { SESSION_04_TOPICS } from '../data/session04Data';
 import { SESSION_05_SECTIONS } from '../data/session05Data';
 import { SESSIONS_01_02_03_TOPICS } from '../data/sessions010203Data';
@@ -91,16 +96,20 @@ function buildKnowledgeCards(): KnowledgeCard[] {
 
   // 1. Session 05 Sub-lines & Sections
   for (const sec of SESSION_05_SECTIONS) {
-    for (const sub of sec.subLines) {
+    const secTermsEn = (sec.termNotes ?? []).map((t) => `${t.term}: ${t.meaningEn}`);
+    const secTermsBn = (sec.termNotes ?? []).map((t) => `${t.term}: ${t.meaningBn}`);
+    sec.subLines.forEach((sub, subIdx) => {
       const factsEn = [
         sub.explanationEn,
         `${sec.lineNumber} sub-line ${sub.line}: ${sub.whatToReport} (flows to: ${sub.flowsInto}).`,
         ...(sec.additionalInfoPoints?.slice(0, 2).map((p) => p.en) ?? []),
+        ...(subIdx === 0 ? secTermsEn : []),
       ];
       const factsBn = [
         sub.explanationBn,
         `${sec.lineNumber} সাব-লাইন ${sub.line} (${sub.flowsInto}): ${sub.whatToReport}`,
         ...(sec.additionalInfoPoints?.slice(0, 2).map((p) => p.bn) ?? []),
+        ...(subIdx === 0 ? secTermsBn : []),
       ];
       cards.push({
         id: `s05-${sec.id}-${sub.id}`,
@@ -128,17 +137,20 @@ function buildKnowledgeCards(): KnowledgeCard[] {
           sub.exampleEn,
           sec.chefsInsight?.en ?? '',
           sub.flowsInto,
+          ...secTermsEn,
         ]
           .join(' | ')
           .toLowerCase(),
       });
-    }
+    });
   }
 
   // 2. Session 04 Topics
   for (const topic of SESSION_04_TOPICS) {
-    const allBulletsEn = topic.blocks.flatMap((b) => b.bulletsEn);
-    const allBulletsBn = topic.blocks.flatMap((b) => b.bulletsBn);
+    const termsEn = (topic.termNotes ?? []).map((t) => `${t.term}: ${t.meaningEn}`);
+    const termsBn = (topic.termNotes ?? []).map((t) => `${t.term}: ${t.meaningBn}`);
+    const allBulletsEn = [...topic.blocks.flatMap((b) => b.bulletsEn), ...termsEn];
+    const allBulletsBn = [...topic.blocks.flatMap((b) => b.bulletsBn), ...termsBn];
     const firstBlock = topic.blocks[0];
     cards.push({
       id: `s04-${topic.id}`,
@@ -172,8 +184,10 @@ function buildKnowledgeCards(): KnowledgeCard[] {
 
   // 3. Schedule 1 Part I Lines & Mistakes
   for (const item of SCHEDULE_1_LINES) {
-    const factsEn = [...item.whatThisMeansEn, ...(item.updates2026En ?? [])];
-    const factsBn = [item.whatThisMeansBn, ...(item.updates2026Bn ? [item.updates2026Bn] : [])];
+    const termsEn = (item.termNotes ?? []).map((t) => `${t.term}: ${t.meaningEn}`);
+    const termsBn = (item.termNotes ?? []).map((t) => `${t.term}: ${t.meaningBn}`);
+    const factsEn = [...item.whatThisMeansEn, ...(item.updates2026En ?? []), ...termsEn];
+    const factsBn = [item.whatThisMeansBn, ...(item.updates2026Bn ? [item.updates2026Bn] : []), ...termsBn];
     cards.push({
       id: `sch1-${item.id}`,
       session: 'Schedule 1',
@@ -227,8 +241,84 @@ function buildKnowledgeCards(): KnowledgeCard[] {
     });
   }
 
+  // 3b. Schedule 1 Part II (Adjustments to Income: Lines 11–26, 24a–24z, Docs & Interview)
+  for (const p2 of SCHEDULE_1_PART_2_LINES) {
+    const subEn = (p2.subItems ?? []).map((s) => `${s.subLine}: ${s.descriptionEn}`);
+    const subBn = (p2.subItems ?? []).map((s) => `${s.subLine}: ${s.descriptionBn}`);
+    const termsEn = (p2.termNotes ?? []).map((t) => `${t.term}: ${t.meaningEn}`);
+    const termsBn = (p2.termNotes ?? []).map((t) => `${t.term}: ${t.meaningBn}`);
+    const factsEn = [p2.shortHookEn, ...p2.whoQualifiesEn, ...p2.keyRulesEn, ...subEn, ...termsEn];
+    const factsBn = [p2.shortHookBn, p2.whoQualifiesBn, p2.keyRulesBn, ...subBn, ...termsBn];
+    cards.push({
+      id: `sch1-p2-${p2.id}`,
+      session: 'Schedule 1',
+      refLabel: `Schedule 1 Part II · ${p2.lineNumber}`,
+      titleEn: `${p2.lineNumber} — ${p2.titleEn}`,
+      titleBn: `${p2.lineNumber} — ${p2.titleBn}`,
+      ruleEn: p2.shortHookEn,
+      ruleBn: p2.shortHookBn,
+      extraFactsEn: factsEn,
+      extraFactsBn: factsBn,
+      exampleEn: p2.exampleEn,
+      exampleBn: p2.exampleBn,
+      reviewEn: `Documents: ${p2.commonDocsEn.join(', ')}.`,
+      reviewBn: `প্রয়োজনীয় ডকুমেন্ট: ${p2.commonDocsEn.join(', ')}।`,
+      softwareTipEn: p2.proSeriesTipEn,
+      softwareTipBn: p2.proSeriesTipBn,
+      searchBlob: [
+        'schedule 1 part ii adjustments to income above-the-line form 1040 line 10 line 11 agi',
+        p2.lineNumber,
+        p2.titleEn,
+        p2.category,
+        p2.shortHookEn,
+        ...p2.whoQualifiesEn,
+        ...p2.commonDocsEn,
+        ...p2.keyRulesEn,
+        ...subEn,
+        ...termsEn,
+        p2.exampleEn ?? '',
+        p2.proSeriesTipEn,
+      ]
+        .join(' | ')
+        .toLowerCase(),
+    });
+  }
+
+  cards.push({
+    id: 'sch1-p2-docs-interview',
+    session: 'Schedule 1',
+    refLabel: 'Schedule 1 Part II · Document & Interview Guide',
+    titleEn: 'Adjustments to Income: Document Map & 9 Client Interview Questions',
+    titleBn: 'Adjustments to Income: ডকুমেন্ট ম্যাপ ও ৯টি ক্লায়েন্ট ইন্টারভিউ প্রশ্ন',
+    ruleEn:
+      'Collect receipts (Line 11 Educator), 2106 (12), 5498-SA/8889 (13), 3903 Military Orders (14), Sch SE (15), SEP/SIMPLE (16), 1095-A/B/C (17), 1099-INT Box 2 (18), Pre-2019 Divorce + SSN (19a-c), 5498 (20), and 1098-E (21).',
+    ruleBn:
+      'K–12 শিক্ষক (Line 11), HSA 5498-SA (13), মিলিটারি 3903 (14), SE Trio (15–17), CD পেনাল্টি 1099-INT Box 2 (18), Pre-2019 Alimony (19a–c), IRA 5498 (20) এবং 1098-E (21) যাচাই করুন।',
+    extraFactsEn: [
+      ...PART2_DOCUMENT_TABLE.map((r) => `${r.line} ${r.adjustmentEn}: ${r.commonDocument}`),
+      ...PART2_INTERVIEW_CHECKLIST.map((q) => `Ask (${q.lineRef}): ${q.questionEn} -> ${q.whatToCollectEn}`),
+    ],
+    extraFactsBn: [
+      ...PART2_DOCUMENT_TABLE.map((r) => `${r.line} ${r.adjustmentBn}: ${r.commonDocument}`),
+      ...PART2_INTERVIEW_CHECKLIST.map((q) => `জিজ্ঞাসা করুন (${q.lineRef}): ${q.questionBn}`),
+    ],
+    softwareTipEn:
+      'Verify Schedule 1 Line 26 flows to Form 1040 Line 10 and reduces Line 9 Gross Income to Line 11 AGI (never confuse with Part I Line 10 -> 1040 Line 8).',
+    softwareTipBn:
+      'Schedule 1 Line 26 যায় Form 1040 Line 10-এ এবং Line 9 থেকে বাদ দিয়ে Line 11 AGI তৈরি করে।',
+    searchBlob: [
+      'schedule 1 part ii document table interview checklist line 26 form 1040 line 10 agi',
+      ...PART2_DOCUMENT_TABLE.map((r) => `${r.line} ${r.adjustmentEn} ${r.commonDocument}`),
+      ...PART2_INTERVIEW_CHECKLIST.map((q) => `${q.lineRef} ${q.questionEn} ${q.whatToCollectEn}`),
+    ]
+      .join(' | ')
+      .toLowerCase(),
+  });
+
   // 4. Payroll 2026 Sections & W-2 Updates
   for (const p of PAYROLL_TOPICS) {
+    const termsEn = (p.termNotes ?? []).map((t) => `${t.term}: ${t.meaningEn}`);
+    const termsBn = (p.termNotes ?? []).map((t) => `${t.term}: ${t.meaningBn}`);
     cards.push({
       id: `pay-${p.id}`,
       session: 'Payroll',
@@ -237,8 +327,8 @@ function buildKnowledgeCards(): KnowledgeCard[] {
       titleBn: `${p.sectionNumber} — ${p.titleBn}`,
       ruleEn: p.keyPointsEn[0] ?? p.summaryEn,
       ruleBn: p.keyPointsBn[0] ?? p.summaryBn,
-      extraFactsEn: [p.summaryEn, ...p.keyPointsEn],
-      extraFactsBn: [p.summaryBn, ...p.keyPointsBn],
+      extraFactsEn: [p.summaryEn, ...p.keyPointsEn, ...termsEn],
+      extraFactsBn: [p.summaryBn, ...p.keyPointsBn, ...termsBn],
       exampleEn: p.exampleEn?.join(' '),
       exampleBn: p.exampleBn?.join(' '),
       reviewEn: p.keyPointsEn[p.keyPointsEn.length - 1] ?? p.summaryEn,
@@ -251,6 +341,7 @@ function buildKnowledgeCards(): KnowledgeCard[] {
         p.shortHookEn,
         p.summaryEn,
         ...p.keyPointsEn,
+        ...termsEn,
         ...(p.exampleEn ?? []),
         p.softwareTipEn,
         p.table ? p.table.rows.flat().join(' ') : '',
@@ -436,8 +527,10 @@ function buildKnowledgeCards(): KnowledgeCard[] {
 
   // 6. Sessions 01–03 (Personal Tax, Business Entities 8832/2553, EA Part 3 Representation)
   for (const t of SESSIONS_01_02_03_TOPICS) {
-    const allBulletsEn = t.blocks.flatMap((b) => b.bulletsEn);
-    const allBulletsBn = t.blocks.flatMap((b) => b.bulletsBn);
+    const termsEn = (t.termNotes ?? []).map((n) => `${n.term}: ${n.meaningEn}`);
+    const termsBn = (t.termNotes ?? []).map((n) => `${n.term}: ${n.meaningBn}`);
+    const allBulletsEn = [...t.blocks.flatMap((b) => b.bulletsEn), ...termsEn];
+    const allBulletsBn = [...t.blocks.flatMap((b) => b.bulletsBn), ...termsBn];
     cards.push({
       id: `s0103-${t.id}`,
       session: 'Sessions 01–03',
@@ -548,7 +641,12 @@ function normalizeFormQuery(raw: string): string {
     '1099s': '1099-s',
     '1099q': '1099-q',
     '1099sa': '1099-sa',
+    '5498sa': '5498-sa',
+    '1098e': '1098-e',
     '1098t': '1098-t',
+    '1095a': '1095-a',
+    '1095b': '1095-b',
+    '1095c': '1095-c',
     '1040x': '1040-x',
     '1040nr': '1040-nr',
     '1040es': '1040-es',
@@ -560,13 +658,15 @@ function normalizeFormQuery(raw: string): string {
     w9: 'w-9',
     w10: 'w-10',
     k1: 'k-1',
+    k12: 'k-12',
   };
-  return map[q.replace(/\s+/g, '')] ?? q;
+  return map[q.replace(/[-–—\s]+/g, '')] ?? q.replace(/[–—]/g, '-');
 }
 
 function matchesQuery(blob: string, rawQuery: string): boolean {
   const q = normalizeFormQuery(rawQuery);
   if (!q) return false;
+  const cleanBlob = blob.replace(/[–—]/g, '-');
 
   // Special smart expansion for cross-sheet queries (Notes + TaxAtlas 1040)
   if (q === 'w-2' || q === 'form w-2' || q === 'w2 / w-2') {
@@ -605,8 +705,18 @@ function matchesQuery(blob: string, rawQuery: string): boolean {
   if (q === 'line 8' || q === 'line8' || q === 'sch 1 line 8') {
     return /\bline\s*8[a-z]?\b|\b8[a-z]\b|schedule 1 part i|schedule 1.*line 10|other income|before line 1/.test(blob);
   }
-  if (q === 'adjustments' || q === 'adjustment' || q === 'sch 1 part ii') {
-    return /adjustments to income|student loan|1098-e|\bhsa\b|8889|code w|ira deduction|above-the-line|schedule 1 part ii|schedule 1.*line 26|form 1040 line 10/.test(blob);
+  if (
+    q === 'adjustments' ||
+    q === 'adjustment' ||
+    q === 'sch 1 part ii' ||
+    q === 'schedule 1 part ii' ||
+    q === 'part ii' ||
+    q === 'above-the-line' ||
+    q === 'above the line'
+  ) {
+    return /adjustments to income|above-the-line|schedule 1 part ii|schedule 1.*line 26|form 1040 line 10|educator|2106|\bhsa\b|5498-sa|8889|3903|self-employment tax|sep.*simple|early withdrawal|1099-int.*box 2|alimony paid|19a|19b|19c|5498|student loan|1098-e|archer msa|8853|24a|24h|24i|24j|24k/.test(
+      blob
+    );
   }
   if (q === 'deductions' || q === 'deduction') {
     return /standard deduction|itemized|schedule a|\bqbi\b|199a|\bsalt\b|16,100|32,200|24,150|2,050|1,650|1,350|7\.5%/.test(blob);
@@ -627,6 +737,10 @@ function matchesQuery(blob: string, rawQuery: string): boolean {
     return /8606|8615|kiddie|backdoor roth|pro-rata|wash sale/.test(blob);
   }
 
+  if (q === 'k-12') {
+    return /\bk-?\s*12\b|educator|kindergarten/.test(cleanBlob);
+  }
+
   // Handle "Line X" queries accurately without false-matching bare numbers like "Step 8"
   const lineMatch = q.match(/^(?:sch(?:edule)?\s*1\s*)?line\s*([0-9]+[a-z]?)$/i);
   if (lineMatch) {
@@ -636,11 +750,11 @@ function matchesQuery(blob: string, rawQuery: string): boolean {
       /^[0-9]+$/.test(code)
         ? new RegExp(`\\bline\\s*${esc}[a-z]?\\b`, 'i')
         : new RegExp(`\\bline\\s*${esc}\\b|\\b${esc}\\b`, 'i');
-    return re.test(blob);
+    return re.test(cleanBlob);
   }
 
   // Exact phrase match first
-  if (blob.includes(q)) return true;
+  if (cleanBlob.includes(q)) return true;
 
   // Multi-word AND match (all meaningful words >= 2 chars appear)
   const words = q
@@ -648,7 +762,7 @@ function matchesQuery(blob: string, rawQuery: string): boolean {
     .map((w) => w.trim())
     .filter((w) => w.length >= 2);
   if (words.length > 1) {
-    return words.every((w) => blob.includes(w));
+    return words.every((w) => cleanBlob.includes(w));
   }
   return false;
 }

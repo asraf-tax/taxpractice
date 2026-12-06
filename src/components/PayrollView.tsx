@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import {
   AlertTriangle,
+  BookOpen,
   Calculator,
   CalendarClock,
   CheckCircle2,
@@ -38,16 +39,21 @@ export default function PayrollView({ showBengali }: PayrollViewProps) {
   const [checkedOnboarding, setCheckedOnboarding] = useState<Record<string, boolean>>({});
 
   const filteredTopics = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
+    const q = searchQuery.trim().toLowerCase().replace(/[–—]/g, '-');
     if (!q) return PAYROLL_TOPICS;
+    const norm = (s: string) => s.toLowerCase().replace(/[–—]/g, '-');
     return PAYROLL_TOPICS.filter(
       (item) =>
-        item.sectionNumber.toLowerCase().includes(q) ||
-        item.titleEn.toLowerCase().includes(q) ||
-        item.titleBn.toLowerCase().includes(q) ||
-        item.shortHookEn.toLowerCase().includes(q) ||
-        item.summaryEn.toLowerCase().includes(q) ||
-        item.keyPointsEn.some((p) => p.toLowerCase().includes(q))
+        norm(item.sectionNumber).includes(q) ||
+        norm(item.titleEn).includes(q) ||
+        norm(item.titleBn).includes(q) ||
+        norm(item.shortHookEn).includes(q) ||
+        norm(item.summaryEn).includes(q) ||
+        item.keyPointsEn.some((p) => norm(p).includes(q)) ||
+        (item.termNotes?.some(
+          (t) => norm(t.term).includes(q) || norm(t.meaningEn).includes(q)
+        ) ??
+          false)
     );
   }, [searchQuery]);
 
@@ -370,6 +376,33 @@ export default function PayrollView({ showBengali }: PayrollViewProps) {
                       ))}
                     </div>
                   )}
+                </div>
+              )}
+
+              {/* Key Terms & Concepts Clarified (Payroll 2026) */}
+              {activeTopic.termNotes && activeTopic.termNotes.length > 0 && (
+                <div className="rounded-xl border border-indigo-200 bg-indigo-50/50 p-4 space-y-2.5">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-indigo-950">
+                    <BookOpen className="h-4 w-4 shrink-0 text-indigo-700" aria-hidden="true" />
+                    <span>
+                      Key Terms &amp; Concepts Clarified
+                      {showBengali ? ' (এই সেকশনের জটিল শব্দ ও ধারণার সহজ ব্যাখ্যা)' : ''}
+                    </span>
+                  </div>
+                  <div className="space-y-2">
+                    {activeTopic.termNotes.map((note) => (
+                      <div
+                        key={note.term}
+                        className="rounded-lg border border-indigo-100 bg-white px-3.5 py-2.5 space-y-1"
+                      >
+                        <p className="text-xs font-semibold text-indigo-900">{note.term}</p>
+                        <p className="text-xs leading-relaxed text-slate-700">{note.meaningEn}</p>
+                        {showBengali && (
+                          <p className="text-xs leading-relaxed text-slate-600">{note.meaningBn}</p>
+                        )}
+                      </div>
+                    ))}
+                  </div>
                 </div>
               )}
 

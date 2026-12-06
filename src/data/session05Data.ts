@@ -25,6 +25,7 @@ export interface IncomeSection {
   extraTableColumns?: [string, string];
   extraTableRows?: { col1: string; col2: string; col2Bn: string }[];
   formulaEn?: string;
+  termNotes?: { term: string; meaningEn: string; meaningBn: string }[];
 }
 
 export const SESSION_05_META = {
@@ -194,6 +195,36 @@ export const SESSION_05_SECTIONS: IncomeSection[] = [
       en: 'Do not put 1099-NEC contractor income on line 1a. Contractor/business income usually goes to Schedule C, then Schedule 1 line 3, then Form 1040 line 8.',
       bn: 'কখনোই 1099-NEC কন্ট্রাক্টর আয় Line 1a-তে বসাবেন না। কন্ট্রাক্টর বা ব্যবসার আয় সাধারণত Schedule C-তে যায়, সেখান থেকে Schedule 1 line 3, এবং তারপর Form 1040 line 8-এ আসে।',
     },
+    termNotes: [
+      {
+        term: 'Form W-2 Box 1 vs. Box 3 / Box 5',
+        meaningEn:
+          'Box 1 shows taxable federal wages (after pre-tax 401(k)/Sec. 125 deductions) and flows to Line 1a. Box 3 (Social Security) and Box 5 (Medicare) still include 401(k) contributions.',
+        meaningBn:
+          'W-2 Box 1-এ প্রি-ট্যাক্স 401(k) বাদ দিয়ে করযোগ্য বেতন থাকে (যা Line 1a-তে যায়)। কিন্তু Box 3 ও Box 5-এ 401(k) বাদ যায় না।',
+      },
+      {
+        term: 'Form 4852 vs. Form 8919',
+        meaningEn:
+          'Use Form 4852 when an employer refuses or fails to send a missing W-2 (use last paystub). Use Form 8919 (flows to Line 1g) when a boss wrongly issued a 1099-NEC to someone who legally worked as an employee.',
+        meaningBn:
+          'অফিস W-2 না পাঠালে শেষ পে-স্লিপ দিয়ে Form 4852 ব্যবহার করতে হয়। আর কর্মচারীকে ভুল করে 1099-NEC দিলে Form 8919 দিয়ে তা Line 1g-তে আনতে হয়।',
+      },
+      {
+        term: 'Household Employee (Line 1b) vs. Self-Employed (Schedule C)',
+        meaningEn:
+          'A nanny or caregiver working inside a family home on the homeowner’s schedule is a Household Employee (Line 1b if no W-2), NOT an independent contractor on Schedule C.',
+        meaningBn:
+          'কারো বাসায় গিয়ে মালিকের সময় অনুযায়ী আয়া বা গৃহকর্মীর কাজ করলে তিনি Household Employee (W-2 না পেলে Line 1b), ফ্রিল্যান্সার বা Schedule C ব্যবসায়ী নন।',
+      },
+      {
+        term: 'Nontaxable Combat Pay Election (Line 1i)',
+        meaningEn:
+          'Combat pay (W-2 Box 12 Code Q) is already tax-free and excluded from Line 1z—you ONLY report it on Line 1i if electing to count it as earned income boosts EITC or ACTC.',
+        meaningBn:
+          'কমব্যাট পে এমনিতেই করমুক্ত ও Line 1z-এ যোগ হয় না; কেবল EITC বা শিশু ক্রেডিট বাড়াতে চাইলে এটি Line 1i-তে দেখাতে হয়।',
+      },
+    ],
   },
   {
     id: 'line-2',
@@ -247,6 +278,29 @@ export const SESSION_05_SECTIONS: IncomeSection[] = [
         document: 'Foreign bank statement',
         use: 'Foreign interest income, even without 1099',
         useBn: 'বিদেশি ব্যাংকের সুদের আয়, এমনকি 1099 না থাকলেও রিপোর্ট করতে হয়',
+      },
+    ],
+    termNotes: [
+      {
+        term: 'Municipal Bond (Tax-Exempt Interest — Line 2a)',
+        meaningEn:
+          'Interest paid by state, city, or county government bonds is federally tax-free, so it shows on Line 2a ONLY and never adds to Line 9—though it CAN affect Social Security taxability (Line 6b) and NIIT.',
+        meaningBn:
+          'মিউনিসিপ্যাল বন্ডের সুদে ফেডারেল ইনকাম ট্যাক্স না লাগলেও এটি ফর্মের Line 2a-তে লিখতেই হয়—কারণ এটি সোশ্যাল সিকিউরিটি (6b)-র করযোগ্য হিসাবকে প্রভাবিত করে।',
+      },
+      {
+        term: 'Schedule B $1,500 Trigger & Foreign Accounts (FBAR / FinCEN 114)',
+        meaningEn:
+          'If taxable interest (2b) OR ordinary dividends (3b) exceed $1,500, you must attach Schedule B. Schedule B Part III also asks about foreign bank accounts—and over $10,000 aggregate abroad requires a separate FBAR (FinCEN 114) by April 15 (auto extension to Oct 15).',
+        meaningBn:
+          'করযোগ্য সুদ বা ডিভিডেন্ড $1,500 পেরোলেই Schedule B লাগে। বিদেশি অ্যাকাউন্টে বছরের কোনো একদিনও মোট >$10,000 থাকলে Part III-তে Yes ও আলাদা FBAR (FinCEN 114) ফাইল করতে হয়।',
+      },
+      {
+        term: 'U.S. Treasury Interest vs. Bank CDs',
+        meaningEn:
+          'U.S. Treasury bills/notes/bonds are taxable on Federal Line 2b, but are exempt from STATE income tax—check brokerage 1099-INT Box 3.',
+        meaningBn:
+          'U.S. Treasury-র সুদে ফেডারেল ট্যাক্স দিতে হয় (Line 2b), কিন্তু স্টেট ইনকাম ট্যাক্স দিতে হয় না (1099-INT Box 3)।',
       },
     ],
   },
@@ -330,6 +384,29 @@ export const SESSION_05_SECTIONS: IncomeSection[] = [
       {
         en: 'Other Conditions: You received tax-exempt interest, claimed an exclusion for Series EE/I savings bonds, or received interest as a nominee.',
         bn: 'Other Conditions: করমুক্ত সুদ পেলে, Series EE/I সেভিংস বন্ডের ছাড় নিলে বা Nominee হিসেবে সুদ পেলে Schedule B লাগবে।',
+      },
+    ],
+    termNotes: [
+      {
+        term: 'Qualified (3a) vs. Ordinary Dividends (3b)',
+        meaningEn:
+          'Ordinary dividends (Box 1a) are the TOTAL dividends and flow into Line 9. Qualified dividends (Box 1b) are simply the subset inside Box 1a that met the holding period to get lower 0% / 15% / 20% capital-gain tax rates—never add 3a + 3b together.',
+        meaningBn:
+          'Line 3b হলো মোট ডিভিডেন্ড (যা Line 9-এ যোগ হয়)। এর মধ্যে যতটুকু অংশ কম ট্যাক্স রেট (০%/১৫%/২০%) পায় তা হলো 3a—কখনোই 3a ও 3b একসাথে যোগ করা যাবে না।',
+      },
+      {
+        term: 'Form 8814 Election vs. Kiddie Tax (Form 8615)',
+        meaningEn:
+          'Parents may elect Form 8814 (Box 3c) ONLY when the child’s sole income is interest/dividends below the IRS cap; otherwise the child files their own return using Form 8615 (Kiddie Tax above $2,700 unearned income).',
+        meaningBn:
+          'সন্তানের আয় শুধু সুদ/ডিভিডেন্ড হলে ও সীমার নিচে থাকলে বাবা-মা Form 8814 নিতে পারেন (বক্স 3c)। অন্যথায় সন্তানের আলাদা রিটার্নে Form 8615 (Kiddie Tax) প্রযোজ্য হতে পারে।',
+      },
+      {
+        term: 'Nominee Interest / Dividends',
+        meaningEn:
+          'When a 1099-INT or 1099-DIV has your SSN on it, but part of that money belongs to a co-owner, you report the full amount on Schedule B and subtract the nominee distribution passing to the real owner.',
+        meaningBn:
+          'যৌথ অ্যাকাউন্টের 1099-এ আপনার SSN থাকলেও আয়ের অংশ যদি অন্য মালিকের হয়, তবে Schedule B-তে পুরোটা লিখে Nominee অংশ বাদ দিয়ে বাকি মালিককে 1099 দিতে হয়।',
       },
     ],
   },
@@ -416,6 +493,29 @@ export const SESSION_05_SECTIONS: IncomeSection[] = [
         col2Bn: '৭০.৫ বছর বা তদূর্ধ্ব বয়সীরা IRA থেকে বছরে সর্বোচ্চ $111,000 সরাসরি অনুমোদিত চ্যারিটিতে করমুক্তভাবে স্থানান্তর করতে পারেন; এতে AGI বাড়ে না ও RMD পূরণ হয়।',
       },
     ],
+    termNotes: [
+      {
+        term: 'Rollover vs. Roth Conversion vs. QCD (Line 4c)',
+        meaningEn:
+          'A Rollover moves funds tax-free (4b = $0) between similar retirement accounts (must finish within 60 days if indirect). A Roth Conversion moves pre-tax Traditional IRA funds into a Roth IRA (taxable on 4b now). A QCD (age 70½+) sends up to $111,000 straight to charity tax-free.',
+        meaningBn:
+          'এক IRA থেকে অন্যটিতে স্থানান্তর হলো Rollover (4b = $0)। Traditional IRA থেকে Roth-এ নিলে Conversion (এখনই ট্যাক্স দিতে হয়)। আর ৭০.৫+ বয়সে সরাসরি চ্যারিটিতে দিলে তা করমুক্ত QCD।',
+      },
+      {
+        term: 'Backdoor Roth & Form 8606 (Pro-Rata Rule)',
+        meaningEn:
+          'If a taxpayer made nondeductible Traditional IRA contributions (Basis), Form 8606 MUST track basis every year and calculate taxable conversion amounts using the Dec 31 Pro-Rata balance across all Traditional/SEP/SIMPLE IRAs.',
+        meaningBn:
+          'আগে ট্যাক্স দিয়ে রাখা টাকা (Nondeductible Basis) IRA-তে থাকলে Form 8606 ছাড়া হিসাব করলে দ্বিগুণ ট্যাক্স পড়ে যেতে পারে; ৩১ ডিসেম্বরের মোট ব্যালেন্স ধরে Pro-Rata হিসাব হয়।',
+      },
+      {
+        term: 'Early Distribution Penalty (Age < 59½ — Form 5329)',
+        meaningEn:
+          'Taking money out before age 59½ (1099-R Box 7 Code 1) triggers regular income tax on 4b PLUS an extra 10% penalty on Form 5329 / Schedule 2 unless an exception applies.',
+        meaningBn:
+          '৫৯.৫ বছর বয়সের আগে IRA তুললে (1099-R Code 1) সাধারণ আয়করের পাশাপাশি Form 5329-এর মাধ্যমে বাড়তি ১০% পেনাল্টি দিতে হয় (বিশেষ ছাড় না থাকলে)।',
+      },
+    ],
   },
   {
     id: 'line-5',
@@ -478,6 +578,29 @@ export const SESSION_05_SECTIONS: IncomeSection[] = [
       { col1: '403(b) distribution', col2: 'Line 5a/5b', col2Bn: 'Line 5a/5b-তে বসে' },
       { col1: 'Pension income', col2: 'Line 5a/5b', col2Bn: 'Line 5a/5b-তে বসে' },
       { col1: 'Annuity income', col2: 'Line 5a/5b', col2Bn: 'Line 5a/5b-তে বসে' },
+    ],
+    termNotes: [
+      {
+        term: '401(k) / 403(b) vs. Pension vs. Annuity',
+        meaningEn:
+          '401(k) (private company) and 403(b) (schools/nonprofits) are workplace savings plans; Pensions are guaranteed employer retirement payouts; Annuities are insurance contracts paying periodic income—ALL report distributions via 1099-R on Lines 5a/5b.',
+        meaningBn:
+          'বেসরকারি চাকরির 401(k), স্কুল/ননপ্রফিটের 403(b), সরকারি/কর্পোরেট পেনশন এবং অ্যানুইটি—এই সবগুলোর 1099-R রিটার্নের Line 5a/5b-তেই বসে।',
+      },
+      {
+        term: 'After-Tax Cost Basis (Simplified Method)',
+        meaningEn:
+          'If an employee already paid taxes on part of their pension/annuity contributions (shown in 1099-R Box 5), that after-tax basis comes back tax-free over time using the IRS Simplified Method worksheet, making 5b smaller than 5a.',
+        meaningBn:
+          'চাকরি জীবনে কর্মচারী নিজের কর-পরবর্তী টাকা জমা দিয়ে থাকলে (1099-R Box 5), পেনশন তোলার সময় সেই অংশটুকু বাদ দিয়ে কম অঙ্ক Line 5b-তে করযোগ্য হয়।',
+      },
+      {
+        term: 'Line 5c Checkboxes: Rollover vs. PSO Exclusion',
+        meaningEn:
+          'Check Rollover when moving a 401(k) into an IRA/Roth IRA (write "Rollover" beside 5b). Check PSO if an eligible retired Public Safety Officer (police, firefighter, chaplain) excludes up to $3,000 of health/long-term-care premiums.',
+        meaningBn:
+          '401(k) সরাসরি IRA-তে নিলে Rollover বক্সে টিক দিন। আর অবসরপ্রাপ্ত পুলিশ/ফায়ারফাইটাররা স্বাস্থ্য বীমার প্রিমিয়ামে সর্বোচ্চ $3,000 ছাড় নিলে PSO (5c) বক্সে টিক দেবেন।',
+      },
     ],
   },
   {
@@ -574,6 +697,29 @@ export const SESSION_05_SECTIONS: IncomeSection[] = [
       en: 'Do not manually assume 85% taxable for every client. It depends on filing status and other income.',
       bn: 'প্রতিটি ক্লায়েন্টের জন্য ম্যানুয়ালি ৮৫% করযোগ্য ধরে নেবেন না। এটি Filing status এবং অন্যান্য আয়ের ওপর নির্ভর করে।',
     },
+    termNotes: [
+      {
+        term: 'Provisional Income (0% / 50% / 85% Taxability Tiers)',
+        meaningEn:
+          'IRS checks: AGI (excluding SS) + Tax-Exempt Interest (2a!) + Half (50%) of SSA-1099 benefits. Depending on base thresholds ($25,000 Single / $32,000 MFJ), Social Security is either 0%, up to 50%, or at most 85% taxable—NEVER 100%.',
+        meaningBn:
+          'সোশ্যাল সিকিউরিটি কত % করযোগ্য হবে তা নির্ভর করে অন্যান্য আয় + করমুক্ত সুদ (2a) + অর্ধেক SS আয়ের ওপর। এটি ০%, সর্বোচ্চ ৫০% বা সর্বোচ্চ ৮৫% পর্যন্ত করযোগ্য হতে পারে—কখনোই ১০০% নয়।',
+      },
+      {
+        term: 'Box 6d MFS Trap (Lived With Spouse vs. Lived Apart)',
+        meaningEn:
+          'Married Filing Separately taxpayers who lived with their spouse ANY time during the year generally have a $0 threshold—meaning up to 85% of SS becomes immediately taxable. Only if you lived apart ALL 12 months can you check Box 6d for regular thresholds.',
+        meaningBn:
+          'MFS ফাইল করলে এবং বছরের কোনো সময়ও স্বামী/স্ত্রীর সাথে থাকলে সাধারণত প্রথম ডলার থেকেই ৮৫% পর্যন্ত SS করযোগ্য হয়ে যায়! পুরো বছর আলাদা থাকলে তবেই Box 6d চেক করা যায়।',
+      },
+      {
+        term: 'Lump-Sum Election (Box 6c)',
+        meaningEn:
+          'If a back-pay disability/SS check pushes this year’s income abnormally high, Box 6c lets you recalculate taxes as if each year’s portion had been received in its earlier tax year (never amending prior returns, just lowering current-year tax).',
+        meaningBn:
+          'আগের কয়েক বছরের বকেয়া SS একসাথে পাওয়ায় এ বছরের ট্যাক্স বেড়ে গেলে Box 6c দিয়ে আগের বছরের রেট অনুযায়ী এ বছরের ট্যাক্স কমানোর হিসাব করা যায় (আগের রিটার্ন সংশোধন করতে হয় না)।',
+      },
+    ],
   },
   {
     id: 'line-7',
@@ -628,6 +774,29 @@ export const SESSION_05_SECTIONS: IncomeSection[] = [
         col2Bn: 'পরিস্থিতি অনুযায়ী Schedule D বা সরাসরি রিপোর্টিং',
       },
     ],
+    termNotes: [
+      {
+        term: 'Short-Term vs. Long-Term Holding Period',
+        meaningEn:
+          'Assets held 1 year or less produce Short-Term gains (taxed at higher ordinary income brackets). Assets held MORE than 1 year (1 year + 1 day minimum) qualify for favorable Long-Term capital gain rates (0%, 15%, or 20%).',
+        meaningBn:
+          '১ বছর বা কম সময় ধরে রেখে বিক্রি করলে Short-Term লাভ (সাধারণ ব্র্যাকেটে বেশি ট্যাক্স)। ১ বছর ১ দিন+ ধরে রাখলে Long-Term রেটে (০%, ১৫%, বা ২০%) কম ট্যাক্স লাগে।',
+      },
+      {
+        term: '$3,000 ($1,500 MFS) Capital Loss Limit & Carryforward',
+        meaningEn:
+          'Capital losses first offset capital gains dollar-for-dollar. If net loss remains, you deduct at most $3,000 ($1,500 if MFS) per year against wages/other income, carrying unused loss forward indefinitely.',
+        meaningBn:
+          'মূলধনী লোকসান আগে অন্য মূলধনী লাভের সাথে কাটাকাটি হয়। এরপরও নেট লস থাকলে বছরে সর্বোচ্চ $3,000 (MFS হলে $1,500) সাধারণ আয় থেকে কমানো যায়; বাকিটা আজীবন পরের বছরে নিয়ে যাওয়া যায়।',
+      },
+      {
+        term: 'Wash Sale Rule (30 Days Before or After)',
+        meaningEn:
+          'You cannot claim a capital loss deduction if you buy the same or a substantially identical stock/security within 30 days BEFORE or 30 days AFTER selling at a loss (a 61-day window); the disallowed loss shifts into the new basis.',
+        meaningBn:
+          'কোনো স্টক লোকসানে বিক্রির ৩০ দিন আগে বা ৩০ দিন পরের মধ্যে একই স্টক আবার কিনলে সেই লস ওই বছর বাদ দেওয়া যায় না (Wash Sale)—লসটি নতুন শেয়ারের ক্রয়মূল্যে যুক্ত হয়।',
+      },
+    ],
   },
   {
     id: 'line-8',
@@ -653,6 +822,22 @@ export const SESSION_05_SECTIONS: IncomeSection[] = [
         flowsInto: 'Line 9',
       },
     ],
+    termNotes: [
+      {
+        term: 'Schedule 1 Part I (Additional Income → Line 8) vs. Part II (Adjustments → Line 10)',
+        meaningEn:
+          'Schedule 1 has TWO separate halves: Part I adds extra income (business, rental, K-1, unemployment, gambling) onto Form 1040 Line 8. Part II subtracts above-the-line adjustments onto Form 1040 Line 10.',
+        meaningBn:
+          'Schedule 1-এর দুটি অংশ: Part I-এর বাড়তি আয় (ব্যবসা, ভাড়া, K-1, জুয়া) যায় 1040 Line 8-এ। আর Part II-এর ছাড় (Adjustments) যায় 1040 Line 10-এ।',
+      },
+      {
+        term: 'Why 1099-NEC Never Goes on Form 1040 Line 1a',
+        meaningEn:
+          'Independent contractor pay (1099-NEC) goes to Schedule C first so business expenses reduce profit, and Schedule SE calculates 15.3% self-employment tax—then net profit flows via Schedule 1 Line 3 into Form 1040 Line 8.',
+        meaningBn:
+          'ফ্রিল্যান্সিং/কন্ট্রাক্টর আয় (1099-NEC) সরাসরি Line 1a-তে দিলে ব্যবসায়িক খরচ বাদ দেওয়া যায় না ও SE ট্যাক্স মিস হয়—তাই এটি Schedule C ও Schedule 1 হয়ে Line 8-এ আসে।',
+      },
+    ],
   },
   {
     id: 'line-9',
@@ -675,6 +860,22 @@ export const SESSION_05_SECTIONS: IncomeSection[] = [
         exampleBn:
           'উদাহরণ: ১) 1z ($51,000) + ২) 2b ($500) + ৩) 3b ($1,500) + ৪) 4b ($0) + ৫) 5b ($6,000) + ৬) 6b ($0) + ৭) 7a (-$2,000) + ৮) Line 8 ($10,000) = $67,000। এখানে 1i, 2a, 3a, 4a, 6a কোনোটিই আলাদাভাবে যোগ হয়নি।',
         flowsInto: 'Line 9',
+      },
+    ],
+    termNotes: [
+      {
+        term: 'Informational "a" Lines Excluded from Line 9 Sum',
+        meaningEn:
+          'Only lines 1z + 2b + 3b + 4b + 5b + 6b + 7a + 8 add into Form 1040 Line 9 Total Income. Lines 1i (Combat Pay), 2a (Tax-Exempt Interest), 3a (Qualified Dividends), 4a, 5a, and 6a (Gross amounts) are reported for tracking/rate checks only.',
+        meaningBn:
+          'Line 9-এর যোগফলে কেবল 1z + 2b + 3b + 4b + 5b + 6b + 7a + 8 বসে। 1i, 2a, 3a, 4a, 5a ও 6a শুধু তথ্য ও হিসাবের জন্য থাকে—যোগফলে নয়!',
+      },
+      {
+        term: 'Line 9 (Total Income) → Line 11 (AGI)',
+        meaningEn:
+          'Line 9 is Total Income BEFORE subtracting Schedule 1 Part II Adjustments (Line 10). Total Income (Line 9) minus Adjustments (Line 10) equals Adjusted Gross Income (Line 11a).',
+        meaningBn:
+          'Line 9 হলো মোট আয় (Total Income)। এখান থেকে Line 10 (Schedule 1 Part II Adjustments) বিয়োগ করলে পাওয়া যায় চূড়ান্ত AGI (Line 11a)।',
       },
     ],
   },

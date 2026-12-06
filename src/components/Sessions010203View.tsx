@@ -197,6 +197,32 @@ export default function Sessions010203View({ showBengali }: Sessions010203ViewPr
               </div>
             )}
 
+            {activeTopic.termNotes && activeTopic.termNotes.length > 0 && (
+              <div className="rounded-xl border border-indigo-200 bg-indigo-50/50 p-4 space-y-2.5">
+                <div className="flex items-center gap-2 text-xs font-semibold text-indigo-950">
+                  <BookOpen className="h-4 w-4 shrink-0 text-indigo-700" aria-hidden="true" />
+                  <span>
+                    Key Terms &amp; Concepts Clarified
+                    {showBengali ? ' (এই সেকশনের জটিল শব্দ ও ধারণার সহজ ব্যাখ্যা)' : ''}
+                  </span>
+                </div>
+                <div className="space-y-2">
+                  {activeTopic.termNotes.map((note) => (
+                    <div
+                      key={note.term}
+                      className="rounded-lg border border-indigo-100 bg-white px-3.5 py-2.5 space-y-1"
+                    >
+                      <p className="text-xs font-semibold text-indigo-900">{note.term}</p>
+                      <p className="text-xs leading-relaxed text-slate-700">{note.meaningEn}</p>
+                      {showBengali && (
+                        <p className="text-xs leading-relaxed text-slate-600">{note.meaningBn}</p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 space-y-1.5">
               <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-800">
                 <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />

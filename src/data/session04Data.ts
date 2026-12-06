@@ -16,6 +16,7 @@ export interface Session04Topic {
   exampleEn?: string;
   exampleBn?: string;
   legalRefs: string[];
+  termNotes?: { term: string; meaningEn: string; meaningBn: string }[];
   table?: {
     titleEn: string;
     headers: string[];
@@ -104,6 +105,29 @@ export const SESSION_04_TOPICS: Session04Topic[] = [
     exampleBn:
       'উদাহরণ: কোনো বিদেশি নাগরিক যদি Substantial Presence Test পাস করেন, তবে তিনি সাধারণত Form 1040 ফাইল করবেন এবং worldwide income রিপোর্ট করবেন।',
     legalRefs: [],
+    termNotes: [
+      {
+        term: 'Substantial Presence Test (183 Weighted Days)',
+        meaningEn:
+          'Counts 100% of current-year U.S. days + 1/3 of prior-year days + 1/6 of 2-years-ago days. If present at least 31 days this year and 183+ weighted days total, you are a Resident Alien (unless an exempt visa like F-1/J-1 applies).',
+        meaningBn:
+          'চলতি বছরের সব দিন + আগের বছরের ১/৩ দিন + ২ বছর আগের ১/৬ দিন যোগ করে যদি ১৮৩ দিন+ (এবং চলতি বছরে ৩১ দিন+) হয়, তবে তিনি ট্যাক্সের জন্য Resident Alien হবেন।',
+      },
+      {
+        term: 'ECI vs. NEC Income (Form 1040-NR)',
+        meaningEn:
+          'ECI (Effectively Connected Income) is earned from working or running a U.S. trade/business and uses normal graduated tax brackets. NEC is passive U.S. investment income generally taxed at a flat 30% (unless lowered by tax treaty).',
+        meaningBn:
+          'ECI হলো আমেরিকার চাকরি বা ব্যবসা থেকে সরাসরি আয় (সাধারণ ট্যাক্স রেটে)। NEC হলো প্যাসিভ আয়, যাতে সাধারণত ৩০% ফ্ল্যাট ট্যাক্স বসে (ট্রিটি থাকলে কম হতে পারে)।',
+      },
+      {
+        term: 'Dual-Status Return vs. Form 1040-X',
+        meaningEn:
+          'Dual-Status means the taxpayer changed residency mid-year (both Resident & Nonresident parts in one year). Form 1040-X is used later to fix mistakes on an already-filed return.',
+        meaningBn:
+          'বছরের মাঝপথে রেসিডেন্সি বদলালে Dual-Status রিটার্ন লাগে। আর আগে জমা দেওয়া রিটার্নে কোনো ভুল হলে তা সংশোধন করার ফর্ম হলো Form 1040-X।',
+      },
+    ],
   },
   {
     id: 'topic-2',
@@ -134,6 +158,22 @@ export const SESSION_04_TOPICS: Session04Topic[] = [
       '16th Amendment: Allows the federal government to tax income.',
       'IRC (Internal Revenue Code): Federal tax laws passed by Congress.',
       'IRC § 7805: Treasury authority to issue regulations.',
+    ],
+    termNotes: [
+      {
+        term: 'Congress vs. Treasury vs. IRS Roles',
+        meaningEn:
+          'Congress passes the law (IRC); the Department of the Treasury writes binding Regulations explaining how the law works; the IRS collects taxes, processes returns, and enforces compliance.',
+        meaningBn:
+          'আইন (IRC) বানায় Congress, সেই আইনের ব্যাখ্যায় রেগুলেশন লেখে Treasury, আর রিটার্ন জমা নেওয়া, রিফান্ড ও অডিটের কাজ করে IRS।',
+      },
+      {
+        term: 'Federal Tax vs. State Income Tax',
+        meaningEn:
+          'Form 1040 goes ONLY to the IRS for federal tax. State returns go separately to state tax boards (like California FTB or NY); some states like Texas and Florida have no personal state income tax.',
+        meaningBn:
+          'Form 1040 শুধু ফেডারেল IRS-এর জন্য। স্টেট ট্যাক্স থাকলে (যেমন NY বা CA) আলাদাভাবে সেই স্টেট অফিসে ফাইল করতে হয়; Texas ও Florida-তে ব্যক্তিগত স্টেট ইনকাম ট্যাক্স নেই।',
+      },
     ],
   },
   {
@@ -176,6 +216,29 @@ export const SESSION_04_TOPICS: Session04Topic[] = [
       'IRC § 443: Short tax year.',
       'IRC § 6072: Filing deadlines.',
     ],
+    termNotes: [
+      {
+        term: 'Form 4868 Extension = Time to FILE, Not Time to PAY',
+        meaningEn:
+          'Filing Form 4868 extends the paperwork deadline to October 15, avoiding the harsh 5%/month Failure-to-File penalty—but estimated tax owed is still due April 15 to avoid interest and Failure-to-Pay penalties.',
+        meaningBn:
+          'Form 4868 নিলে রিটার্ন জমার সময় ১৫ অক্টোবর পর্যন্ত বাড়ে এবং ৫% লেট ফাইলিং জরিমানা বাঁচে—কিন্তু বকেয়া টাকা ১৫ এপ্রিলের মধ্যেই না দিলে সুদ ও জরিমানা চলতে থাকে।',
+      },
+      {
+        term: 'Calendar Year vs. Fiscal Year vs. Short Tax Year',
+        meaningEn:
+          'Individuals almost always use the Calendar Year (Jan 1–Dec 31). A Fiscal Year is 12 months ending in another month (rare for individuals), while a Short Tax Year covers fewer than 12 months (e.g., death or first/last business period).',
+        meaningBn:
+          'ব্যক্তিগত ট্যাক্সে বছর মানেই ১ জানুয়ারি–৩১ ডিসেম্বর (Calendar Year)। বছর পূর্ণ হওয়ার আগে কেউ মারা গেলে বা হিসাবকাল বদলালে তাকে Short Tax Year বলে।',
+      },
+      {
+        term: 'June 15 Automatic Abroad Extension',
+        meaningEn:
+          'U.S. citizens/residents living and having their main place of business outside the U.S. on April 15 get an automatic 2-month extension to June 15 (still attach a statement, and interest runs from April 15 on unpaid tax).',
+        meaningBn:
+          '১৫ এপ্রিল তারিখে আমেরিকার বাইরে বসবাস ও কাজ করলে স্বয়ংক্রিয়ভাবে ১৫ জুন পর্যন্ত রিটার্ন জমার বাড়তি সময় পাওয়া যায় (তবে বকেয়া ট্যাক্সের সুদ ১৫ এপ্রিল থেকেই গণনা হয়)।',
+      },
+    ],
   },
   {
     id: 'topic-4',
@@ -207,6 +270,22 @@ export const SESSION_04_TOPICS: Session04Topic[] = [
     exampleBn:
       'উদাহরণ: একজন করদাতা একটি যোগ্য Tax Election করার ডেডলাইন মিস করলে নির্দিষ্ট শর্তসাপেক্ষে IRS অতিরিক্ত ৬ মাস সময় দেয়।',
     legalRefs: ['Treasury Regulation § 301.9100-2.'],
+    termNotes: [
+      {
+        term: 'Tax Election (Choosing a Tax Method)',
+        meaningEn:
+          'Certain IRS rules are optional choices—called elections (for example, S-Corp election, QJV election, or special depreciation/installment choices)—that normally must be made on a timely return by the due date.',
+        meaningBn:
+          'ট্যাক্স আইনে কিছু সুবিধা স্বয়ংক্রিয়ভাবে না হয়ে করদাতাকে লিখিতভাবে বেছে নিতে (Elect করতে) হয়—সময়মতো সেটি না নিলে সাধারণত সুযোগ হারিয়ে যায়।',
+      },
+      {
+        term: 'Treas. Reg. § 301.9100-2 (Automatic 6-Month Relief)',
+        meaningEn:
+          'Provides an automatic 6-month extension from the original due date (excluding extensions) to make specific regulatory/statutory elections, provided the taxpayer takes corrective action and writes "FILED PURSUANT TO SECTION 301.9100-2" on the return.',
+        meaningBn:
+          'নির্দিষ্ট কোনো ইলেকশনের মূল ডেডলাইন মিস করলে এবং ৬ মাসের মধ্যে শর্ত মেনে সংশোধিত রিটার্নের মাথায় এই সেকশন লিখে জমা দিলে IRS অতিরিক্ত ফিস ছাড়াই স্বয়ংক্রিয় রিলিফ দেয়।',
+      },
+    ],
   },
   {
     id: 'topic-5',
@@ -237,6 +316,22 @@ export const SESSION_04_TOPICS: Session04Topic[] = [
       'IRC § 112: Exclusion of qualifying combat pay.',
       'IRC § 7508: Extension of tax deadlines.',
       'IRC § 692: Tax relief for certain military personnel who die in a combat zone.',
+    ],
+    termNotes: [
+      {
+        term: '180-Day Deadline Suspension (IRC § 7508)',
+        meaningEn:
+          'While serving in a designated combat zone (plus any continuous hospitalization), the clock stops for filing, paying, and IRS deadlines—and taxpayers get at least 180 days AFTER leaving the zone plus remaining time left from the filing season.',
+        meaningBn:
+          'কমব্যাট জোনে দায়িত্ব পালনকালে ট্যাক্স জমা বা পেমেন্টের সময়সীমা থেমে থাকে এবং জোন ছাড়ার পরও ন্যূনতম ১৮০ দিন + অতিরিক্ত সময় পাওয়া যায়।',
+      },
+      {
+        term: 'Enlisted Full Exclusion vs. Officer Cap (W-2 Box 12 Code Q)',
+        meaningEn:
+          'Enlisted soldiers and warrant officers exclude 100% of combat pay (reported with W-2 Box 12 Code Q). Commissioned officers’ tax-free exclusion is capped at the highest enlisted pay rate + imminent danger pay.',
+        meaningBn:
+          'সাধারণ সৈনিক (Enlisted) ও Warrant Officer-দের পুরো কমব্যাট পে করমুক্ত (W-2 Box 12 Code Q); কিন্তু Commissioned Officer-দের ক্ষেত্রে নির্দিষ্ট সর্বোচ্চ সীমা আছে।',
+      },
     ],
   },
   {
@@ -275,6 +370,29 @@ export const SESSION_04_TOPICS: Session04Topic[] = [
       'IRC § 6013: Joint returns after the death of a spouse.',
       'IRC § 691: Income in Respect of a Decedent (IRD).',
     ],
+    termNotes: [
+      {
+        term: 'Final Form 1040 vs. Estate Form 1041',
+        meaningEn:
+          'Any income earned BEFORE and UP TO the date of death goes on the deceased person’s final Form 1040. Any interest, dividends, or rent generated AFTER the date of death belongs to the Estate (with its own EIN) and goes on Form 1041.',
+        meaningBn:
+          'মৃত্যুর দিন পর্যন্ত অর্জিত আয় যাবে মৃত ব্যক্তির ফাইনাল Form 1040-এ। মৃত্যুর পরের তারিখে আসা সুদ, ভাড়া বা আয় যাবে আলাদা Estate রিটার্ন Form 1041-এ।',
+      },
+      {
+        term: 'Income in Respect of a Decedent (IRD — IRC § 691)',
+        meaningEn:
+          'Income the deceased had earned before death (like final paycheck or uncollected IRA) that wasn’t paid until after death—it is taxed to whoever receives it (estate or beneficiary).',
+        meaningBn:
+          'মৃত ব্যক্তি জীবিত থাকতেই যে আয় অর্জন করেছিলেন কিন্তু টাকা হাতে পাওয়ার আগেই মারা যান, সেই টাকা পরবর্তীতে যিনি গ্রহণ করেন তাঁর আয়ে সেটি করযোগ্য (IRD) হয়।',
+      },
+      {
+        term: 'No Proration of Standard Deduction',
+        meaningEn:
+          'Even if a taxpayer dies in January, they get the FULL year’s standard deduction (not 1/12th) and the surviving spouse can usually still file MFJ for that year if not remarried by Dec 31.',
+        meaningBn:
+          'বছরের শুরুতেই কেউ মারা গেলেও পুরো বছরের সম্পূর্ণ Standard Deduction পাওয়া যায় (দিন অনুযায়ী কমে না) এবং বছর শেষে পুনরায় বিয়ে না করলে স্বামী/স্ত্রী MFJ ফাইল করতে পারেন।',
+      },
+    ],
   },
   {
     id: 'topic-7',
@@ -312,6 +430,22 @@ export const SESSION_04_TOPICS: Session04Topic[] = [
       ],
     },
     legalRefs: ['IRC § 6109 – Identifying Numbers.'],
+    termNotes: [
+      {
+        term: 'ITIN (Form W-7) & 3-Year Expiration Rule',
+        meaningEn:
+          'An ITIN (starts with 9) is strictly for tax reporting when someone cannot get an SSN; it does NOT grant work authorization or EITC/CTC. An ITIN expires automatically if not used on a federal return at least once in 3 consecutive tax years.',
+        meaningBn:
+          'SSN না পেলে ট্যাক্স দেওয়ার জন্য ITIN (৯ দিয়ে শুরু) লাগে—এতে কাজের অনুমতি বা CTC/EITC মেলে না (শুধু ODC $500 হতে পারে)। টানা ৩ বছর ব্যবহার না করলে এটি বাতিল হয়ে যায়।',
+      },
+      {
+        term: 'ATIN (Form W-7A) vs. PTIN',
+        meaningEn:
+          'ATIN is a temporary 2-year ID for a U.S. child placed for legal adoption while waiting for the final SSN. PTIN is an annual IRS registration ID that every paid tax preparer MUST put on client returns.',
+        meaningBn:
+          'ATIN হলো দত্তক নেওয়া শিশুর সাময়িক ট্যাক্স আইডি (সাধারণত ২ বছর)। আর PTIN হলো অর্থের বিনিময়ে ট্যাক্স ফাইল করা প্রিপেয়ারারের বাধ্যতামূলক বাৎসরিক আইডি।',
+      },
+    ],
   },
   {
     id: 'topic-8',
@@ -361,6 +495,36 @@ export const SESSION_04_TOPICS: Session04Topic[] = [
       'IRC § 2(b): Head of Household.',
       'IRC § 2(a): Qualifying Surviving Spouse.',
       'IRC § 63: Standard Deduction.',
+    ],
+    termNotes: [
+      {
+        term: 'December 31 Marital Snapshot Rule (IRC § 7703)',
+        meaningEn:
+          'Your marital status on December 31 at 11:59 PM governs the entire tax year. Getting married on Dec 31 makes you married for the full year; getting a final divorce decree by Dec 31 makes you unmarried.',
+        meaningBn:
+          'সারা বছর কী অবস্থা ছিল তা নয়—৩১ ডিসেম্বর রাতে আপনার বিবাহিত/তালাকপ্রাপ্ত অবস্থা যা থাকবে, পুরো বছরের জন্য সেটাই চূড়ান্ত ধরা হবে।',
+      },
+      {
+        term: 'Considered Unmarried for HOH (IRC § 7703(b))',
+        meaningEn:
+          'A married person can qualify for Head of Household (instead of MFS) if they file separately, pay >50% of home costs, live with a qualifying child >6 months, AND their spouse lived completely apart for the last 6 months (July 1–Dec 31).',
+        meaningBn:
+          'আইনগতভাবে বিবাহিত হলেও বছরের শেষ ৬ মাস (১ জুলাই–৩১ ডিসেম্বর) স্বামী/স্ত্রী সম্পূর্ণ আলাদা থাকলে, যোগ্য সন্তান সাথে থাকলে এবং ঘরের >৫০% খরচ বহন করলে MFS-এর বদলে HOH হওয়া যায়।',
+      },
+      {
+        term: 'MFS Itemized Trap & Joint Liability',
+        meaningEn:
+          'With MFS, if one spouse itemizes on Schedule A, the other spouse gets $0 standard deduction and MUST also itemize. With MFJ, both spouses are 100% jointly and severally liable for the entire tax debt.',
+        meaningBn:
+          'MFS-এ একজন Itemize করলে অন্যজন বাধ্যতামূলকভাবে $0 Standard Deduction পাবেন। আর MFJ করলে পুরো রিটার্নের ট্যাক্সের জন্য স্বামী-স্ত্রী দুজনেই সমানভাবে দায়ী থাকেন।',
+      },
+      {
+        term: 'Qualifying Surviving Spouse (QSS — 2 Years After Death)',
+        meaningEn:
+          'In the year of death, use MFJ. For the NEXT TWO tax years only, if not remarried and maintaining a home for a dependent child, use QSS to keep MFJ tax brackets and $32,200 standard deduction.',
+        meaningBn:
+          'স্বামী/স্ত্রী মারা যাওয়ার বছরে MFJ করতে হয়; তারপরের মাত্র ২ বছর পর্যন্ত পুনরায় বিয়ে না করলে ও ঘরে ডিপেন্ডেন্ট সন্তান থাকলে QSS নিয়ে MFJ-এর সমান সুবিধা পাওয়া যায়।',
+      },
     ],
   },
   {
@@ -417,6 +581,29 @@ export const SESSION_04_TOPICS: Session04Topic[] = [
       'IRC § 152: Definition of dependent.',
       'IRC § 24: Child Tax Credit and Credit for Other Dependents.',
       'IRC § 32: Earned Income Credit.',
+    ],
+    termNotes: [
+      {
+        term: 'Support Test Difference (Qualifying Child vs. Qualifying Relative)',
+        meaningEn:
+          'For a Qualifying Child, the child just must NOT pay over 50% of their OWN support (someone else—even grants/relatives—can help). For a Qualifying Relative, the TAXPAYER alone (or via multiple support Form 2120) must pay over 50%.',
+        meaningBn:
+          'Qualifying Child-এ শিশু নিজের খরচের ৫০%-এর বেশি বহন না করলেই চলে (অর্থ আরেকজন দিলেও সমস্যা নেই)। কিন্তু Qualifying Relative-এ আপনাকেই (করদাতা) তার ৫০%-এর বেশি খরচ দিতে হবে।',
+      },
+      {
+        term: 'Gross Income Limit ($5,300 in 2026) Exemption for Qualifying Child',
+        meaningEn:
+          'A Qualifying Child has NO gross income cap—a 20-year-old college student earning $15,000 can still be claimed if they didn’t pay >50% of their own support. A Qualifying Relative loses eligibility if their 2026 gross taxable income hits $5,300+.',
+        meaningBn:
+          'Qualifying Child বেশি টাকা আয় করলেও সমস্যা নেই যদি নিজের অর্ধেকের বেশি খরচ নিজে না দেয়। কিন্তু Qualifying Relative-এর করযোগ্য আয় ২০২৬ সালে $5,300+ হলেই আর ডিপেন্ডেন্ট হবে না।',
+      },
+      {
+        term: 'Form 8332 (Divorced Parents) & CTC ($2,200) vs. ODC ($500)',
+        meaningEn:
+          'The custodial parent can sign Form 8332 so the noncustodial parent claims CTC ($2,200 if child under 17 with valid SSN issued by due date), while ONLY the custodial parent keeps HOH, EITC, and Child Care Credit (Form 2441).',
+        meaningBn:
+          'ডিভোর্সের পর Custodial অভিভাবক Form 8332 সই করে দিলে অন্য অভিভাবক $2,200 CTC ক্লেইম করতে পারেন, তবে HOH, EITC ও Child Care Credit শুধু Custodial অভিভাবকেরই থাকে।',
+      },
     ],
   },
 ];

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import {
   AlertTriangle,
+  BookOpen,
   Calculator,
   CheckCircle2,
   ClipboardCheck,
@@ -14,19 +15,60 @@ import {
   PRACTICAL_CHECKLIST,
   SCHEDULE_1_LINES,
 } from '../data/schedule1Part1Data';
+import {
+  PART2_DOCUMENT_TABLE,
+  PART2_INTERVIEW_CHECKLIST,
+  PART2_OVERVIEW_FACTS,
+  SCHEDULE_1_PART_2_LINES,
+} from '../data/schedule1Part2Data';
 
 interface Schedule1Part1ViewProps {
   showBengali: boolean;
 }
 
+type Sch1Part = 'part1' | 'part2';
 type Sch1SubView = 'lines' | 'recipes' | 'checklist' | 'calculator';
+type Sch1Part2SubView = 'p2-lines' | 'p2-docs' | 'p2-agi';
 
 export default function Schedule1Part1View({ showBengali }: Schedule1Part1ViewProps) {
+  const [activePart, setActivePart] = useState<Sch1Part>('part1');
   const [subView, setSubView] = useState<Sch1SubView>('lines');
   const [selectedId, setSelectedId] = useState<string>('before-line-1');
   const [searchQuery, setSearchQuery] = useState<string>('');
 
-  // Live Line 9 & Line 10 Sandbox State
+  // Part II State
+  const [part2SubView, setPart2SubView] = useState<Sch1Part2SubView>('p2-lines');
+  const [selectedPart2Id, setSelectedPart2Id] = useState<string>('p2-line-11');
+  const [part2Search, setPart2Search] = useState<string>('');
+
+  // Live Line 26 & AGI Sandbox State (Part II)
+  const [grossIncomeInput, setGrossIncomeInput] = useState<number>(85000);
+  const [p2L11Educator, setP2L11Educator] = useState<number>(300);
+  const [p2L13Hsa, setP2L13Hsa] = useState<number>(1500);
+  const [p2L15SeTaxHalf, setP2L15SeTaxHalf] = useState<number>(2120);
+  const [p2L16SepSimple, setP2L16SepSimple] = useState<number>(3000);
+  const [p2L17SeHealth, setP2L17SeHealth] = useState<number>(4200);
+  const [p2L18CdPenalty, setP2L18CdPenalty] = useState<number>(250);
+  const [p2L19aAlimonyPaid, setP2L19aAlimonyPaid] = useState<number>(0);
+  const [p2L20Ira, setP2L20Ira] = useState<number>(0);
+  const [p2L21StudentLoan, setP2L21StudentLoan] = useState<number>(1800);
+  const [p2L24Other, setP2L24Other] = useState<number>(0);
+
+  const line25OtherTotal = p2L24Other;
+  const line26TotalAdjustments =
+    p2L11Educator +
+    p2L13Hsa +
+    p2L15SeTaxHalf +
+    p2L16SepSimple +
+    p2L17SeHealth +
+    p2L18CdPenalty +
+    p2L19aAlimonyPaid +
+    p2L20Ira +
+    p2L21StudentLoan +
+    line25OtherTotal;
+  const calculatedAgi = Math.max(0, grossIncomeInput - line26TotalAdjustments);
+
+  // Live Line 9 & Line 10 Sandbox State (Part I)
   const [l1StateRefund, setL1StateRefund] = useState<number>(900);
   const [l2aAlimony, setL2aAlimony] = useState<number>(12000);
   const [l2bDateInfo] = useState<string>('06/15/2017');
@@ -49,71 +91,165 @@ export default function Schedule1Part1View({ showBengali }: Schedule1Part1ViewPr
     l1StateRefund + l2aAlimony + l3SchC + l4Form4797 + l5SchE + l6SchF + l7Unemp + line9TotalOtherIncome;
 
   const filteredLines = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
+    const q = searchQuery.trim().toLowerCase().replace(/[–—]/g, '-');
     if (!q) return SCHEDULE_1_LINES;
+    const norm = (s: string) => s.toLowerCase().replace(/[–—]/g, '-');
     return SCHEDULE_1_LINES.filter(
       (item) =>
-        item.lineNumber.toLowerCase().includes(q) ||
-        item.titleEn.toLowerCase().includes(q) ||
-        item.titleBn.toLowerCase().includes(q) ||
-        item.shortHookEn.toLowerCase().includes(q) ||
-        item.whatThisMeansEn.some((w) => w.toLowerCase().includes(q))
+        norm(item.lineNumber).includes(q) ||
+        norm(item.titleEn).includes(q) ||
+        norm(item.titleBn).includes(q) ||
+        norm(item.shortHookEn).includes(q) ||
+        item.whatThisMeansEn.some((w) => norm(w).includes(q)) ||
+        (item.termNotes?.some(
+          (t) => norm(t.term).includes(q) || norm(t.meaningEn).includes(q)
+        ) ??
+          false)
     );
   }, [searchQuery]);
 
+  const filteredPart2Lines = useMemo(() => {
+    const q = part2Search.trim().toLowerCase().replace(/[–—]/g, '-');
+    if (!q) return SCHEDULE_1_PART_2_LINES;
+    const norm = (s: string) => s.toLowerCase().replace(/[–—]/g, '-');
+    return SCHEDULE_1_PART_2_LINES.filter(
+      (item) =>
+        norm(item.lineNumber).includes(q) ||
+        norm(item.titleEn).includes(q) ||
+        norm(item.titleBn).includes(q) ||
+        norm(item.shortHookEn).includes(q) ||
+        item.commonDocsEn.some((d) => norm(d).includes(q)) ||
+        item.keyRulesEn.some((r) => norm(r).includes(q)) ||
+        (item.subItems?.some(
+          (s) => norm(s.subLine).includes(q) || norm(s.descriptionEn).includes(q)
+        ) ??
+          false) ||
+        (item.termNotes?.some(
+          (t) => norm(t.term).includes(q) || norm(t.meaningEn).includes(q)
+        ) ??
+          false)
+    );
+  }, [part2Search]);
+
   const activeItem =
     SCHEDULE_1_LINES.find((i) => i.id === selectedId) || filteredLines[0] || SCHEDULE_1_LINES[0];
+
+  const activePart2Item =
+    SCHEDULE_1_PART_2_LINES.find((i) => i.id === selectedPart2Id) ||
+    filteredPart2Lines[0] ||
+    SCHEDULE_1_PART_2_LINES[0];
 
   const fmtCurrency = (val: number) =>
     val < 0 ? `-$${Math.abs(val).toLocaleString()}` : `$${val.toLocaleString()}`;
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col gap-4 border-b border-slate-200 pb-6 lg:flex-row lg:items-end lg:justify-between">
-        <div className="space-y-1.5">
-          <p className="text-xs font-medium tracking-wide text-slate-500">
-            Schedule 1 Part I · Additional Income (Tax Year 2026) · Flows to Form 1040 Line 8
-          </p>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl text-balance">
-            Schedule 1, Part I — Complete Line-by-Line Study Guide
-          </h1>
-          {showBengali && (
-            <p className="max-w-3xl text-sm leading-relaxed text-slate-600">
-              Schedule 1 Part I (Before Line 1 থেকে Line 10) বিস্তারিত ও কুইক গাইড, ২০২৬ সালের নতুন নিয়ম,
-              ক্লায়েন্ট চেকলিস্ট ও Chef’s Recipes একসাথে—যা শেষে Form 1040-এর Line 8-এ যায়।
+      {/* Header + Top Part I / Part II Switcher */}
+      <div className="flex flex-col gap-4 border-b border-slate-200 pb-6">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+          <div className="space-y-1.5">
+            <p className="text-xs font-medium tracking-wide text-slate-500">
+              {activePart === 'part1'
+                ? 'Schedule 1 Part I · Additional Income (Tax Year 2026) · Flows to Form 1040 Line 8'
+                : 'Schedule 1 Part II · Adjustments to Income (Tax Year 2026) · Flows to Form 1040 Line 10'}
             </p>
-          )}
+            <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl text-balance">
+              {activePart === 'part1'
+                ? 'Schedule 1, Part I — Complete Line-by-Line Study Guide'
+                : 'Schedule 1, Part II — Adjustments to Income (Above-the-Line)'}
+            </h1>
+            {showBengali && (
+              <p className="max-w-3xl text-sm leading-relaxed text-slate-600">
+                {activePart === 'part1'
+                  ? 'Schedule 1 Part I (Before Line 1 থেকে Line 10) বিস্তারিত ও কুইক গাইড, ২০২৬ সালের নতুন নিয়ম, ক্লায়েন্ট চেকলিস্ট ও Chef’s Recipes একসাথে—যা শেষে Form 1040-এর Line 8-এ যায়।'
+                  : 'Schedule 1 Part II (Line 11 থেকে Line 26) সম্পূর্ণ গাইড, ডকুমেন্ট তালিকা, ৯টি ক্লায়েন্ট প্রশ্ন ও লাইভ AGI (Line 10) সিমুলেটর—যা Gross Income কমিয়ে AGI বের করে।'}
+              </p>
+            )}
+          </div>
+
+          {/* Primary Part I vs Part II Selector */}
+          <div className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-100 p-1 w-fit shrink-0">
+            <button
+              type="button"
+              onClick={() => setActivePart('part1')}
+              className={`min-h-[38px] rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
+                activePart === 'part1'
+                  ? 'bg-slate-900 text-white shadow-xs'
+                  : 'text-slate-700 hover:bg-white/70 hover:text-slate-900'
+              }`}
+            >
+              Part I: Additional Income (L1–10)
+            </button>
+            <button
+              type="button"
+              onClick={() => setActivePart('part2')}
+              className={`min-h-[38px] rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
+                activePart === 'part2'
+                  ? 'bg-slate-900 text-white shadow-xs'
+                  : 'text-slate-700 hover:bg-white/70 hover:text-slate-900'
+              }`}
+            >
+              Part II: Adjustments (L11–26)
+            </button>
+          </div>
         </div>
 
         {/* Sub-view Switcher */}
-        <div className="flex flex-wrap items-center gap-1 rounded-xl border border-slate-200 bg-white p-1.5 w-fit">
-          {(
-            [
-              { id: 'lines', label: 'Lines (Before 1 – 10)' },
-              { id: 'recipes', label: "Chef's Recipes (6 Mistakes)" },
-              { id: 'checklist', label: 'Intake Checklist (17)' },
-              { id: 'calculator', label: 'Line 10 Simulator' },
-            ] as { id: Sch1SubView; label: string }[]
-          ).map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setSubView(tab.id)}
-              className={`min-h-[36px] rounded-lg px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
-                subView === tab.id
-                  ? 'bg-sky-600 text-white'
-                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
+        {activePart === 'part1' ? (
+          <div className="flex flex-wrap items-center gap-1 rounded-xl border border-slate-200 bg-white p-1.5 w-fit">
+            {(
+              [
+                { id: 'lines', label: 'Lines (Before 1 – 10)' },
+                { id: 'recipes', label: "Chef's Recipes (6 Mistakes)" },
+                { id: 'checklist', label: 'Intake Checklist (17)' },
+                { id: 'calculator', label: 'Line 10 Simulator' },
+              ] as { id: Sch1SubView; label: string }[]
+            ).map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setSubView(tab.id)}
+                className={`min-h-[36px] rounded-lg px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                  subView === tab.id
+                    ? 'bg-sky-600 text-white'
+                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <div className="flex flex-wrap items-center gap-1 rounded-xl border border-slate-200 bg-white p-1.5 w-fit">
+            {(
+              [
+                { id: 'p2-lines', label: 'Lines 11–26 & 24a–24z' },
+                { id: 'p2-docs', label: 'Docs Matrix & 9 Intake Questions' },
+                { id: 'p2-agi', label: 'Line 26 → AGI Simulator' },
+              ] as { id: Sch1Part2SubView; label: string }[]
+            ).map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setPart2SubView(tab.id)}
+                className={`min-h-[36px] rounded-lg px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                  part2SubView === tab.id
+                    ? 'bg-sky-600 text-white'
+                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
-      {/* VIEW 1: LINE-BY-LINE EXPLORER */}
-      {subView === 'lines' && (
+      {/* PART I VIEWS */}
+      {activePart === 'part1' && (
+        <>
+          {/* VIEW 1: LINE-BY-LINE EXPLORER */}
+          {subView === 'lines' && (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
           {/* Left Line Selector */}
           <aside className="rounded-xl border border-slate-200 bg-white p-4 space-y-3 lg:col-span-4 lg:sticky lg:top-4">
@@ -228,6 +364,33 @@ export default function Schedule1Part1View({ showBengali }: Schedule1Part1ViewPr
                 </div>
               )}
             </div>
+
+            {/* Key Terms & Concepts Explained (Part I) */}
+            {activeItem.termNotes && activeItem.termNotes.length > 0 && (
+              <div className="rounded-xl border border-indigo-200 bg-indigo-50/50 p-4 space-y-2.5">
+                <div className="flex items-center gap-2 text-xs font-semibold text-indigo-950">
+                  <BookOpen className="h-4 w-4 shrink-0 text-indigo-700" aria-hidden="true" />
+                  <span>
+                    Key Terms &amp; Concepts Clarified
+                    {showBengali ? ' (এই লাইনের মূল শব্দ ও ধারণার সহজ ব্যাখ্যা)' : ''}
+                  </span>
+                </div>
+                <div className="space-y-2">
+                  {activeItem.termNotes.map((note) => (
+                    <div
+                      key={note.term}
+                      className="rounded-lg border border-indigo-100 bg-white px-3.5 py-2.5 space-y-1"
+                    >
+                      <p className="text-xs font-semibold text-indigo-900">{note.term}</p>
+                      <p className="text-xs leading-relaxed text-slate-700">{note.meaningEn}</p>
+                      {showBengali && (
+                        <p className="text-xs leading-relaxed text-slate-600">{note.meaningBn}</p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {/* 2026 Updates Box */}
             {activeItem.updates2026En && (
@@ -707,6 +870,543 @@ export default function Schedule1Part1View({ showBengali }: Schedule1Part1ViewPr
               </p>
             )}
           </div>
+        </div>
+      )}
+        </>
+      )}
+
+      {/* PART II VIEWS: ADJUSTMENTS TO INCOME (LINES 11-26 -> FORM 1040 LINE 10) */}
+      {activePart === 'part2' && (
+        <div className="space-y-6">
+          {/* Above-the-Line Concept & Why Adjustments Matter Banner */}
+          <div className="rounded-xl border border-sky-200 bg-sky-50/60 p-5 space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs font-semibold uppercase tracking-wide text-sky-900">
+                Above-the-Line Deductions · Core AGI Formula
+              </p>
+              <span className="font-mono-tabular text-xs font-semibold text-emerald-800">
+                Schedule 1 Line 26 &rarr; Form 1040 Line 10
+              </span>
+            </div>
+            <p className="font-mono-tabular text-sm font-semibold text-slate-900">
+              {PART2_OVERVIEW_FACTS.formulaEn}
+            </p>
+            <ul className="grid grid-cols-1 gap-1.5 text-xs text-slate-700 md:grid-cols-3 list-disc pl-4">
+              {PART2_OVERVIEW_FACTS.whyItMattersEn.map((fact, idx) => (
+                <li key={idx}>{fact}</li>
+              ))}
+            </ul>
+            {showBengali && (
+              <p className="border-t border-sky-200/70 pt-2 text-xs leading-relaxed text-slate-700">
+                {PART2_OVERVIEW_FACTS.whyItMattersBn}
+              </p>
+            )}
+          </div>
+
+          {/* VIEW 1 (PART II): LINES 11-26 EXPLORER */}
+          {part2SubView === 'p2-lines' && (
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+              <aside className="rounded-xl border border-slate-200 bg-white p-4 space-y-3 lg:col-span-4 lg:sticky lg:top-4">
+                <div className="relative">
+                  <Search
+                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                    aria-hidden="true"
+                  />
+                  <input
+                    type="text"
+                    value={part2Search}
+                    onChange={(e) => setPart2Search(e.target.value)}
+                    placeholder="Search Line 11, HSA, 1098-E, Alimony, 24a..."
+                    aria-label="Search Schedule 1 Part II lines"
+                    className="w-full rounded-lg border border-slate-200 bg-white py-2 pl-9 pr-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-600/20"
+                  />
+                </div>
+
+                <div className="max-h-[620px] space-y-1 overflow-y-auto pr-1">
+                  {filteredPart2Lines.map((item) => {
+                    const isSelected = item.id === activePart2Item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => setSelectedPart2Id(item.id)}
+                        className={`w-full rounded-lg border p-2.5 text-left transition-colors ${
+                          isSelected
+                            ? 'border-sky-500 bg-sky-50/70'
+                            : 'border-transparent hover:border-slate-200 hover:bg-slate-50'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-mono-tabular text-xs font-semibold text-sky-700">
+                            {item.lineNumber}
+                          </span>
+                          <span className="text-[11px] font-medium text-slate-500">
+                            {item.category}
+                          </span>
+                        </div>
+                        <p className="mt-0.5 text-xs font-medium text-slate-900 line-clamp-2">
+                          {item.titleEn}
+                        </p>
+                      </button>
+                    );
+                  })}
+                </div>
+              </aside>
+
+              <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-6 lg:col-span-8">
+                <div className="space-y-2 border-b border-slate-100 pb-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-mono-tabular text-sm font-semibold text-sky-700">
+                      Schedule 1, Part II · {activePart2Item.lineNumber}
+                    </span>
+                    <span className="rounded-md bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
+                      {activePart2Item.category}
+                    </span>
+                  </div>
+                  <h2 className="text-xl font-semibold text-slate-900 sm:text-2xl">
+                    {activePart2Item.titleEn}
+                  </h2>
+                  {showBengali && (
+                    <p className="text-sm font-medium text-sky-700">{activePart2Item.titleBn}</p>
+                  )}
+                </div>
+
+                {/* Quick Recall Hook */}
+                <div className="rounded-xl border border-sky-200 bg-sky-50/60 p-4 space-y-1">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-sky-900">
+                    <Lightbulb className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>Quick Recall &amp; ProSeries Rule</span>
+                  </div>
+                  <p className="text-sm font-medium text-slate-900">{activePart2Item.shortHookEn}</p>
+                  {showBengali && (
+                    <p className="text-sm text-slate-700">{activePart2Item.shortHookBn}</p>
+                  )}
+                </div>
+
+                {/* Who Qualifies */}
+                <div className="space-y-2">
+                  <h3 className="text-sm font-semibold text-slate-900">Who Qualifies</h3>
+                  <ul className="space-y-1 text-sm text-slate-700 list-disc pl-5">
+                    {activePart2Item.whoQualifiesEn.map((q, idx) => (
+                      <li key={idx}>{q}</li>
+                    ))}
+                  </ul>
+                  {showBengali && (
+                    <p className="text-xs leading-relaxed text-slate-600">
+                      <strong className="text-slate-900">যোগ্যতা: </strong>
+                      {activePart2Item.whoQualifiesBn}
+                    </p>
+                  )}
+                </div>
+
+                {/* Key Rules */}
+                <div className="space-y-2.5">
+                  <h3 className="text-sm font-semibold text-slate-900">Key Rules &amp; Limits</h3>
+                  <ul className="space-y-1.5 text-sm leading-relaxed text-slate-700 list-disc pl-5">
+                    {activePart2Item.keyRulesEn.map((line, i) => (
+                      <li key={i}>{line}</li>
+                    ))}
+                  </ul>
+                  {showBengali && (
+                    <div className="rounded-lg border border-slate-200 bg-slate-50 p-3.5 text-sm leading-relaxed text-slate-700">
+                      <strong className="text-slate-900">সহজ বাংলা ব্যাখ্যা: </strong>
+                      {activePart2Item.keyRulesBn}
+                    </div>
+                  )}
+                </div>
+
+                {/* Key Terms & Concepts Explained (Part II) */}
+                {activePart2Item.termNotes && activePart2Item.termNotes.length > 0 && (
+                  <div className="rounded-xl border border-indigo-200 bg-indigo-50/50 p-4 space-y-2.5">
+                    <div className="flex items-center gap-2 text-xs font-semibold text-indigo-950">
+                      <BookOpen className="h-4 w-4 shrink-0 text-indigo-700" aria-hidden="true" />
+                      <span>
+                        Key Terms &amp; Concepts Clarified
+                        {showBengali ? ' (এই সেকশনের জটিল শব্দ ও ধারণার সহজ ব্যাখ্যা)' : ''}
+                      </span>
+                    </div>
+                    <div className="space-y-2">
+                      {activePart2Item.termNotes.map((note) => (
+                        <div
+                          key={note.term}
+                          className="rounded-lg border border-indigo-100 bg-white px-3.5 py-2.5 space-y-1"
+                        >
+                          <p className="text-xs font-semibold text-indigo-900">{note.term}</p>
+                          <p className="text-xs leading-relaxed text-slate-700">{note.meaningEn}</p>
+                          {showBengali && (
+                            <p className="text-xs leading-relaxed text-slate-600">{note.meaningBn}</p>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Sub-Items Table (for 19a-19c & 24a-24z) */}
+                {activePart2Item.subItems && (
+                  <div className="overflow-x-auto rounded-lg border border-slate-200">
+                    <table className="w-full text-left text-sm">
+                      <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
+                        <tr>
+                          <th className="px-4 py-2.5">Sub-Line</th>
+                          <th className="px-4 py-2.5">Official 2026 Schedule 1 Item</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-200">
+                        {activePart2Item.subItems.map((sub) => (
+                          <tr key={sub.subLine}>
+                            <td className="px-4 py-2.5 font-mono-tabular font-semibold text-sky-700 whitespace-nowrap">
+                              {sub.subLine}
+                            </td>
+                            <td className="px-4 py-2.5 text-slate-900">
+                              <span>{sub.descriptionEn}</span>
+                              {showBengali && (
+                                <span className="block text-xs text-slate-500">
+                                  {sub.descriptionBn}
+                                </span>
+                              )}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+
+                {/* Example */}
+                {activePart2Item.exampleEn && (
+                  <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-4 space-y-2">
+                    <p className="text-xs font-semibold text-emerald-900">Practical Example</p>
+                    <p className="text-sm leading-relaxed text-slate-900">
+                      {activePart2Item.exampleEn}
+                    </p>
+                    {showBengali && activePart2Item.exampleBn && (
+                      <p className="text-sm leading-relaxed text-slate-700">
+                        {activePart2Item.exampleBn}
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                {/* Common Documents & ProSeries Tip */}
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                  <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-2">
+                    <div className="flex items-center gap-2 text-xs font-semibold text-slate-900">
+                      <FileText className="h-4 w-4 text-slate-500" aria-hidden="true" />
+                      <span>Common Documents</span>
+                    </div>
+                    <ul className="space-y-1 text-xs leading-relaxed text-slate-700 list-disc pl-4">
+                      {activePart2Item.commonDocsEn.map((doc, idx) => (
+                        <li key={idx}>{doc}</li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-2">
+                    <div className="flex items-center gap-2 text-xs font-semibold text-slate-900">
+                      <CheckCircle2 className="h-4 w-4 text-emerald-700" aria-hidden="true" />
+                      <span>Preparer &amp; ProSeries Reminder</span>
+                    </div>
+                    <p className="text-xs leading-relaxed text-slate-800">
+                      {activePart2Item.proSeriesTipEn}
+                    </p>
+                    {showBengali && (
+                      <p className="text-xs leading-relaxed text-slate-600">
+                        {activePart2Item.proSeriesTipBn}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* VIEW 2 (PART II): DOCS MATRIX & 9 INTAKE QUESTIONS */}
+          {part2SubView === 'p2-docs' && (
+            <div className="space-y-6">
+              {/* Self-Employed Trio & Key Takeaways */}
+              <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-5 space-y-2">
+                <h2 className="text-sm font-semibold text-emerald-950">
+                  Self-Employed Trio (Schedule C / F / 1065 Partner) — Always Check All Three!
+                </h2>
+                <p className="text-xs text-slate-700">
+                  1) <strong>Line 15</strong>: 50% Deductible Self-Employment Tax (auto from Schedule SE) ·
+                  2) <strong>Line 16</strong>: SEP / SIMPLE / Solo 401(k) ·
+                  3) <strong>Line 17</strong>: Self-Employed Health Insurance (watch Form 1095-A Premium Tax Credit interaction).
+                </p>
+                {showBengali && (
+                  <p className="text-xs text-emerald-900">
+                    স্ব-কর্মসংস্থিত ক্লায়েন্ট পেলেই এই ৩টি অ্যাডজাস্টমেন্ট (Line 15, 16 ও 17) অবশ্যই যাচাই করবেন!
+                  </p>
+                )}
+              </div>
+
+              {/* Document Mapping Table */}
+              <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-4">
+                <h2 className="text-lg font-semibold text-slate-900">
+                  Adjustments to Income — Document Quick Reference Table
+                </h2>
+                <div className="overflow-x-auto rounded-lg border border-slate-200">
+                  <table className="w-full text-left text-sm">
+                    <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
+                      <tr>
+                        <th className="px-4 py-3">Line</th>
+                        <th className="px-4 py-3">Adjustment</th>
+                        <th className="px-4 py-3">Common Document</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-200">
+                      {PART2_DOCUMENT_TABLE.map((row) => (
+                        <tr key={row.line}>
+                          <td className="px-4 py-2.5 font-mono-tabular text-xs font-semibold text-sky-700 whitespace-nowrap">
+                            {row.line}
+                          </td>
+                          <td className="px-4 py-2.5 text-slate-900">
+                            <span className="font-medium">{row.adjustmentEn}</span>
+                            {showBengali && (
+                              <span className="block text-xs text-slate-500">
+                                {row.adjustmentBn}
+                              </span>
+                            )}
+                          </td>
+                          <td className="px-4 py-2.5 text-xs font-medium text-slate-700">
+                            {row.commonDocument}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              {/* Client Interview 9 Questions */}
+              <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-4">
+                <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
+                  <ClipboardCheck className="h-5 w-5 text-sky-700" aria-hidden="true" />
+                  <div>
+                    <h2 className="text-lg font-semibold text-slate-900">
+                      Client Interview Questions (9 Essential Adjustment Checks)
+                    </h2>
+                    {showBengali && (
+                      <p className="text-xs text-slate-600">
+                        প্রতিটি ক্লায়েন্টকে ইনটেক বা রিভিউয়ের সময় যে ৯টি প্রশ্ন করে অ্যাডজাস্টমেন্ট খুঁজে বের করবেন।
+                      </p>
+                    )}
+                  </div>
+                </div>
+                <div className="overflow-x-auto rounded-lg border border-slate-200">
+                  <table className="w-full text-left text-sm">
+                    <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
+                      <tr>
+                        <th className="px-4 py-3">Ask the Client</th>
+                        <th className="px-4 py-3">Schedule 1 Line</th>
+                        <th className="px-4 py-3">Document / Verification</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-200">
+                      {PART2_INTERVIEW_CHECKLIST.map((item, idx) => (
+                        <tr key={idx}>
+                          <td className="px-4 py-3 text-slate-900">
+                            <span className="font-medium">{item.questionEn}</span>
+                            {showBengali && (
+                              <span className="block pt-0.5 text-xs text-slate-500">
+                                {item.questionBn}
+                              </span>
+                            )}
+                          </td>
+                          <td className="px-4 py-3 font-mono-tabular text-xs font-semibold text-sky-800 whitespace-nowrap">
+                            {item.lineRef}
+                          </td>
+                          <td className="px-4 py-3 text-xs text-slate-700">
+                            {item.whatToCollectEn}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* VIEW 3 (PART II): LIVE LINE 26 -> FORM 1040 LINE 10 -> AGI SIMULATOR */}
+          {part2SubView === 'p2-agi' && (
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+              <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-5 lg:col-span-7">
+                <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
+                  <Calculator className="h-5 w-5 text-sky-700" aria-hidden="true" />
+                  <div>
+                    <h2 className="text-base font-semibold text-slate-900">
+                      Schedule 1 Line 26 &amp; Form 1040 AGI Sandbox
+                    </h2>
+                    <p className="text-xs text-slate-500">
+                      Gross Income (1040 Line 9) &minus; Schedule 1 Line 26 (&rarr; 1040 Line 10) = Form 1040 Line 11 (AGI)
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 text-xs">
+                  <label className="space-y-1 sm:col-span-2">
+                    <span className="font-semibold text-slate-900">
+                      Form 1040 Line 9 · Total Gross Income (Before Adjustments)
+                    </span>
+                    <input
+                      type="number"
+                      value={grossIncomeInput}
+                      onChange={(e) => setGrossIncomeInput(Math.max(0, Number(e.target.value) || 0))}
+                      className="w-full rounded-lg border border-sky-300 bg-sky-50/40 px-3 py-2 font-mono-tabular text-sm font-semibold text-slate-900"
+                    />
+                  </label>
+
+                  <label className="space-y-1">
+                    <span className="font-medium text-slate-700">Line 11 · Educator Expenses</span>
+                    <input
+                      type="number"
+                      value={p2L11Educator}
+                      onChange={(e) => setP2L11Educator(Math.max(0, Number(e.target.value) || 0))}
+                      className="w-full rounded-lg border border-slate-200 px-3 py-2 font-mono-tabular text-sm"
+                    />
+                  </label>
+
+                  <label className="space-y-1">
+                    <span className="font-medium text-slate-700">Line 13 · HSA Deduction (8889)</span>
+                    <input
+                      type="number"
+                      value={p2L13Hsa}
+                      onChange={(e) => setP2L13Hsa(Math.max(0, Number(e.target.value) || 0))}
+                      className="w-full rounded-lg border border-slate-200 px-3 py-2 font-mono-tabular text-sm"
+                    />
+                  </label>
+
+                  <label className="space-y-1">
+                    <span className="font-medium text-slate-700">Line 15 · 50% SE Tax (Sch SE)</span>
+                    <input
+                      type="number"
+                      value={p2L15SeTaxHalf}
+                      onChange={(e) => setP2L15SeTaxHalf(Math.max(0, Number(e.target.value) || 0))}
+                      className="w-full rounded-lg border border-slate-200 px-3 py-2 font-mono-tabular text-sm"
+                    />
+                  </label>
+
+                  <label className="space-y-1">
+                    <span className="font-medium text-slate-700">Line 16 · SEP / SIMPLE / Solo 401(k)</span>
+                    <input
+                      type="number"
+                      value={p2L16SepSimple}
+                      onChange={(e) => setP2L16SepSimple(Math.max(0, Number(e.target.value) || 0))}
+                      className="w-full rounded-lg border border-slate-200 px-3 py-2 font-mono-tabular text-sm"
+                    />
+                  </label>
+
+                  <label className="space-y-1">
+                    <span className="font-medium text-slate-700">Line 17 · SE Health Insurance</span>
+                    <input
+                      type="number"
+                      value={p2L17SeHealth}
+                      onChange={(e) => setP2L17SeHealth(Math.max(0, Number(e.target.value) || 0))}
+                      className="w-full rounded-lg border border-slate-200 px-3 py-2 font-mono-tabular text-sm"
+                    />
+                  </label>
+
+                  <label className="space-y-1">
+                    <span className="font-medium text-slate-700">Line 18 · Early Withdrawal Penalty (CD)</span>
+                    <input
+                      type="number"
+                      value={p2L18CdPenalty}
+                      onChange={(e) => setP2L18CdPenalty(Math.max(0, Number(e.target.value) || 0))}
+                      className="w-full rounded-lg border border-slate-200 px-3 py-2 font-mono-tabular text-sm"
+                    />
+                  </label>
+
+                  <label className="space-y-1">
+                    <span className="font-medium text-slate-700">Line 19a · Alimony Paid (Pre-2019)</span>
+                    <input
+                      type="number"
+                      value={p2L19aAlimonyPaid}
+                      onChange={(e) => setP2L19aAlimonyPaid(Math.max(0, Number(e.target.value) || 0))}
+                      className="w-full rounded-lg border border-slate-200 px-3 py-2 font-mono-tabular text-sm"
+                    />
+                  </label>
+
+                  <label className="space-y-1">
+                    <span className="font-medium text-slate-700">Line 20 · Traditional IRA Deduction</span>
+                    <input
+                      type="number"
+                      value={p2L20Ira}
+                      onChange={(e) => setP2L20Ira(Math.max(0, Number(e.target.value) || 0))}
+                      className="w-full rounded-lg border border-slate-200 px-3 py-2 font-mono-tabular text-sm"
+                    />
+                  </label>
+
+                  <label className="space-y-1">
+                    <span className="font-medium text-slate-700">Line 21 · Student Loan Interest (1098-E)</span>
+                    <input
+                      type="number"
+                      value={p2L21StudentLoan}
+                      onChange={(e) => setP2L21StudentLoan(Math.max(0, Number(e.target.value) || 0))}
+                      className="w-full rounded-lg border border-slate-200 px-3 py-2 font-mono-tabular text-sm"
+                    />
+                  </label>
+
+                  <label className="space-y-1">
+                    <span className="font-medium text-slate-700">Line 25 · Other (24a–24z Total)</span>
+                    <input
+                      type="number"
+                      value={p2L24Other}
+                      onChange={(e) => setP2L24Other(Math.max(0, Number(e.target.value) || 0))}
+                      className="w-full rounded-lg border border-slate-200 px-3 py-2 font-mono-tabular text-sm"
+                    />
+                  </label>
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-4 lg:col-span-5">
+                <h2 className="text-base font-semibold text-slate-900 border-b border-slate-100 pb-3">
+                  Live Roll-Up to Form 1040 Line 10 &amp; Line 11 (AGI)
+                </h2>
+
+                <div className="space-y-2.5 text-sm">
+                  <div className="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-4 py-3">
+                    <div>
+                      <p className="font-semibold text-slate-900">Schedule 1, Line 25</p>
+                      <p className="text-xs text-slate-500">Total Other Adjustments (24a–24z)</p>
+                    </div>
+                    <span className="font-mono-tabular text-base font-semibold text-slate-900">
+                      {fmtCurrency(line25OtherTotal)}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center justify-between rounded-lg border border-sky-300 bg-sky-50/70 px-4 py-3">
+                    <div>
+                      <p className="font-semibold text-sky-950">Schedule 1, Line 26</p>
+                      <p className="text-xs text-sky-800">Flows to Form 1040 Line 10 (Adjustments)</p>
+                    </div>
+                    <span className="font-mono-tabular text-lg font-bold text-sky-800">
+                      &minus;{fmtCurrency(line26TotalAdjustments)}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center justify-between rounded-lg border border-emerald-300 bg-emerald-50/70 px-4 py-3.5">
+                    <div>
+                      <p className="font-semibold text-emerald-950">Form 1040, Line 11 (AGI)</p>
+                      <p className="text-xs text-emerald-800">Gross Income &minus; Line 10 Adjustments</p>
+                    </div>
+                    <span className="font-mono-tabular text-xl font-bold text-emerald-800">
+                      {fmtCurrency(calculatedAgi)}
+                    </span>
+                  </div>
+                </div>
+
+                {showBengali && (
+                  <p className="text-xs leading-relaxed text-slate-600">
+                    মনে রাখবেন: Line 19b (প্রাপকের SSN) ও Line 19c (চুক্তির তারিখ) এবং Line 22 (Reserved)
+                    যোগফলে আসে না। Line 11–23 + Line 25 মিলে Schedule 1 Line 26 হয় এবং তা Form 1040
+                    Line 10-এ গিয়ে মোট আয় কমিয়ে AGI বের করে।
+                  </p>
+                )}
+              </div>
+            </div>
+          )}
         </div>
       )}
     </div>

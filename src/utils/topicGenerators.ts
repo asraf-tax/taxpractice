@@ -23,6 +23,7 @@ export type TopicFocus =
   | 'payroll-eftps'
   | 'acronyms'
   | 'line8-sch1'
+  | 'sch1-part2'
   | 'adj-ded-cred-amend'
   | 'business-entities'
   | 'irs-representation'
@@ -113,6 +114,12 @@ export const TOPIC_FOCUS_OPTIONS: TopicFocusOption[] = [
     session: 'Schedule 1',
     labelEn: 'Tricky 1040 Line 8: Schedule 1 Part I Mastery (Lines 1–10 & 8a–8z)',
     labelBn: 'Form 1040 Line 8 ও Schedule 1 Part I (Lines 1–10 ও 8a–8z)',
+  },
+  {
+    id: 'sch1-part2',
+    session: 'Schedule 1',
+    labelEn: 'Schedule 1 Part II: Adjustments to Income (Lines 11–26 → 1040 Line 10)',
+    labelBn: 'Schedule 1 Part II: Adjustments to Income (Lines 11–26 → 1040 Line 10)',
   },
   {
     id: 'adj-ded-cred-amend',
@@ -2862,6 +2869,494 @@ export const EXTRA_TOPIC_SINGLES: TaggedGenerator[] = [
       );
     },
   },
+
+  // =========================================================
+  // SCHEDULE 1 PART II (ADJUSTMENTS TO INCOME, LINES 11–26)
+  // =========================================================
+  {
+    topic: 'sch1-part2',
+    session: 'Schedule 1',
+    gen: (uid) => {
+      const name = pick(NAMES);
+      const grossIncome = randInt(58000, 124000, 2000);
+      const edu = pick([250, 300]);
+      const hsa = randInt(900, 2400, 300);
+      const studentLoan = randInt(800, 2200, 200);
+      const totalAdj = edu + hsa + studentLoan;
+      const agi = grossIncome - totalAdj;
+      const wrongDouble = grossIncome + totalAdj;
+      return buildQuestion(
+        uid,
+        'Schedule 1',
+        'Sch 1 Part II · AGI & Line 26 Math',
+        `${name} takes the Standard Deduction and has Form 1040 Line 9 Gross Income of ${fmt(grossIncome)}. Verified Schedule 1 Part II adjustments are: Educator Expenses (Line 11) = ${fmt(edu)}, Direct HSA (Line 13) = ${fmt(hsa)}, and Student Loan Interest (Line 21) = ${fmt(studentLoan)}. What flows to Schedule 1 Line 26 → Form 1040 Line 10, and what is Form 1040 Line 11 (AGI)?`,
+        `${name} Standard Deduction নিয়েছেন এবং তাঁর Form 1040 Line 9 মোট আয় ${fmt(grossIncome)}। তাঁর Schedule 1 Part II-তে আছে: Educator ${fmt(edu)} (Line 11), নিজস্ব HSA ${fmt(hsa)} (Line 13) ও Student Loan Interest ${fmt(studentLoan)} (Line 21)। Schedule 1 Line 26 হয়ে 1040 Line 10-এ কত যাবে এবং Line 11 (AGI) কত হবে?`,
+        [
+          {
+            textEn: `1040 Line 10 Adjustments = ${fmt(totalAdj)}; Form 1040 Line 11 AGI = ${fmt(agi)} (above-the-line even with Standard Deduction)`,
+            textBn: `1040 Line 10 Adjustments = ${fmt(totalAdj)}; Form 1040 Line 11 AGI = ${fmt(agi)} (Standard Deduction নিলেও পাওয়া যায়)`,
+            isCorrect: true,
+          },
+          {
+            textEn: `1040 Line 10 Adjustments = $0 (must itemize on Schedule A to claim adjustments); AGI = ${fmt(grossIncome)}`,
+            textBn: `1040 Line 10 = $0 (Standard Deduction নিলে কোনো Adjustment পাওয়া যায় না); AGI = ${fmt(grossIncome)}`,
+            isCorrect: false,
+          },
+          {
+            textEn: `1040 Line 8 Other Income = ${fmt(totalAdj)}; Form 1040 Line 11 AGI = ${fmt(wrongDouble)}`,
+            textBn: `1040 Line 8-এ ${fmt(totalAdj)} যোগ হয়ে AGI = ${fmt(wrongDouble)} হবে`,
+            isCorrect: false,
+          },
+          {
+            textEn: `1040 Line 10 Adjustments = ${fmt(hsa + studentLoan)} (Line 11 Educator excluded); AGI = ${fmt(grossIncome - hsa - studentLoan)}`,
+            textBn: `1040 Line 10 = ${fmt(hsa + studentLoan)} (Line 11 বাদ যাবে); AGI = ${fmt(grossIncome - hsa - studentLoan)}`,
+            isCorrect: false,
+          },
+        ],
+        `Answer: Schedule 1 Line 26 sums Lines 11–23 + 25 = ${fmt(totalAdj)}, flowing to Form 1040 Line 10. AGI (Line 11) = ${fmt(grossIncome)} − ${fmt(totalAdj)} = ${fmt(agi)} regardless of Standard vs Itemized Deduction.`,
+        `উত্তর: Schedule 1 Line 26 = ${fmt(totalAdj)} যা Form 1040 Line 10-এ যায়; তাই Line 11 AGI = ${fmt(grossIncome)} − ${fmt(totalAdj)} = ${fmt(agi)} (Standard Deduction নিলেও এটি বাদ যায়)।`,
+        'Above-the-Line Adjustments (Schedule 1 Line 26 -> 1040 Line 10) reduce Line 9 to AGI (Line 11), expanding room for Education Credits, IRA & CTC phase-outs.',
+        'Schedule 1 Part II Line 26 যায় Form 1040 Line 10-এ এবং Line 9 থেকে বাদ হয়ে AGI (Line 11) কমায়—এমনকি Standard Deduction নিলেও।'
+      );
+    },
+  },
+  {
+    topic: 'sch1-part2',
+    session: 'Schedule 1',
+    gen: (uid) => {
+      const name = pick(NAMES);
+      const q = pick([
+        {
+          tag: 'Sch 1 Part II · Line 11 Educator Expenses',
+          qEn: `${name} is a full-time K–12 public school counselor who spent $520 on counseling books and classroom supplies, of which the school reimbursed $280. How much qualifies on Schedule 1 Line 11 (Educator Expenses)?`,
+          qBn: `${name} একজন K–12 পাবলিক স্কুলের কাউন্সেলর, যিনি বই ও ক্লাসরুম সাপ্লাইয়ে $520 খরচ করেছেন এবং স্কুল $280 রিইমবার্স করেছে। Schedule 1 Line 11-এ কত টাকা বসবে?`,
+          rightEn: '$240 (only qualified unreimbursed K–12 expenses = $520 − $280, within the $300 educator cap)',
+          rightBn: '$240 (স্কুল থেকে ফেরত পাওয়া $280 বাদ দিলে নিজ খরচের $240 যা $300 সীমার মধ্যে)',
+          wrongsEn: [
+            '$520 (reimbursed expenses can still be deducted on Line 11)',
+            '$0 (school counselors are excluded; only classroom teachers qualify)',
+            '$240 on Schedule A Itemized Deductions instead of Schedule 1 Line 11',
+          ],
+          wrongsBn: [
+            '$520 (রিইমবার্সড অংশও Line 11-এ বাদ যায়)',
+            '$0 (স্কুল কাউন্সেলর Line 11 পান না, কেবল ক্লাসরুম শিক্ষক পান)',
+            'Schedule 1 Line 11 নয়, Schedule A-তে $240 বসাতে হবে',
+          ],
+          tipEn: 'Line 11 covers K–12 teachers, instructors, counselors, principals & aides (900+ hrs) for unreimbursed classroom books, supplies & computer gear.',
+          tipBn: 'Line 11-এ K–12 শিক্ষক, কাউন্সেলর, প্রিন্সিপাল ও এইডদের শুধু নিজ পকেটের (Unreimbursed) খরচই যায়।',
+        },
+        {
+          tag: 'Sch 1 Part II · Line 12 (Form 2106)',
+          qEn: `Which taxpayer can legitimately claim W-2 work expenses on Schedule 1 Line 12 using Form 2106?`,
+          qBn: `নিচের কোন করদাতা Form 2106 ব্যবহার করে বৈধভাবে Schedule 1 Line 12-তে ব্যবসার খরচ ক্লেম করতে পারবেন?`,
+          rightEn: 'An Armed Forces Reservist traveling >100 miles, a Qualified Performing Artist, or a Fee-Basis State/Local Government Official',
+          rightBn: 'সশস্ত্র বাহিনীর রিজার্ভিস্ট (>১০০ মাইল ভ্রমণ), Qualified Performing Artist অথবা Fee-Basis স্টেট/লোকাল সরকারি কর্মকর্তা',
+          wrongsEn: [
+            'Any regular W-2 remote software engineer deducting home internet and office desk',
+            'Any W-2 nurse or truck driver whose employer did not reimburse uniforms or meals',
+            'Every Schedule C sole proprietor instead of using Schedule C Part II expenses',
+          ],
+          wrongsBn: [
+            'যেকোনো সাধারণ W-2 রিমোট চাকরিজীবী যিনি বাসার ইন্টারনেট খরচ বাদ দিতে চান',
+            'যেকোনো W-2 নার্স বা ড্রাইভার যাঁর ইউনিফর্ম অফিস রিইমবার্স করেনি',
+            'প্রতিটি Schedule C ফ্রিল্যান্সার Schedule C-এর বদলে Form 2106 ব্যবহার করবেন',
+          ],
+          tipEn: 'Form 2106 on Schedule 1 Line 12 is strictly limited to Reservists, Qualified Performing Artists & Fee-Basis Govt Officials.',
+          tipBn: 'সাধারণ W-2 কর্মচারীদের খরচ Line 12 (Form 2106)-এ যায় না—শুধু ৩টি বিশেষ পেশায় প্রযোজ্য।',
+        },
+        {
+          tag: 'Sch 1 Part II · Line 14 (Form 3903 Military Moving)',
+          qEn: `${name}, a civilian corporate accountant, paid $4,800 moving across states for a new employer. Also, what new 2026 checkbox appears on Schedule 1 Line 14?`,
+          qBn: `বেসরকারি চাকরিজীবী ${name} নতুন চাকরির জন্য অন্য স্টেটে যেতে $4,800 মুভিং খরচ করেছেন। ফেডারেল Line 14-এ তিনি কত পাবেন এবং ২০২৬-এর Line 14-এ নতুন কোন চেকবক্স আছে?`,
+          rightEn: '$0 deduction (civilian moves do NOT qualify); Line 14 is for Active-Duty Military/intelligence orders (Form 3903) and adds a "claiming only storage fees" checkbox',
+          rightBn: '$0 ডিডাকশন (সাধারণ চাকরির মুভিং বাদ যায় না); Line 14 শুধু সামরিক আদেশে (Form 3903) প্রযোজ্য এবং "claiming only storage fees" চেকবক্স আছে',
+          wrongsEn: [
+            '$4,800 deduction on Line 14 using Form 3903 whenever moving >50 miles for any new W-2 job',
+            '$4,800 deduction on Line 12 (Form 2106); Line 14 is reserved for educator classroom storage',
+            '$2,400 (50% of civilian moving costs) on Schedule 1 Line 14',
+          ],
+          wrongsBn: [
+            '৫০+ মাইল দূরে নতুন চাকরির জন্য Form 3903 দিয়ে $4,800 পুরোটা বাদ যাবে',
+            'Line 12 (Form 2106)-এ $4,800 বাদ যাবে; Line 14 শিক্ষকদের স্টোরেজের জন্য',
+            'বেসরকারি মুভিংয়ের ৫০% ($2,400) Line 14-এ বাদ দেওয়া যায়',
+          ],
+          tipEn: 'Check Military PCS Orders before opening Form 3903; use the 2026 Line 14 checkbox when military taxpayers claim ONLY storage fees.',
+          tipBn: 'সামরিক আদেশ ছাড়া Form 3903 ব্যবহার করবেন না; শুধু স্টোরেজ ফি হলে Line 14 চেকবক্সে টিক দিন।',
+        },
+      ]);
+      return buildQuestion(
+        uid,
+        'Schedule 1',
+        q.tag,
+        q.qEn,
+        q.qBn,
+        [
+          { textEn: q.rightEn, textBn: q.rightBn, isCorrect: true },
+          { textEn: q.wrongsEn[0], textBn: q.wrongsBn[0], isCorrect: false },
+          { textEn: q.wrongsEn[1], textBn: q.wrongsBn[1], isCorrect: false },
+          { textEn: q.wrongsEn[2], textBn: q.wrongsBn[2], isCorrect: false },
+        ],
+        `Answer: ${q.rightEn}.`,
+        `উত্তর: ${q.rightBn}।`,
+        q.tipEn,
+        q.tipBn
+      );
+    },
+  },
+  {
+    topic: 'sch1-part2',
+    session: 'Schedule 1',
+    gen: (uid) => {
+      const name = pick(NAMES);
+      const codeW = randInt(1600, 2800, 200);
+      const personalHsa = randInt(800, 1500, 100);
+      return buildQuestion(
+        uid,
+        'Schedule 1',
+        'Sch 1 Part II · Line 13 HSA & W-2 Code W',
+        `${name} has HDHP coverage and brings W-2 Box 12 Code W = ${fmt(codeW)} (employer/cafeteria HSA contributions) PLUS Form 5498-SA showing an additional ${fmt(personalHsa)} contributed personally out of pocket (within annual limits). What goes on Schedule 1 Line 13 via Form 8889?`,
+        `${name}-এর HDHP হেলথ প্ল্যান আছে। তাঁর W-2 Box 12 Code W = ${fmt(codeW)} (অফিস/পেরোল HSA) এবং Form 5498-SA অনুযায়ী তিনি নিজ পকেট থেকেও অতিরিক্ত ${fmt(personalHsa)} জমা দিয়েছেন (সীমার মধ্যে)। Form 8889 হয়ে Schedule 1 Line 13-এ কত ডিডাকশন বসবে?`,
+        [
+          {
+            textEn: `${fmt(personalHsa)} ONLY (W-2 Code W ${fmt(codeW)} is already excluded from W-2 Box 1 — NEVER double-deduct Code W!)`,
+            textBn: `শুধু ${fmt(personalHsa)} (W-2 Code W-এর ${fmt(codeW)} আগেই Box 1 থেকে বাদ আছে—কখনোই দুবার বাদ দেবেন না!)`,
+            isCorrect: true,
+          },
+          {
+            textEn: `${fmt(codeW + personalHsa)} (combine W-2 Box 12 Code W and personal deposits on Line 13)`,
+            textBn: `${fmt(codeW + personalHsa)} (W-2 Code W ও নিজস্ব জমা একসাথে যোগ করে Line 13-এ দিন)`,
+            isCorrect: false,
+          },
+          {
+            textEn: `${fmt(codeW)} only (personal direct deposits do not qualify on Form 8889)`,
+            textBn: `শুধু ${fmt(codeW)} (নিজের পকেট থেকে দেওয়া জমা Form 8889-এ গণ্য হয় না)`,
+            isCorrect: false,
+          },
+          {
+            textEn: `$0 — HSA contributions are reported on Schedule A Medical Expenses above 7.5% AGI`,
+            textBn: `$0 — HSA অবদান Schedule A-তে ৭.৫% AGI-এর অতিরিক্ত মেডিকেল খরচে যায়`,
+            isCorrect: false,
+          },
+        ],
+        `Answer: Only ${fmt(personalHsa)} (the direct out-of-pocket HSA contribution) deducts on Schedule 1 Line 13 via Form 8889. W-2 Box 12 Code W (${fmt(codeW)}) was already pre-tax excluded from Box 1 wages, though Form 8889 still must be filed.`,
+        `উত্তর: কেবল নিজ পকেটের ${fmt(personalHsa)} Form 8889 দিয়ে Schedule 1 Line 13-এ বাদ যাবে। W-2 Box 12 Code W আগেই করমুক্ত থাকায় দুবার বাদ দেওয়া নিষেধ।`,
+        'Form 5498-SA + W-2 Code W both require Form 8889 in ProSeries — verify Line 13 excludes payroll Code W!',
+        'Form 5498-SA বা Code W থাকলেই Form 8889 পূরণ করুন, কিন্তু Code W-এর টাকা কখনোই Line 13-এ পুনরায় ডিডাক্ট করবেন না।'
+      );
+    },
+  },
+  {
+    topic: 'sch1-part2',
+    session: 'Schedule 1',
+    gen: (uid) => {
+      const name = pick(NAMES);
+      const schCProfit = randInt(40000, 90000, 10000);
+      const seTax = Math.round(schCProfit * 0.9235 * 0.153);
+      const line15 = Math.round(seTax * 0.5);
+      return buildQuestion(
+        uid,
+        'Schedule 1',
+        'Sch 1 Part II · Self-Employed Trio (Lines 15–17)',
+        `${name} operates a sole proprietorship (Schedule C net profit = ${fmt(schCProfit)}, total Schedule SE tax = ${fmt(seTax)}), funds a SEP IRA, and pays self-employed health insurance while NOT eligible for any employer-subsidized plan. Which Schedule 1 Part II statement correctly handles the Self-Employed Trio (Lines 15, 16, 17)?`,
+        `${name}-এর Schedule C নিট লাভ ${fmt(schCProfit)} (Schedule SE ট্যাক্স ${fmt(seTax)}), SEP IRA অবদান এবং নিজের হেলথ ইনস্যুরেন্স প্রিমিয়াম আছে (কোনো চাকরির প্ল্যানে যোগ্য নন)। Schedule 1 Part II-এর Self-Employed Trio (Lines 15, 16, 17) সম্পর্কে কোন তথ্যটি সঠিক?`,
+        [
+          {
+            textEn: `Line 15 = ${fmt(line15)} (auto 50% of Schedule SE tax, no separate client form); Line 16 = SEP IRA; Line 17 = SE Health Insurance (interacts with Form 1095-A/8962 if Marketplace)`,
+            textBn: `Line 15 = ${fmt(line15)} (Schedule SE ট্যাক্সের ৫০%, বাড়তি কাগজ লাগে না); Line 16 = SEP IRA; Line 17 = SE Health Insurance (1095-A/8962-এর সাথে সমন্বয় হয়)`,
+            isCorrect: true,
+          },
+          {
+            textEn: `Line 15 = ${fmt(seTax)} (100% of Schedule SE tax); Line 16 = Traditional IRA; Line 17 allowed even when eligible for spouse's subsidized employer plan`,
+            textBn: `Line 15 = ${fmt(seTax)} (SE ট্যাক্সের ১০০%); Line 16 = Traditional IRA; Line 17 স্পাউসের চাকরির প্ল্যানে যোগ্য হলেও নেওয়া যায়`,
+            isCorrect: false,
+          },
+          {
+            textEn: `Line 15 deducts 50% SE tax on Schedule C Line 23 directly, reducing Schedule SE tax itself`,
+            textBn: `Line 15-এর বদলে Schedule C-তেই ৫০% SE ট্যাক্স বাদ দিয়ে Schedule SE ট্যাক্স কমানো যায়`,
+            isCorrect: false,
+          },
+          {
+            textEn: `Line 17 SE Health Insurance can exceed net Schedule C profit and create a business net operating loss`,
+            textBn: `Line 17 হেলথ ইনস্যুরেন্স ব্যবসার নিট লাভের চেয়ে বেশি হয়ে ব্যবসায়িক লোকসান তৈরি করতে পারে`,
+            isCorrect: false,
+          },
+        ],
+        `Answer: Line 15 automatically takes 50% of Schedule SE tax (${fmt(line15)}), Line 16 covers SEP/SIMPLE/Qualified plans, and Line 17 covers SE Health Insurance (capped at net profit, disallowed for months eligible for an employer-subsidized plan, iterative with Form 8962 if 1095-A exists).`,
+        `উত্তর: Line 15-এ Schedule SE ট্যাক্সের ৫০% (${fmt(line15)}) অটো আসে, Line 16-এ SEP/SIMPLE এবং Line 17-এ SE হেলথ ইনস্যুরেন্স (নিট লাভের মধ্যে ও চাকরির প্ল্যানহীন মাসে) বসে।`,
+        'Remember the Self-Employed Trio on Schedule 1 Part II: Line 15 (50% SE Tax), Line 16 (SEP/SIMPLE/Solo 401k), Line 17 (SE Health Insurance).',
+        'Schedule 1 Part II-তে Self-Employed Trio মনে রাখুন: Line 15 (৫০% SE ট্যাক্স), Line 16 (SEP/SIMPLE), Line 17 (SE হেলথ ইনস্যুরেন্স)।'
+      );
+    },
+  },
+  {
+    topic: 'sch1-part2',
+    session: 'Schedule 1',
+    gen: (uid) => {
+      const name = pick(NAMES);
+      const box1Int = randInt(900, 2400, 150);
+      const box2Penalty = randInt(150, 420, 30);
+      const netInt = box1Int - box2Penalty;
+      return buildQuestion(
+        uid,
+        'Schedule 1',
+        'Sch 1 Part II · Line 18 Early Withdrawal (1099-INT)',
+        `${name} cashed out a bank Certificate of Deposit (CD) early. Their Form 1099-INT shows Box 1 (Interest Income) = ${fmt(box1Int)} and Box 2 (Early Withdrawal Penalty) = ${fmt(box2Penalty)}. How must a preparer report this on Form 1040?`,
+        `${name} মেয়াদের আগে ব্যাংকের CD ভাঙিয়েছেন। তাঁর Form 1099-INT-এ Box 1 (সুদ) = ${fmt(box1Int)} এবং Box 2 (Early Withdrawal Penalty) = ${fmt(box2Penalty)} আছে। প্রিপেয়ারার হিসেবে এটি কীভাবে রিপোর্ট করবেন?`,
+        [
+          {
+            textEn: `Report FULL ${fmt(box1Int)} on Form 1040 Line 2b, and deduct ${fmt(box2Penalty)} separately on Schedule 1 Line 18 (do NOT net Box 2 inside Schedule B)`,
+            textBn: `Form 1040 Line 2b-তে পুরো ${fmt(box1Int)} সুদ দেখিয়ে Schedule 1 Line 18-এ আলাদাভাবে ${fmt(box2Penalty)} বাদ দিন (কখনোই নেট করবেন না)`,
+            isCorrect: true,
+          },
+          {
+            textEn: `Subtract Box 2 and report only net ${fmt(netInt)} on Form 1040 Line 2b; leave Schedule 1 Line 18 blank`,
+            textBn: `Box 1 থেকে Box 2 বিয়োগ করে নিট ${fmt(netInt)} Line 2b-তে লিখুন এবং Schedule 1 Line 18 খালি রাখুন`,
+            isCorrect: false,
+          },
+          {
+            textEn: `Ignore Box 2 entirely because bank CD forfeiture penalties are nondeductible personal expenses`,
+            textBn: `Box 2 বাদ দিন, কারণ CD ভাঙানোর জরিমানা কখনোই করছাড়যোগ্য নয়`,
+            isCorrect: false,
+          },
+          {
+            textEn: `Report ${fmt(box1Int)} on Line 2b and deduct ${fmt(box2Penalty)} on Schedule A as a miscellaneous itemized deduction`,
+            textBn: `Line 2b-তে ${fmt(box1Int)} দেখিয়ে Schedule A-তে ${fmt(box2Penalty)} Itemize করুন`,
+            isCorrect: false,
+          },
+        ],
+        `Answer: Always report gross Box 1 interest (${fmt(box1Int)}) on Form 1040 Line 2b so IRS AUR computer matching agrees, and deduct Box 2 (${fmt(box2Penalty)}) on Schedule 1 Line 18.`,
+        `উত্তর: IRS ম্যাচিং ঠিক রাখতে Line 2b-তে পুরো ${fmt(box1Int)} সুদ বসান এবং Box 2-এর ${fmt(box2Penalty)} জরিমানা Schedule 1 Line 18-এ আলাদাভাবে ডিডাক্ট করুন।`,
+        'ProSeries automatically pushes Form 1099-INT Box 2 from the Interest Worksheet directly to Schedule 1 Line 18!',
+        'ProSeries-এ 1099-INT Box 2 এন্ট্রি করলে সফটওয়্যার অটো তা Schedule 1 Line 18-এ পাঠিয়ে দেয়।'
+      );
+    },
+  },
+  {
+    topic: 'sch1-part2',
+    session: 'Schedule 1',
+    gen: (uid) => {
+      const name = pick(NAMES);
+      const q = pick([
+        {
+          tag: 'Sch 1 Part II · Lines 19a–19c Alimony Paid',
+          qEn: `${name} paid $12,000 in qualifying alimony under a divorce decree signed in 2016 (not modified after 2018). When entering Schedule 1 Lines 19a, 19b, and 19c, what is REQUIRED?`,
+          qBn: `${name} ২০১৬ সালের ডিভোর্স চুক্তি অনুযায়ী (২০১৮-র পরে পরিবর্তিত নয়) $12,000 Alimony দিয়েছেন। Schedule 1 Line 19a, 19b এবং 19c পূরণে কোন নিয়মটি বাধ্যতামূলক?`,
+          rightEn: '19a = $12,000 deduction (pre-Jan 1, 2019 rule); 19b = Recipient SSN (mandatory); 19c = Original Agreement Date (verification only, NEVER summed)',
+          rightBn: '19a = $12,000 (Pre-2019 চুক্তি); 19b = প্রাপকের SSN (বাধ্যতামূলক); 19c = চুক্তির তারিখ (তথ্যের জন্য, যোগফলে বসে না)',
+          wrongsEn: [
+            'Alimony paid is deductible for ALL divorces regardless of year, and Recipient SSN (19b) is optional',
+            'Even post-2019 divorces qualify on Line 19a, while 19c adds an extra inflation bonus into Line 26',
+            'Child support paid under a 2016 decree also combines with alimony on Schedule 1 Line 19a',
+          ],
+          wrongsBn: [
+            'যেকোনো বছরের ডিভোর্সের Alimony বাদ যায় এবং 19b-তে প্রাপকের SSN দেওয়া ঐচ্ছিক',
+            '২০১৯-এর পরের ডিভোর্সও Line 19a-তে বাদ যায় এবং 19c Line 26-এ যোগ হয়',
+            '২০১৬ চুক্তির Child Support-ও Line 19a-তে Alimony-র সাথে যোগ করে বাদ দেওয়া যায়',
+          ],
+          tipEn: 'Remember the cutoff: Divorce executed BEFORE Jan 1, 2019 -> 19a (Amount), 19b (SSN), 19c (Date). Post-2018 agreements = $0 deductible.',
+          tipBn: '১ জানুয়ারি ২০১৯-এর আগের চুক্তি হলেই কেবল Alimony বাদ যায়; 19b-তে SSN না দিলে IRS রিটার্ন আটকে দেয়।',
+        },
+        {
+          tag: 'Sch 1 Part II · Line 20 Traditional IRA & MFS Checkbox',
+          qEn: `${name} is Married Filing Separately (MFS), is covered by a 401(k) (W-2 Box 13 checked), earned $55,000, and lived with their spouse for 2 months during 2026 before separating. They contributed $4,000 to a Traditional IRA (Form 5498). What happens on Schedule 1 Line 20?`,
+          qBn: `${name} MFS স্ট্যাটাসে ফাইল করছেন, W-2 Box 13 Retirement Plan চেক আছে, আয় $55,000 এবং ২০২৬-এ ২ মাস স্পাউসের সাথে একসাথে ছিলেন। Traditional IRA-তে $4,000 দিলে Line 20-তে কী হবে?`,
+          rightEn: '$0 deductible on Line 20 (lived together 1+ day triggers the strict $0–$10,000 MFS phase-out; leave the "lived apart entire year" checkbox UNCHECKED and track basis on Form 8606)',
+          rightBn: 'Line 20-তে $0 ডিডাকশন (১ দিন একসাথে থাকলেই MFS-এ $10,000 সীমা বসে; "lived apart entire year" বক্স খালি থাকবে এবং Form 8606-এ Basis ট্র্যাক হবে)',
+          wrongsEn: [
+            'Full $4,000 deductible on Line 20 because they lived apart for 10 months of the year',
+            'Check the 2026 Line 20 MFS lived-apart checkbox as long as they were separated on December 31',
+            'Report Roth IRA contributions on Schedule 1 Line 20 instead of Traditional IRA',
+          ],
+          wrongsBn: [
+            'বছরের ১০ মাস আলাদা থাকায় পুরো $4,000 Line 20-তে ডিডাকশন পাওয়া যাবে',
+            '৩১ ডিসেম্বর আলাদা থাকলে সারা বছর আলাদা থাকার Line 20 বক্সে টিক দেওয়া যাবে',
+            'Traditional IRA নয়, Roth IRA অবদান Schedule 1 Line 20-তে বসে',
+          ],
+          tipEn: '2026 Line 20 MFS Checkbox applies ONLY if spouses lived apart for the ENTIRE year. Living together even 1 day forces the $10,000 MAGI ceiling!',
+          tipBn: 'MFS-এ ১ দিনও একসাথে থাকলে Traditional IRA সীমা মাত্র $10,000 হয়ে যায়; সারা বছর আলাদা থাকলে তবেই Line 20 বক্সে টিক দেবেন।',
+        },
+      ]);
+      return buildQuestion(
+        uid,
+        'Schedule 1',
+        q.tag,
+        q.qEn,
+        q.qBn,
+        [
+          { textEn: q.rightEn, textBn: q.rightBn, isCorrect: true },
+          { textEn: q.wrongsEn[0], textBn: q.wrongsBn[0], isCorrect: false },
+          { textEn: q.wrongsEn[1], textBn: q.wrongsBn[1], isCorrect: false },
+          { textEn: q.wrongsEn[2], textBn: q.wrongsBn[2], isCorrect: false },
+        ],
+        `Answer: ${q.rightEn}.`,
+        `উত্তর: ${q.rightBn}।`,
+        q.tipEn,
+        q.tipBn
+      );
+    },
+  },
+  {
+    topic: 'sch1-part2',
+    session: 'Schedule 1',
+    gen: (uid) => {
+      const q = pick([
+        {
+          tag: 'Sch 1 Part II · Line 21 Student Loan (1098-E) & Line 22/23',
+          qEn: `Which statement accurately contrasts Schedule 1 Lines 21, 22, and 23 on the 2026 form?`,
+          qBn: `২০২৬ Schedule 1-এর Line 21, Line 22 এবং Line 23 সম্পর্কে নিচের কোন বক্তব্যটি সম্পূর্ণ সঠিক?`,
+          rightEn: 'Line 21 = Student Loan Interest (Form 1098-E, up to $2,500, $0 for MFS); Line 22 = Reserved for future IRS use (no entry); Line 23 = Archer MSA Deduction (Form 8853)',
+          rightBn: 'Line 21 = Student Loan Interest (1098-E, সর্বোচ্চ $2,500, MFS হলে $0); Line 22 = ভবিষ্যতের জন্য সংরক্ষিত (খালি থাকবে); Line 23 = Archer MSA (Form 8853)',
+          wrongsEn: [
+            'Line 21 allows MFS filers up to $2,500; Line 22 = Tuition & Fees Deduction; Line 23 = Educator Expenses',
+            'Line 22 reports Jury Duty Pay Repaid; Line 23 reports Form 1098-E Student Loan Interest',
+            'Line 21 includes loan principal repayments up to $5,000; Line 23 is reserved for future IRS use',
+          ],
+          wrongsBn: [
+            'Line 21-এ MFS-ও $2,500 পায়; Line 22 = টিউশন ফি; Line 23 = Educator খরচ',
+            'Line 22-তে জুরি ডিউটি ফেরত ও Line 23-তে Form 1098-E স্টুডেন্ট লোন সুদ বসে',
+            'Line 21-এ ঋণের আসল টাকাও $5,000 পর্যন্ত বাদ যায়; Line 23 সংরক্ষিত থাকে',
+          ],
+          tipEn: 'Line 22 stays BLANK (Reserved), Line 23 handles grandfathered Archer MSA (Form 8853), and Line 21 uses Form 1098-E ($0 for MFS).',
+          tipBn: 'Line 22 সবসময় খালি (Reserved), Line 23 হলো Archer MSA (8853), আর Line 21 হলো Form 1098-E (MFS-এ $0)।',
+        },
+        {
+          tag: 'Sch 1 Part II · Lines 24a–24k Other Adjustments',
+          qEn: `On 2026 Schedule 1 Part II, how are Jury Duty Pay Turned Over to Employer, Unlawful Discrimination / IRS Whistleblower Attorney Fees, Form 2555 Housing Deduction, and Form 1041 K-1 §67(e) Excess Deductions reported?`,
+          qBn: `২০২৬ Schedule 1 Part II-তে নিয়োগকর্তাকে ফেরত দেওয়া জুরি ডিউটি, বৈষম্য/IRS হুইসেলব্লোয়ার উকিল ফি, Form 2555 হাউজিং ডিডাকশন ও 1041 K-1 §67(e) অতিরিক্ত ডিডাকশন কোন লাইনগুলোতে বসে?`,
+          rightEn: 'Inside Lines 24a–24k (24a Jury duty repaid after reporting on 8h; 24h/24i Attorney fees; 24j Form 2555 housing; 24k 1041 K-1 §67(e)), all summed into Line 25 → Line 26',
+          rightBn: 'Lines 24a–24k-তে (24a জুরি ডিউটি ফেরত [আগে 8h-এ আয়], 24h/24i উকিল ফি, 24j Form 2555 হাউজিং, 24k 1041 K-1 §67(e)), যা যোগ হয়ে Line 25 → Line 26-এ যায়',
+          wrongsEn: [
+            'All four go on Schedule A Miscellaneous Deductions (2% floor) instead of Schedule 1',
+            'Jury duty repaid reduces W-2 Box 1 directly; Form 2555 housing deduction goes on Line 8d',
+            'Schedule K-1 (Form 1041) §67(e) excess deductions go on Line 8z, while attorney fees go on Line 12 Form 2106',
+          ],
+          wrongsBn: [
+            'এই চারটিই Schedule 1-এর বদলে Schedule A Miscellaneous Deductions-এ যায়',
+            'জুরি ডিউটি ফেরত সরাসরি W-2 Box 1 কমায় এবং Form 2555 হাউজিং Line 8d-তে বসে',
+            '1041 K-1 §67(e) ডিডাকশন Line 8z-এ এবং উকিল ফি Line 12 (Form 2106)-এ যায়',
+          ],
+          tipEn: 'Memorize key 24-lines: 24a Jury duty repaid, 24b Personal prop rental exp (8l), 24c Olympic medals (8m), 24h/24i Attorney fees, 24j 2555 Housing, 24k 1041 K-1 §67(e) -> summed on Line 25.',
+          tipBn: 'মূল ২৪-সিরিজ: 24a জুরি ফেরত, 24b (8l খরচ), 24c অলিম্পিক (8m), 24h/24i উকিল ফি, 24j 2555 হাউজিং, 24k 1041 K-1 — সব যোগ হয়ে Line 25-এ বসে।',
+        },
+      ]);
+      return buildQuestion(
+        uid,
+        'Schedule 1',
+        q.tag,
+        q.qEn,
+        q.qBn,
+        [
+          { textEn: q.rightEn, textBn: q.rightBn, isCorrect: true },
+          { textEn: q.wrongsEn[0], textBn: q.wrongsBn[0], isCorrect: false },
+          { textEn: q.wrongsEn[1], textBn: q.wrongsBn[1], isCorrect: false },
+          { textEn: q.wrongsEn[2], textBn: q.wrongsBn[2], isCorrect: false },
+        ],
+        `Answer: ${q.rightEn}.`,
+        `উত্তর: ${q.rightBn}।`,
+        q.tipEn,
+        q.tipBn
+      );
+    },
+  },
+  {
+    topic: 'sch1-part2',
+    session: 'Schedule 1',
+    gen: (uid) => {
+      const q = pick([
+        {
+          doc: 'Form 1098-E',
+          line: 'Schedule 1 Line 21 (Student Loan Interest Deduction)',
+          w1: 'Schedule 1 Line 11 (Educator Expenses)',
+          w2: 'Schedule 1 Line 20 (Traditional IRA Deduction)',
+          w3: 'Schedule 1 Line 18 (Early Withdrawal Penalty)',
+        },
+        {
+          doc: 'Form 5498-SA (+ Form 8889)',
+          line: 'Schedule 1 Line 13 (HSA Deduction)',
+          w1: 'Schedule 1 Line 17 (Self-Employed Health Insurance)',
+          w2: 'Schedule 1 Line 15 (50% Self-Employment Tax)',
+          w3: 'Schedule 1 Line 21 (Student Loan Interest)',
+        },
+        {
+          doc: 'Form 1099-INT Box 2 (Early Withdrawal Penalty)',
+          line: 'Schedule 1 Line 18 (Penalty on Early Withdrawal of Savings)',
+          w1: 'Schedule 1 Line 13 (HSA Deduction)',
+          w2: 'Form 1040 Line 2b directly subtracted from Box 1',
+          w3: 'Schedule 1 Line 24z (Other Adjustments)',
+        },
+        {
+          doc: 'Form 3903 + Active-Duty Military PCS Orders',
+          line: 'Schedule 1 Line 14 (Moving Expenses for Armed Forces)',
+          w1: 'Schedule 1 Line 12 (Reservists & Artists Form 2106)',
+          w2: 'Schedule 1 Line 15 (50% Self-Employment Tax)',
+          w3: 'Schedule 1 Line 19a (Alimony Paid)',
+        },
+        {
+          doc: 'Form 2106 (Armed Forces Reservist / Performing Artist / Fee-Basis Official)',
+          line: 'Schedule 1 Line 12 (Certain Business Expenses)',
+          w1: 'Schedule 1 Line 14 (Military Moving Expenses)',
+          w2: 'Schedule 1 Line 16 (SEP / SIMPLE Plans)',
+          w3: 'Schedule 1 Line 23 (Archer MSA)',
+        },
+      ]);
+      return buildQuestion(
+        uid,
+        'Schedule 1',
+        'Sch 1 Part II · Document & Line Matching',
+        `A client hands you "${q.doc}" during tax preparation. Which Schedule 1 Part II Adjustments line maps directly to this document?`,
+        `ট্যাক্স প্রিপারেশনের সময় একজন ক্লায়েন্ট আপনাকে "${q.doc}" দিয়েছেন। এটি Schedule 1 Part II-এর কোন লাইনে ম্যাপ হয়?`,
+        [
+          { textEn: q.line, textBn: q.line, isCorrect: true },
+          { textEn: q.w1, textBn: q.w1, isCorrect: false },
+          { textEn: q.w2, textBn: q.w2, isCorrect: false },
+          { textEn: q.w3, textBn: q.w3, isCorrect: false },
+        ],
+        `Answer: ${q.doc} maps to ${q.line}.`,
+        `উত্তর: ${q.doc} সরাসরি ${q.line}-এ ম্যাপ হয়।`,
+        'Master the Schedule 1 Part II Document Table (Lines 11–21) so every tax slip lands on the exact right line in seconds.',
+        'ডকুমেন্ট দেখেই যেন সাথে সাথে Schedule 1 Part II-এর সঠিক লাইন চেনা যায়, সেজন্য ডকুমেন্ট ম্যাপ আয়ত্তে রাখুন।'
+      );
+    },
+  },
+  {
+    topic: 'sch1-part2',
+    session: 'Schedule 1',
+    gen: (uid) => {
+      return buildQuestion(
+        uid,
+        'Schedule 1',
+        'Sch 1 Part II · Schedule 1 Line 10 vs Line 26 Crosswalk',
+        `Preparers often mix up the line numbers when transferring totals from Schedule 1 (Form 1040) onto Page 1 of Form 1040. Which transfer map is 100% ACCURATE?`,
+        `Schedule 1 থেকে Form 1040 Page 1-এ মোট সংখ্যা বসানোর সময় অনেক সময় লাইন নম্বর গুলিয়ে যায়। নিচের কোন ট্রান্সফারটি ১০০% সঠিক?`,
+        [
+          {
+            textEn: 'Schedule 1 Part I Line 10 (Additional Income) → Form 1040 Line 8 | Schedule 1 Part II Line 26 (Total Adjustments) → Form 1040 Line 10',
+            textBn: 'Schedule 1 Part I Line 10 → Form 1040 Line 8 | Schedule 1 Part II Line 26 → Form 1040 Line 10',
+            isCorrect: true,
+          },
+          {
+            textEn: 'Schedule 1 Part I Line 10 → Form 1040 Line 10 | Schedule 1 Part II Line 26 → Form 1040 Line 8',
+            textBn: 'Schedule 1 Part I Line 10 → Form 1040 Line 10 | Schedule 1 Part II Line 26 → Form 1040 Line 8',
+            isCorrect: false,
+          },
+          {
+            textEn: 'Schedule 1 Line 25 → Form 1040 Line 11 (AGI) | Schedule 1 Line 26 → Form 1040 Line 12 (Standard Deduction)',
+            textBn: 'Schedule 1 Line 25 → Form 1040 Line 11 (AGI) | Schedule 1 Line 26 → Form 1040 Line 12',
+            isCorrect: false,
+          },
+          {
+            textEn: 'Schedule 1 Line 15 + Line 26 → Form 1040 Line 9 (Total Income)',
+            textBn: 'Schedule 1 Line 15 + Line 26 সরাসরি Form 1040 Line 9-এ যায়',
+            isCorrect: false,
+          },
+        ],
+        'Answer: Schedule 1 Part I Line 10 flows to Form 1040 Line 8 (adding into Line 9 Total Income), while Schedule 1 Part II Line 26 flows to Form 1040 Line 10 (subtracted from Line 9 to equal Form 1040 Line 11 AGI).',
+        'উত্তর: Schedule 1 Part I Line 10 যায় Form 1040 Line 8-এ (মোট আয় বাড়ায়), আর Schedule 1 Part II Line 26 যায় Form 1040 Line 10-এ (বাদ দিয়ে Line 11 AGI বের করে)।',
+        'Mnemonic: Sch 1 Line 10 -> 1040 Line 8 (ADD Income); Sch 1 Line 26 -> 1040 Line 10 (SUBTRACT Adjustments).',
+        'মনে রাখার কৌশল: Sch 1 Line 10 -> 1040 Line 8 (আয় যোগ); Sch 1 Line 26 -> 1040 Line 10 (অ্যাডজাস্টমেন্ট বিয়োগ)।'
+      );
+    },
+  },
 ];
 
 export const EXTRA_TOPIC_MULTIS: TaggedGenerator[] = [
@@ -3630,6 +4125,116 @@ export const EXTRA_TOPIC_MULTIS: TaggedGenerator[] = [
         'উত্তর: FUTA শুধু নিয়োগকর্তার ($7,000-এ ০.৬% = $42), ফর্ম হলো Form 940 (Feb 1, 2027), SUTA সব স্টেটে আছে (Texas $9,000), এবং কন্ট্রাক্টরে FUTA নেই।',
         'Verify YTD wages stop computing FUTA at $7,000 per employee and SUTA at the state wage base.',
         'প্রতি কর্মীর $7,000 হলে FUTA এবং স্টেট সীমা (যেমন TX $9,000) হলে SUTA থামে কি না দেখুন।'
+      );
+    },
+  },
+
+  // Schedule 1 Part II Multi 1: Core Architecture, AGI & Self-Employed Trio
+  {
+    topic: 'sch1-part2',
+    session: 'Schedule 1',
+    gen: (uid) => {
+      const numCorrect = Math.random() > 0.5 ? 2 : 3;
+      const correctPool = [
+        {
+          textEn: 'Schedule 1 Line 26 (Lines 11–23 + Line 25) flows to Form 1040 Line 10 and subtracts from Line 9 Gross Income to yield Form 1040 Line 11 (AGI)',
+          textBn: 'Schedule 1 Line 26 যায় Form 1040 Line 10-এ এবং Line 9 থেকে বাদ দিয়ে Line 11 (AGI) তৈরি করে',
+        },
+        {
+          textEn: 'Adjustments to Income are Above-the-Line deductions — available even when the taxpayer takes the Standard Deduction',
+          textBn: 'Adjustments to Income হলো Above-the-Line ডিডাকশন—Standard Deduction নিলেও পাওয়া যায়',
+        },
+        {
+          textEn: 'The Self-Employed Trio spans Line 15 (50% SE tax auto from Schedule SE), Line 16 (SEP/SIMPLE), and Line 17 (SE Health Insurance)',
+          textBn: 'Self-Employed Trio-তে থাকে Line 15 (৫০% SE ট্যাক্স), Line 16 (SEP/SIMPLE) এবং Line 17 (SE হেলথ ইনস্যুরেন্স)',
+        },
+        {
+          textEn: 'Lower AGI expands room for Education Credits, Traditional IRA deductions, Child Tax Credit phase-outs, and Premium Tax Credit',
+          textBn: 'AGI কমলে Education Credit, IRA Deduction, Child Tax Credit ও Premium Tax Credit-এর সুযোগ বাড়ে',
+        },
+      ];
+      const distractorPool = [
+        {
+          textEn: 'Schedule 1 Part II Line 26 flows onto Form 1040 Line 8, while Part I Line 10 flows to Form 1040 Line 10',
+          textBn: 'Schedule 1 Part II Line 26 যায় Form 1040 Line 8-এ আর Part I Line 10 যায় Line 10-এ',
+        },
+        {
+          textEn: 'Taxpayers who claim the Standard Deduction on Form 1040 Line 12 cannot deduct Student Loan Interest or HSA contributions on Schedule 1',
+          textBn: 'Standard Deduction নিলে Schedule 1-এ Student Loan বা HSA বাদ দেওয়া যায় না',
+        },
+        {
+          textEn: 'Line 15 (50% SE Tax) requires collecting a special Form 1099-SE from the IRS each January',
+          textBn: 'Line 15-এর জন্য ক্লায়েন্টের কাছ থেকে আলাদা Form 1099-SE আনতে হয়',
+        },
+      ];
+      return buildMultiQuestion(
+        uid,
+        'Schedule 1',
+        'Multi-Select · Sch 1 Part II & AGI Mechanics',
+        'Reviewing Form 1040 Schedule 1 Part II (Adjustments to Income, Lines 11–26), which statements are TRUE? Select all that apply.',
+        'Form 1040 Schedule 1 Part II (Adjustments to Income, Lines 11–26) সম্পর্কে নিচের কোন বক্তব্যগুলো সঠিক? সবগুলো সিলেক্ট করুন।',
+        correctPool,
+        distractorPool,
+        numCorrect,
+        'Answer: Schedule 1 Line 26 → Form 1040 Line 10 reduces Gross Income to AGI (above-the-line, available with Standard Deduction), boosts AGI-sensitive credits/deductions, and includes the Self-Employed Trio on Lines 15–17.',
+        'উত্তর: Schedule 1 Line 26 → 1040 Line 10 হলো Above-the-Line ডিডাকশন যা Standard Deduction-সহ পাওয়া যায়, AGI-নির্ভর ক্রেডিটে সাহায্য করে এবং Lines 15–17-এ Self-Employed Trio থাকে।',
+        'Check both directions: Part I Line 10 ADDS to 1040 Line 8, while Part II Line 26 SUBTRACTS at 1040 Line 10.',
+        'দুই দিকই মিলিয়ে নিন: Part I Line 10 যায় 1040 Line 8-এ (যোগ), আর Part II Line 26 যায় 1040 Line 10-এ (বিয়োগ)।'
+      );
+    },
+  },
+
+  // Schedule 1 Part II Multi 2: Preparer Traps (Code W, Pre-2019 Alimony, 1099-INT Box 2, MFS, 24a-24k)
+  {
+    topic: 'sch1-part2',
+    session: 'Schedule 1',
+    gen: (uid) => {
+      const numCorrect = Math.random() > 0.5 ? 2 : 3;
+      const correctPool = [
+        {
+          textEn: 'Never double-deduct employer/cafeteria HSA contributions (W-2 Box 12 Code W) on Schedule 1 Line 13',
+          textBn: 'W-2 Box 12 Code W-এর HSA টাকা কখনোই Schedule 1 Line 13-এ পুনরায় ডিডাক্ট করা যাবে না',
+        },
+        {
+          textEn: 'On Form 1099-INT with a CD penalty, report FULL Box 1 on Line 2b and deduct Box 2 on Schedule 1 Line 18 (do not net)',
+          textBn: 'CD ভাঙানোর পেনাল্টি থাকলে 1099-INT Box 1 পুরোটা Line 2b-তে রেখে Box 2 আলাদাভাবে Schedule 1 Line 18-এ বাদ দিতে হবে',
+        },
+        {
+          textEn: 'Alimony paid (Line 19a) applies ONLY to pre-2019 agreements and requires Recipient SSN (19b) & Agreement Date (19c — not summed)',
+          textBn: 'Line 19a Alimony কেবল ২০১৯-পূর্ব চুক্তিতে প্রযোজ্য এবং 19b-তে প্রাপকের SSN ও 19c-তে তারিখ দেওয়া বাধ্যতামূলক',
+        },
+        {
+          textEn: 'Line 22 stays blank (Reserved); Jury duty pay repaid (24a), Discrimination/Whistleblower legal fees (24h/24i), Form 2555 Housing (24j) & 1041 K-1 §67(e) (24k) sum into Line 25',
+          textBn: 'Line 22 সংরক্ষিত (খালি); জুরি ডিউটি ফেরত (24a), উকিল ফি (24h/24i), Form 2555 হাউজিং (24j) ও 1041 K-1 §67(e) (24k) যোগ হয়ে Line 25-এ বসে',
+        },
+      ];
+      const distractorPool = [
+        {
+          textEn: 'Civilian taxpayers moving >50 miles for a new W-2 job can deduct moving expenses on Line 14 using Form 3903',
+          textBn: 'সাধারণ চাকরিজীবীরা ৫০+ মাইল দূরে মুভ করলে Form 3903 দিয়ে Line 14-এ খরচ বাদ দিতে পারেন',
+        },
+        {
+          textEn: 'Married Filing Separately (MFS) filers who lived with their spouse for part of the year still get the $2,500 Line 21 Student Loan Interest deduction',
+          textBn: 'MFS ফাইলাররা বছরের কিছু সময় একসাথে থাকলেও Line 21-এ $2,500 স্টুডেন্ট লোন সুদ বাদ দিতে পারেন',
+        },
+        {
+          textEn: 'Regular W-2 employees can deduct home office and work uniform costs on Schedule 1 Line 12 with Form 2106',
+          textBn: 'সাধারণ W-2 কর্মচারীরা অফিস ইউনিফর্ম ও হোম অফিসের খরচ Form 2106 দিয়ে Line 12-এ বাদ দিতে পারেন',
+        },
+      ];
+      return buildMultiQuestion(
+        uid,
+        'Schedule 1',
+        'Multi-Select · Sch 1 Part II Preparer Traps',
+        'Auditing Schedule 1 Part II entries (Lines 11–26) for preparer errors, which rules are ACCURATE? Select all that apply.',
+        'Schedule 1 Part II (Lines 11–26) অডিট করার সময় নিচের কোন নিয়মগুলো সঠিক? সঠিক সবগুলো সিলেক্ট করুন।',
+        correctPool,
+        distractorPool,
+        numCorrect,
+        'Answer: Never double-deduct W-2 Code W HSA; keep 1099-INT Box 1 gross on Line 2b and deduct Box 2 on Line 18; pre-2019 Alimony requires 19b SSN & 19c Date; and specialized 24a–24k adjustments sum into Line 25 (Line 22 stays blank). Civilian Form 3903, MFS Student Loan Interest, and general W-2 Form 2106 are invalid.',
+        'উত্তর: Code W HSA দুবার বাদ দেওয়া যায় না; 1099-INT Box 2 আলাদা করে Line 18-এ বসে; Pre-2019 Alimony-তে SSN/তারিখ লাগে এবং 24a–24k যোগ হয়ে Line 25-এ যায়।',
+        'Double-check these high-frequency traps: MFS = $0 Student Loan Interest, Civilian Move = $0 Form 3903, W-2 Code W = no double deduction.',
+        'তিনটি বড় ফাঁদ: MFS-এ স্টুডেন্ট লোন $0, বেসরকারি মুভিং $0, আর W-2 Code W দুবার বাদ দেওয়া যায় না।'
       );
     },
   },

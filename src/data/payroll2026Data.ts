@@ -17,6 +17,7 @@ export interface PayrollTopic {
   exampleBn?: string[];
   softwareTipEn: string;
   softwareTipBn: string;
+  termNotes?: { term: string; meaningEn: string; meaningBn: string }[];
 }
 
 export const PAYROLL_TOPICS: PayrollTopic[] = [
@@ -52,6 +53,29 @@ export const PAYROLL_TOPICS: PayrollTopic[] = [
       'Keep quarterly Form 941 filings, EFTPS confirmations, W-4s, and pay registers archived for at least 4 years for IRS audits.',
     softwareTipBn:
       'IRS অডিটের জন্য প্রতিটি Form 941, EFTPS জমার রসিদ, W-4 এবং বেতনের রেজিস্টার কমপক্ষে ৪ বছর সংরক্ষণ রাখুন।',
+    termNotes: [
+      {
+        term: 'Gross-to-Net Calculation',
+        meaningEn:
+          'The step-by-step paycheck math starting from total earnings (Gross Pay), subtracting pre-tax items and payroll taxes, and ending at the check or direct deposit amount (Net Pay).',
+        meaningBn:
+          'কর্মীর মোট অর্জিত বেতন (Gross Pay) থেকে প্রি-ট্যাক্স, ট্যাক্স ও পোস্ট-ট্যাক্স বাদ দিয়ে হাতে পাওয়া চূড়ান্ত বেতন (Net Pay) বের করার হিসাব।',
+      },
+      {
+        term: 'IRS vs. SSA vs. DOL Roles in Payroll',
+        meaningEn:
+          'IRS handles tax money and returns (941, 940, EFTPS deposits); SSA receives annual employee wage summaries (W-2/W-3) to credit Social Security benefits; DOL enforces minimum wage, overtime, and child labor laws.',
+        meaningBn:
+          'IRS ট্যাক্সের টাকা ও 941/940 রিটার্ন নেয়; SSA কর্মীদের W-2/W-3 রেকর্ড জমা রাখে অবসর সুবিধার জন্য; আর DOL ন্যূনতম মজুরি ও ওভারটাইম আইন তদারকি করে।',
+      },
+      {
+        term: '4-Year Record Retention Rule',
+        meaningEn:
+          'IRS requires employers to retain all employment tax records (pay registers, W-4s, 941s, EFTPS receipts, tip reports) for at least 4 years after the tax due date or payment date, whichever is later.',
+        meaningBn:
+          'IRS-এর নিয়ম অনুযায়ী বেতন জমা, W-4, Form 941 এবং EFTPS রসিদ ট্যাক্স জমার তারিখের পর কমপক্ষে ৪ বছর সংরক্ষণ করা বাধ্যতামূলক।',
+      },
+    ],
   },
   {
     id: 'payroll-terms',
@@ -99,6 +123,29 @@ export const PAYROLL_TOPICS: PayrollTopic[] = [
       'In payroll software, always check YTD totals before running paychecks so Social Security ($184,500), FUTA ($7,000), and SUTA stop automatically at the wage base.',
     softwareTipBn:
       'পেরোল সফটওয়্যারে রান দেওয়ার আগে YTD অঙ্ক দেখুন যেন Social Security ($184,500), FUTA ($7,000) এবং SUTA সীমায় পৌঁছে অটো বন্ধ হয়।',
+    termNotes: [
+      {
+        term: 'Pre-Tax vs. Post-Tax Deductions',
+        meaningEn:
+          'Pre-tax items (Traditional 401(k), Sec. 125 health premiums) come out BEFORE tax calculation, shrinking taxable pay. Post-tax items (Roth 401(k), court garnishments) come out AFTER taxes are withheld.',
+        meaningBn:
+          'Pre-tax ডিডাকশন (যেমন Traditional 401k) বেতন থেকে আগে কাটা হয় বলে ট্যাক্স কমে। Post-tax (যেমন Roth 401k, Garnishment) ট্যাক্স কাটার পরে কাটা হয় বলে ট্যাক্স কমায় না।',
+      },
+      {
+        term: 'Wage Base (Yearly Taxable Cap)',
+        meaningEn:
+          'The dollar ceiling per employee each calendar year after which a specific payroll tax stops applying (2026: $184,500 for Social Security; $7,000 for FUTA; $9,000 for Texas SUTA). Medicare has NO cap.',
+        meaningBn:
+          'প্রতি বছর কর্মীপ্রতি যে নির্দিষ্ট আয়ের পর কোনো ট্যাক্স কাটা বন্ধ হয়ে যায় (যেমন ২০২৬-এ Social Security $184,500 এবং FUTA $7,000)। Medicare-এর কোনো সীমা নেই।',
+      },
+      {
+        term: 'YTD (Year-to-Date) & Form W-3 Transmittal',
+        meaningEn:
+          'YTD tracks cumulative pay and taxes since January 1 to detect wage caps accurately. Form W-3 is the master summary cover sheet totaling ALL employees’ W-2 boxes sent to the SSA.',
+        meaningBn:
+          'YTD মানে ১ জানুয়ারি থেকে আজ পর্যন্ত মোট হিসাব। আর Form W-3 হলো কোম্পানির সব কর্মচারীর W-2-এর সম্মিলিত সারসংক্ষেপ যা SSA-তে পাঠানো হয়।',
+      },
+    ],
   },
   {
     id: 'employee-vs-contractor',
@@ -135,6 +182,29 @@ export const PAYROLL_TOPICS: PayrollTopic[] = [
       'Never issue Form 1099-NEC just to avoid FICA/FUTA when the business controls hours and methods.',
     softwareTipBn:
       'ব্যবসা যদি কাজের সময় ও পদ্ধতি নিয়ন্ত্রণ করে, তাহলে FICA/FUTA বাঁচাতে কন্ট্রাক্টর হিসেবে 1099-NEC দেবেন না।',
+    termNotes: [
+      {
+        term: 'Behavioral, Financial & Relationship Control (IRS Common Law Rules)',
+        meaningEn:
+          'Even if a worker signs a "contractor agreement," the IRS treats them as a W-2 employee if the company dictates work hours/methods (Behavioral), provides tools/reimbursements (Financial), or maintains an ongoing benefits-style role (Relationship).',
+        meaningBn:
+          'লিখিত চুক্তি থাকলেও কোম্পানি যদি কাজের সময় ও নিয়ম ঠিক করে দেয়, যন্ত্রপাতি দেয় এবং কাজটি ব্যবসার নিয়মিত অংশ হয়—তবে IRS তাকে W-2 কর্মচারী হিসেবেই ধরে।',
+      },
+      {
+        term: '2026 Form 1099-NEC $2,000 Reporting Threshold',
+        meaningEn:
+          'Under Tax Year 2026 OBBBA updates, businesses issue Form 1099-NEC to non-employee contractors paid $2,000 or more during the year (up from the legacy $600 rule). Still, the contractor must report all income regardless of receiving a form.',
+        meaningBn:
+          '২০২৬ সালের নিয়ম অনুযায়ী কোনো কন্ট্রাক্টরকে বছরে $2,000+ পরিশোধ করলে ব্যবসা প্রতিষ্ঠান Form 1099-NEC দেবে (পুরনো $600 সীমা বেড়ে $2,000 হয়েছে)।',
+      },
+      {
+        term: 'Misclassification Fix: Form SS-8 & Form 8919',
+        meaningEn:
+          'Workers wrongly given a 1099-NEC can file Form SS-8 for an IRS determination and report unpaid employee FICA share on Form 8919 (Form 1040 Line 1g), exposing the employer to back payroll taxes and penalties.',
+        meaningBn:
+          'ভুলভাবে কর্মচারীকে 1099-NEC দিলে কর্মী Form SS-8 ও Form 8919 ব্যবহার করে নিজের অংশের FICA শোধ করতে পারেন—যাতে নিয়োগকর্তার ওপর বড় অডিট জরিমানা আসে।',
+      },
+    ],
   },
   {
     id: 'exempt-vs-nonexempt',
@@ -175,6 +245,29 @@ export const PAYROLL_TOPICS: PayrollTopic[] = [
       'Separate regular wages, full 1.5× overtime pay on the paycheck, and the 0.5× qualified overtime premium for 2026 W-2 Box 12 Code TT.',
     softwareTipBn:
       'সফটওয়্যারে পে-চেকের জন্য ১.৫× ধরলেও ২০২৬ W-2 Box 12 Code TT-তে শুধু ০.৫× বাড়তি অংশ আলাদা ট্র্যাক করতে হবে।',
+    termNotes: [
+      {
+        term: 'Salary Alone Does NOT Make Someone Exempt',
+        meaningEn:
+          'An employer cannot skip overtime just by putting an employee on a fixed weekly salary. Under FLSA, the worker must pass BOTH the minimum salary threshold AND strict executive/administrative/professional job-duty tests to be Exempt.',
+        meaningBn:
+          'কাউকে মাসিক বা সাপ্তাহিক ফিক্সড বেতন দিলেই সে Exempt হয়ে যায় না—ওভারটাইম ছাড় পেতে হলে বেতন সীমার পাশাপাশি ম্যানেজার বা পেশাগত দায়িত্বের (Duties test) শর্তও পূরণ করতে হয়।',
+      },
+      {
+        term: 'Full 1.5× Paycheck vs. 0.5× Qualified Overtime Premium',
+        meaningEn:
+          'On the paycheck, 6 overtime hours at $25/hr pay 1.5× = $37.50/hr ($225 total). Under 2026 tax law, ONLY the extra half-time premium (0.5× = $12.50/hr = $75) qualifies for the W-2 Box 12 Code TT overtime reporting.',
+        meaningBn:
+          'বেতনের চেকে কর্মী ১.৫× হারেই ($37.50/ঘণ্টা = $225) টাকা পান। তবে ২০২৬ W-2 Box 12 Code TT-তে শুধু বাড়তি ০.৫× ($12.50/ঘণ্টা = $75) অংশ আলাদা দেখাতে হয়।',
+      },
+      {
+        term: 'Highest-Protection State Law Prevails',
+        meaningEn:
+          'If federal FLSA pays weekly overtime over 40 hours, while a state law (like California) also mandates daily overtime over 8 hours/day, the employer must follow whichever rule gives the worker MORE pay.',
+        meaningBn:
+          'ফেডারেল আইনে ৪০ ঘণ্টার পর ওভারটাইম হলেও কোনো স্টেটে যদি দৈনিক ৮ ঘণ্টার পর ওভারটাইমের নিয়ম থাকে, তবে কর্মচারী যে নিয়মে বেশি টাকা পাবেন সেটাই মানতে হবে।',
+      },
+    ],
   },
   {
     id: 'payroll-tax-types',
@@ -217,6 +310,29 @@ export const PAYROLL_TOPICS: PayrollTopic[] = [
       'Never use employee trust-fund taxes (withheld FIT + employee FICA) to cover business cash shortages; owners face personal IRS liability.',
     softwareTipBn:
       'ব্যবসার খরচের জন্য কখনোই কর্মচারীদের কেটে রাখা FIT ও FICA টাকা ব্যবহার করবেন না—এতে মালিক ব্যক্তিগতভাবে দায়ী হন।',
+    termNotes: [
+      {
+        term: '0.9% Additional Medicare Tax (Employee-Only Over $200k)',
+        meaningEn:
+          'Once an employee’s Medicare-taxable wages cross $200,000 in the calendar year, the employer must withhold an extra 0.9% Medicare from the employee’s pay—but the employer NEVER matches this 0.9%.',
+        meaningBn:
+          'কোনো কর্মীর বাৎসরিক বেতন $200,000 পেরোলে বাড়তি ০.৯% Additional Medicare কেবল কর্মীর বেতন থেকেই কাটা হয়; নিয়োগকর্তা এটি ম্যাচ করেন না।',
+      },
+      {
+        term: 'FUTA 0.6% Rate (6.0% Minus 5.4% SUTA Credit)',
+        meaningEn:
+          'The statutory FUTA rate is 6.0% on the first $7,000 per employee, but employers who pay state unemployment (SUTA) on time receive up to a 5.4% credit—making the net FUTA rate 0.6% (max $42 per worker per year).',
+        meaningBn:
+          'FUTA-র মূল হার ৬.০% হলেও সময়মতো স্টেট SUTA দিলে ৫.৪% ক্রেডিট বাদ দিয়ে নিট FUTA দাঁড়ায় মাত্র ০.৬% (প্রথম $7,000-এ কর্মীপ্রতি সর্বোচ্চ $42)।',
+      },
+      {
+        term: 'Trust Fund Recovery Penalty (TFRP — IRC § 6672)',
+        meaningEn:
+          'Employee income tax + employee Social Security/Medicare held out of paychecks belong to the U.S. government ("Trust Fund" taxes). Even inside an LLC or Corporation, responsible owners/officers face a 100% personal penalty if left unpaid.',
+        meaningBn:
+          'কর্মীর বেতন থেকে কেটে নেওয়া ট্যাক্স কোম্পানির টাকা নয়—এটি সরকারি আমানত। এটি জমা না দিলে LLC বা Corp সুরক্ষা থাকা সত্ত্বেও মালিকের ব্যক্তিগত সম্পদ থেকে ১০০% জরিমানা আদায় করা হয়।',
+      },
+    ],
   },
   {
     id: 'gross-to-net',
@@ -257,6 +373,29 @@ export const PAYROLL_TOPICS: PayrollTopic[] = [
       'In payroll setup, verify 401(k) is tagged FIT-exempt only while Section 125 health is tagged FIT + FICA exempt.',
     softwareTipBn:
       'সফটওয়্যারে 401(k)-কে শুধু FIT-মুক্ত এবং Section 125 স্বাস্থ্য প্রিমিয়ামকে FIT + FICA উভয়-মুক্ত হিসেবে সেট করুন।',
+    termNotes: [
+      {
+        term: 'Traditional 401(k) = FIT-Exempt Only (Still Pays FICA!)',
+        meaningEn:
+          'A Traditional 401(k) lowers Box 1 (Federal Income Tax wages), so FIT is calculated on $950 instead of $1,000—but Social Security (6.2%) and Medicare (1.45%) are still charged on the full $1,000.',
+        meaningBn:
+          'Traditional 401(k) করলে শুধু ইনকাম ট্যাক্সের আয় ($950) কমে, কিন্তু Social Security ও Medicare পুরো $1,000 বেতনের ওপরই কাটা হয়।',
+      },
+      {
+        term: 'Section 125 Cafeteria Plan (Lowers BOTH FIT & FICA)',
+        meaningEn:
+          'Qualified employee pre-tax health, dental, vision, or HSA contributions under IRC § 125 reduce Federal Income Tax wages AND Social Security/Medicare/FUTA wages for both employee and employer.',
+        meaningBn:
+          'Section 125 প্ল্যানের মাধ্যমে কাটা হেলথ/ডেন্টাল/HSA প্রিমিয়াম ইনকাম ট্যাক্স (FIT) ও FICA (SS + Medicare)—দুই জায়গাতেই করযোগ্য বেতন কমায়।',
+      },
+      {
+        term: 'Supplemental Wages (Bonuses — 22% / 37% Flat Option)',
+        meaningEn:
+          'Bonuses, commissions, and severance may be taxed using the optional 22% flat federal withholding rate (or mandatory 37% on amounts exceeding $1 million in the year), plus normal FICA.',
+        meaningBn:
+          'বোনাস বা কমিশনের ওপর পেরোলে সাধারণত ২২% ফ্ল্যাট রেটে (আর বছরে ১ মিলিয়ন ডলার পেরোলে ৩৭%) ফেডারেল ইনকাম ট্যাক্স এবং স্বাভাবিক FICA কাটা যায়।',
+      },
+    ],
   },
   {
     id: 'employer-newhire',
@@ -287,6 +426,29 @@ export const PAYROLL_TOPICS: PayrollTopic[] = [
       'If an employee starts work without handing in Form W-4, configure payroll software as Single / no adjustments immediately.',
     softwareTipBn:
       'নতুন কর্মী Form W-4 না দিলে সফটওয়্যারে বাধ্যতামূলকভাবে Single (কোনো adjustment ছাড়া) সেট করে প্রথম বেতন দেবেন।',
+    termNotes: [
+      {
+        term: 'Form I-9 (3-Business-Day Verification Rule)',
+        meaningEn:
+          'Employee completes Section 1 by Day 1 of paid work, and the employer must inspect original ID/work-authorization documents and sign Section 2 within 3 business days. Do NOT mail I-9 to the IRS; store it safely on file.',
+        meaningBn:
+          'নতুন কর্মী কাজে যোগ দেওয়ার প্রথম দিনেই Section 1 পূরণ করবেন এবং ৩ কর্মদিবসের মধ্যে আসল কাগজ দেখে মালিক Section 2 সই করে নিজ অফিসে সংরক্ষণ করবেন।',
+      },
+      {
+        term: 'Missing Form W-4 Default Rule',
+        meaningEn:
+          'Never guess dependents or withhold $0 tax. If a new hire has not submitted a signed Form W-4 by payday, the IRS requires withholding as Single or Married Filing Separately with NO other entries/adjustments.',
+        meaningBn:
+          'বেতন দেওয়ার আগ পর্যন্ত কর্মী W-4 না দিলে অনুমান করে কোনো ছাড় দেবেন না—IRS নিয়মে বাধ্যতামূলকভাবে Single ধরে কোনো Adjustment ছাড়াই ট্যাক্স কাটতে হবে।',
+      },
+      {
+        term: 'State New Hire Directory (20-Day Rule)',
+        meaningEn:
+          'Federal law requires reporting every new or rehired employee to the state New Hire registry within 20 days (shorter in some states) mainly to enforce child-support orders and detect unemployment fraud.',
+        meaningBn:
+          'নতুন বা পুনঃনিয়োগ পাওয়া কর্মীর তথ্য ২০ দিনের মধ্যে (কিছু স্টেটে আরও কম) স্টেট অফিসে জানাতে হয়—মূলত Child Support ও বেকার ভাতা জালিয়াতি রোধের জন্য।',
+      },
+    ],
   },
   {
     id: 'forms-2026-w2',
@@ -329,6 +491,29 @@ export const PAYROLL_TOPICS: PayrollTopic[] = [
       'Audit 2026 W-2 Box 12 Code TT before issuing W-2s so only the 0.5× premium ($75, not $225) prints.',
     softwareTipBn:
       '২০২৬ সালের W-2 দেওয়ার আগে নিশ্চিত করুন Box 12 Code TT-তে পুরো ওভারটাইম নয়, শুধু ০.৫× অংশই প্রিন্ট হচ্ছে।',
+    termNotes: [
+      {
+        term: 'OBBBA Box 12 Code TT (0.5× Qualified Overtime Premium)',
+        meaningEn:
+          'Added for Tax Year 2026: employees deduct qualified FLSA overtime premium on their personal return, so W-2 Box 12 Code TT reports ONLY the extra 0.5× overtime half—not base hourly pay and not the full 1.5×.',
+        meaningBn:
+          '২০২৬-এর নতুন OBBBA আইনে Box 12 Code TT-তে কেবল ওভারটাইমের বাড়তি ০.৫× অংশ বসাতে হয়—পুরো ১.৫× নয়, কারণ কর্মী শুধু বাড়তি অর্ধেক অংশের ওপর ট্যাক্স ছাড় পাবেন।',
+      },
+      {
+        term: 'Box 12 Code TP (Cash Tips) & Box 14b (Occupation Code)',
+        meaningEn:
+          'Box 12 Code TP tracks qualified cash tips reported by the worker to the employer, while new Box 14b lists the Treasury/IRS tipped-occupation code so tipped workers can claim the 2026 tip deduction on Form 1040.',
+        meaningBn:
+          'Code TP-তে রিপোর্ট করা নগদ টিপস এবং Box 14b-তে টিপস পাওয়া কর্মীর পেশার কোড থাকে, যাতে কর্মী ব্যক্তিগত রিটার্নে নতুন টিপস ডিডাকশন নিতে পারেন।',
+      },
+      {
+        term: 'Box 12 Code TA (Trump Account) & Pub. 15-T',
+        meaningEn:
+          'Code TA reports employer contributions (up to $2,500) to an eligible employee/dependent Trump Account. Publication 15-T provides the official 2026 Percentage & Wage-Bracket tables matching updated Form W-4 Steps 2–4.',
+        meaningBn:
+          'Code TA হলো Trump Account-এ মালিকের অনুদান (সর্বোচ্চ $2,500)। আর Pub. 15-T হলো ২০২৬-এর আপডেট W-4 অনুযায়ী ইনকাম ট্যাক্স কাটার সরকারি টেবিল।',
+      },
+    ],
   },
   {
     id: 'deadlines-deposits',
@@ -370,6 +555,29 @@ export const PAYROLL_TOPICS: PayrollTopic[] = [
       'Remember: Semiweekly means Wednesday/Friday deposit rule based on payday—even if the company pays workers only once a month.',
     softwareTipBn:
       'মনে রাখবেন: Lookback >$50k হলে মাসে একবার বেতন দিলেও জমা দেওয়ার নিয়ম Semiweekly (বুধ/শুক্র) মানতেই হবে।',
+    termNotes: [
+      {
+        term: 'Lookback Period (July 1, 2024 – June 30, 2025 for 2026)',
+        meaningEn:
+          'Your 2026 deposit schedule depends ONLY on total Form 941 taxes reported during the 4 quarters from July 1, 2024 to June 30, 2025 ($50k or less = Monthly; >$50k = Semiweekly)—NOT whether you pay employees weekly or monthly.',
+        meaningBn:
+          'টাকা কবে EFTPS-এ জমা দিতে হবে তা কর্মীকে কবে বেতন দেন তার ওপর নয়, বরং আগের নির্ধারিত ৪ কোয়ার্টারের (জুলাই ২৪–জুন ২৫) মোট 941 ট্যাক্স $50,000 পেরিয়েছে কি না তার ওপর নির্ভর করে।',
+      },
+      {
+        term: '$100,000 Next-Day Deposit Rule',
+        meaningEn:
+          'If an employer accumulates $100,000 or more in Form 941 taxes on ANY single payday, that deposit is due the VERY NEXT business day AND a Monthly depositor automatically converts to Semiweekly for the rest of 2026 and all of 2027.',
+        meaningBn:
+          'যেকোনো একদিন বকেয়া ট্যাক্স $100,000+ হলেই পরের কর্মদিবসে টাকা জমা দিতে হবে এবং মাসিক জমাদানকারী স্বয়ংক্রিয়ভাবে Semiweekly নিয়মে চলে যাবে।',
+      },
+      {
+        term: 'Weekend / Holiday Rule (Jan 31, 2027 → Feb 1, 2027)',
+        meaningEn:
+          'When any IRS filing or deposit deadline falls on a Saturday, Sunday, or legal holiday, the due date shifts to the next business day—which is why 2026 W-2, W-3, Form 940, Q4 941, and 1099-NEC are due Monday, Feb 1, 2027.',
+        meaningBn:
+          'কোনো সরকারি ডেডলাইন শনি, রবি বা ছুটির দিনে পড়লে তা পরের কার্যদিবসে সরে যায়—৩১ জানু ২০২৭ রোববার হওয়ায় সব বার্ষিক ফর্মের ডেডলাইন ১ ফেব্রুয়ারি ২০২৭।',
+      },
+    ],
   },
   {
     id: 'payroll-sources',
@@ -400,6 +608,22 @@ export const PAYROLL_TOPICS: PayrollTopic[] = [
       'Load the 2026 Publication 15-T withholding tables into payroll software before the first 2026 payroll run.',
     softwareTipBn:
       '২০২৬ সালের প্রথম বেতন রান করার আগেই পেরোল সফটওয়্যারে নতুন Publication 15-T টেবিল আপডেট করে নিন।',
+    termNotes: [
+      {
+        term: 'Pub. 15 (Circular E) vs. Pub. 15-A vs. Pub. 15-B',
+        meaningEn:
+          'Pub. 15 is the core Employer’s Tax Guide (rates, FICA, filing/deposit basics); Pub. 15-A covers special topics (independent contractors, sick pay, statutory employees); Pub. 15-B governs Fringe Benefits (company cars, health plans, group-term life insurance).',
+        meaningBn:
+          'Pub. 15 মূল পেরোল গাইড; Pub. 15-A হলো বিশেষ কর্মী ও কন্ট্রাক্টর নিয়ম; আর Pub. 15-B হলো বাড়তি কর্মী সুবিধা বা Fringe Benefits (গাড়ি, জীবন বীমা)-এর ট্যাক্স গাইড।',
+      },
+      {
+        term: 'IRS Notice 931 & Notice IR-2025-128',
+        meaningEn:
+          'Notice 931 explains the exact Monthly, Semiweekly, and $100k Next-Day payroll tax deposit schedules. IR-2025-128 announces the official 2026 IRS standard business mileage rate and annual inflation brackets.',
+        meaningBn:
+          'Notice 931-এ পেরোল ট্যাক্স জমার বিস্তারিত সময়সূচি থাকে, আর IR-2025-128-এ ২০২৬ সালের বিজনেস মাইলেজ রেট ও মূল্যস্ফীতি অনুযায়ী ট্যাক্স সীমা প্রকাশিত হয়।',
+      },
+    ],
   },
 ];
 

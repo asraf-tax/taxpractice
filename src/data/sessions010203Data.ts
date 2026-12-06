@@ -21,6 +21,7 @@ export interface FoundationTopic {
   };
   keyTakeawayEn: string;
   keyTakeawayBn: string;
+  termNotes?: { term: string; meaningEn: string; meaningBn: string }[];
   refs: string[];
 }
 
@@ -70,6 +71,29 @@ export const SESSIONS_01_02_03_TOPICS: FoundationTopic[] = [
       'Always confirm U.S. tax residency first, and remember clients below threshold should still file if taxes were withheld or refundable credits apply.',
     keyTakeawayBn:
       'প্রথমেই রেসিডেন্সি যাচাই করুন; আয় কম হলেও রিফান্ড ক্লেম করতে রিটার্ন ফাইল করা যায়।',
+    termNotes: [
+      {
+        term: 'Worldwide Income vs. U.S.-Source Income',
+        meaningEn:
+          'U.S. citizens and Resident Aliens report all global earnings (jobs, banks, or property anywhere in the world) on Form 1040. Nonresident Aliens report only U.S.-connected income on Form 1040-NR.',
+        meaningBn:
+          'Worldwide Income মানে আমেরিকা ও বাংলাদেশসহ বিশ্বের যেকোনো দেশে অর্জিত সব আয় (1040)। আর U.S.-Source Income মানে শুধু আমেরিকার ভেতর থেকে হওয়া আয় (1040-NR)।',
+      },
+      {
+        term: 'Tax Residency vs. Immigration Status',
+        meaningEn:
+          'IRS tax residency (Green Card or Substantial Presence Test) is a tax rule, not always the same as visa or immigration status.',
+        meaningBn:
+          'ট্যাক্সের দৃষ্টিতে কে Resident বা Nonresident তা ইমিগ্রেশন ভিসার চেয়ে IRS-এর Green Card ও দিন গণনার নিয়মের ওপর নির্ভর করে।',
+      },
+      {
+        term: 'Filing Threshold vs. Voluntary Refund Filing',
+        meaningEn:
+          'Even if gross income is below the legal minimum to file, filing a return is the only way to get back federal taxes withheld on a W-2 or claim refundable credits.',
+        meaningBn:
+          'আয় কম থাকায় রিটার্ন করা বাধ্যতামূলক না হলেও, বেতন থেকে কেটে নেওয়া ট্যাক্স বা রিফান্ডেবল ক্রেডিট ফেরত পেতে হলে রিটার্ন ফাইল করতেই হবে।',
+      },
+    ],
     refs: ['Session 01 Slides 5–9', 'Form 1040 / 1040-SR / 1040-NR'],
   },
   {
@@ -116,6 +140,29 @@ export const SESSIONS_01_02_03_TOPICS: FoundationTopic[] = [
       'Memorize the exact Form 1040 pipeline from Income → AGI → Taxable Income → Tax Liability → Refund/Due, and match W-2 (Payroll) vs 1099 (Contractor).',
     keyTakeawayBn:
       'Income থেকে AGI হয়ে Refund/Amount Due পর্যন্ত প্রতিটি ধাপ এবং Schedule C/E/F-এর কাজ মুখস্থ রাখুন।',
+    termNotes: [
+      {
+        term: 'Earned Income vs. Unearned Income',
+        meaningEn:
+          'Earned income comes from active work (W-2 wages, self-employment) and pays payroll/SE taxes. Unearned income comes from money or assets working for you (interest, dividends, capital gains, pensions) with no FICA/SE tax.',
+        meaningBn:
+          'Earned Income হলো শ্রম বা কাজের আয় (W-2 বা ফ্রিল্যান্সিং, যাতে SS/Medicare ট্যাক্স লাগে)। Unearned Income হলো বিনিয়োগ বা সম্পদ থেকে বিনা শ্রমে আসা আয় (সুদ, ডিভিডেন্ড, পেনশন), যাতে SE ট্যাক্স লাগে না।',
+      },
+      {
+        term: 'AGI (Adjusted Gross Income)',
+        meaningEn:
+          'Gross Income minus above-the-line Adjustments (Schedule 1 Part II). AGI controls eligibility and phaseouts for dozens of credits and deductions.',
+        meaningBn:
+          'মোট আয় (Total Income) থেকে Schedule 1 Part II-এর Adjustments বাদ দিলে যা থাকে তা হলো AGI—এর ওপরেই অনেক ক্রেডিট ও ডিডাকশন পাওয়া নির্ভর করে।',
+      },
+      {
+        term: 'Tax Liability vs. Withholding / Refund',
+        meaningEn:
+          'Tax Liability is your actual annual tax bill after credits. A Refund happens only when your payments/withholding + refundable credits exceed your Tax Liability.',
+        meaningBn:
+          'Tax Liability হলো ক্রেডিট বাদ দেওয়ার পর আপনার আসল বার্ষিক করের অঙ্ক। বছর জুড়ে বেশি ট্যাক্স জমা থাকলে তবেই অতিরিক্ত অংশ Refund হিসেবে ফেরত আসে।',
+      },
+    ],
     refs: ['Session 01 Slides 7, 10–16', 'Form 1040 Lines 1a–11a'],
   },
 
@@ -177,6 +224,29 @@ export const SESSIONS_01_02_03_TOPICS: FoundationTopic[] = [
       'Remember the 3-in-5 years profit rule and separate bookkeeping test for Business vs Hobby, and always check if a freelancer needs earned income before recommending S-Corp.',
     keyTakeawayBn:
       'ব্যবসা বনাম Hobby-তে ৩/৫ বছরের লাভের নিয়ম ও আলাদা ব্যাংক হিসাব জরুরি; S-Corp করার আগে Earned Income দরকার কি না দেখে নিন।',
+    termNotes: [
+      {
+        term: 'Business vs. Hobby (3-of-5 Years Presumption)',
+        meaningEn:
+          'An activity is presumed for-profit if it shows a net profit in at least 3 of the last 5 tax years (2 of 7 for horse activities). Hobby income is taxable, but hobby expenses are generally disallowed.',
+        meaningBn:
+          'গত ৫ বছরের মধ্যে অন্তত ৩ বছর লাভ হলে IRS সেটিকে ব্যবসা হিসেবে ধরে। শখের (Hobby) কাজে আয় হলে ট্যাক্স দিতে হয়, কিন্তু ব্যবসার খরচ বাদ দেওয়া যায় না।',
+      },
+      {
+        term: 'SSN Contractor vs. EIN Business Entity',
+        meaningEn:
+          'An independent contractor files under their personal SSN using Form 1099-NEC, while formal entities obtain an EIN from the IRS for business returns, payroll, and banking.',
+        meaningBn:
+          'ইন্ডিপেন্ডেন্ট কন্ট্রাক্টর নিজের SSN ও 1099-NEC দিয়ে ফাইল করেন; আর নিবন্ধিত ব্যবসা প্রতিষ্ঠান ব্যাংক, পেরোল ও বিজনেস রিটার্নের জন্য EIN ব্যবহার করে।',
+      },
+      {
+        term: 'Earned Income Trade-Off on S-Corp Conversion',
+        meaningEn:
+          'S-Corp K-1 distributions are NOT earned income. Converting a low-profit freelancer to an S-Corp could reduce EITC or retirement contribution room if they rely on earned income.',
+        meaningBn:
+          'S-Corp-এর K-1 লাভ Earned Income হিসেবে গণ্য হয় না। তাই ক্লায়েন্টের EITC বা ক্রেডিটের জন্য Earned Income দরকার হলে S-Corp করলে উল্টো ক্ষতি হতে পারে।',
+      },
+    ],
     refs: ['Session 02 Slides 5–14'],
   },
   {
@@ -234,6 +304,36 @@ export const SESSIONS_01_02_03_TOPICS: FoundationTopic[] = [
       'Pass-through multi-owner entities (1065 & 1120-S) are due March 15 (extended Sept 15); SMLLC & Calendar C-Corps (1120) are due April 15 (extended Oct 15; June 30 year-end C-Corp due Sept 15).',
     keyTakeawayBn:
       'Partnership (1065) ও S-Corp (1120-S) মার্চ ১৫ (এক্সটেনশন সেপ্ট ১৫); SMLLC ও ক্যালেন্ডার C-Corp (1120) এপ্রিল ১৫ (এক্সটেনশন অক্টো ১৫)।',
+    termNotes: [
+      {
+        term: 'Disregarded Entity (SMLLC)',
+        meaningEn:
+          'For federal income tax, the IRS ignores a single-member LLC (unless it elects 8832/2553) and treats it like a sole proprietorship directly on the owner’s Form 1040 Schedule C.',
+        meaningBn:
+          'Single-Member LLC আলাদা কোনো বিজনেস রিটার্ন করে না; ফেডারেল ট্যাক্সে IRS এটিকে মালিকের ব্যক্তিগত Schedule C-এর অংশ হিসেবেই ধরে নেয়।',
+      },
+      {
+        term: 'Form 8832 vs. Form 2553',
+        meaningEn:
+          'Form 8832 elects Corporate tax treatment (C-Corp); Form 2553 elects S-Corporation status (pass-through taxation). Filing Form 2553 for an eligible LLC automatically covers the corporate classification.',
+        meaningBn:
+          'Form 8832 দিয়ে LLC-কে C-Corporation কর কাঠামোয় নেওয়া হয়, আর Form 2553 দিয়ে S-Corporation নির্বাচন করা হয়।',
+      },
+      {
+        term: 'Double Taxation (C-Corp) vs. Pass-Through (1065 / 1120-S)',
+        meaningEn:
+          'C-Corps pay 21% tax at the corporate level AND shareholders pay tax again on dividends (double taxation). Pass-through entities send profits via Schedule K-1 directly to owners’ Form 1040.',
+        meaningBn:
+          'C-Corp প্রথমে কোম্পানির লাভে ২১% ট্যাক্স দেয় এবং শেয়ারহোল্ডার ডিভিডেন্ড নিলে আবার ট্যাক্স দেন (Double Taxation)। Pass-through-এ লাভ K-1 দিয়ে সরাসরি মালিকের ১০৪০-এ যায়।',
+      },
+      {
+        term: 'Reasonable Compensation (S-Corp W-2)',
+        meaningEn:
+          'An active S-Corp shareholder-employee must take a fair W-2 salary subject to payroll taxes BEFORE taking tax-free-of-SE distributions on Schedule K-1.',
+        meaningBn:
+          'S-Corp-এর সক্রিয় মালিক সব টাকা K-1 ডিস্ট্রিবিউশন হিসেবে নিতে পারবেন না—আগে নিজেকে ন্যায্য W-2 বেতন (যাতে FICA ট্যাক্স আছে) দিতে হবে।',
+      },
+    ],
     refs: ['Session 02 Slides 15–24', 'Forms 8832 & 2553'],
   },
   {
@@ -280,6 +380,29 @@ export const SESSIONS_01_02_03_TOPICS: FoundationTopic[] = [
       'Never start a business return without prior-year depreciation/carryforwards, P&L + Balance Sheet, and confirming ownership changes or large owner draws.',
     keyTakeawayBn:
       'আগের বছরের রিটার্ন (Depreciation ও Carryforward), P&L + Balance Sheet এবং ব্যাংক/পেরোল ডকুমেন্ট ছাড়া বিজনেস রিটার্ন শুরু করবেন না।',
+    termNotes: [
+      {
+        term: 'P&L Statement (Income Statement) vs. Balance Sheet',
+        meaningEn:
+          'The Profit & Loss shows Revenue minus Expenses over the full year (income tax numbers). The Balance Sheet is a December 31 snapshot of Assets, Liabilities, and Owner Equity (required on 1065/1120-S/1120 above thresholds).',
+        meaningBn:
+          'P&L পুরো বছরের আয়, ব্যয় ও লাভ-ক্ষতি দেখায়। আর Balance Sheet বছরের শেষ দিনে ব্যবসার মোট সম্পদ, দেনা ও মালিকের মূলধনের হিসাব দেখায়।',
+      },
+      {
+        term: 'Depreciation Schedule & Carryforwards',
+        meaningEn:
+          'Business equipment and vehicles are deducted over several years (or Sec. 179/Bonus) on Form 4562. Unused losses, credits, or charitable carryforwards must match the prior-year return.',
+        meaningBn:
+          'বড় যন্ত্রপাতি বা গাড়ির খরচ একবারে বা কয়েক বছরে ভাগ করে কাটা হয় (Depreciation)। আগের বছরের অব্যবহৃত লস বা ক্রেডিট পরের বছরে আনতে আগের রিটার্ন দেখা জরুরি।',
+      },
+      {
+        term: 'Owner Draws / Distributions vs. Business Expenses',
+        meaningEn:
+          'Money an owner takes out of an LLC/Partnership/S-Corp is an equity Draw/Distribution—it does NOT reduce taxable profit on the P&L.',
+        meaningBn:
+          'মালিক নিজের ব্যক্তিগত খরচের জন্য ব্যবসা থেকে টাকা তুললে (Owner Draw) সেটি ব্যবসার খরচ হিসেবে লাভ থেকে বাদ যায় না—এটি মূলধন থেকে কমে।',
+      },
+    ],
     refs: ['Session 02 Slides 25–30'],
   },
 
@@ -329,6 +452,29 @@ export const SESSIONS_01_02_03_TOPICS: FoundationTopic[] = [
       'Only Enrolled Agents (EAs), CPAs, and Attorneys hold Unlimited Representation Rights under Circular 230; unenrolled preparers have Limited Representation Rights.',
     keyTakeawayBn:
       'EA, CPA ও Attorney-দের Unlimited Representation Rights আছে; Unenrolled Preparer-দের অধিকার সীমিত।',
+    termNotes: [
+      {
+        term: 'Circular 230',
+        meaningEn:
+          'Treasury Department regulations governing who may practice before the IRS, ethical duties, due diligence, conflict-of-interest rules, and disciplinary sanctions.',
+        meaningBn:
+          'Circular 230 হলো IRS-এর সামনে কাজ করা প্র্যাকটিশনারদের (EA, CPA, Attorney) পেশাগত আচরণ, নৈতিকতা ও নিয়ম-কানুনের মূল সরকারি বিধিমালা।',
+      },
+      {
+        term: 'Unlimited vs. Limited Representation Rights',
+        meaningEn:
+          'EAs, CPAs, and Attorneys can represent any taxpayer on any tax year before IRS Exams, Collections, and Appeals. Unenrolled preparers (AFSP) may only represent clients whose returns they prepared and signed, and only before Revenue Agents/CSRs—never Appeals or Collections.',
+        meaningBn:
+          'EA, CPA ও অ্যাটর্নি যেকোনো ক্লায়েন্টের যেকোনো অডিট, কালেকশন ও আপিলে কথা বলতে পারেন। সাধারণ প্রিপেয়ারার (AFSP) শুধু নিজের তৈরি রিটার্নের প্রাথমিক অডিটে থাকতে পারেন, আপিল বা কালেকশনে নয়।',
+      },
+      {
+        term: 'Due Diligence (IRC § 6695(g) & Circular 230 § 10.22)',
+        meaningEn:
+          'Preparers must verify facts, ask follow-up questions if info looks inconsistent, and document records—especially for HOH, EITC, CTC/ACTC/ODC, and AOTC (Form 8867).',
+        meaningBn:
+          'ক্লায়েন্টের কথা সন্দেহজনক বা অসম্পূর্ণ মনে হলে প্রিপেয়ারারের পাল্টা প্রশ্ন করে কাগজপত্র যাচাই ও সংরক্ষণ করার আইনি দায়িত্বই Due Diligence।',
+      },
+    ],
     refs: ['Session 03 Slides 4–10, 23–24', 'Circular 230'],
   },
   {
@@ -378,6 +524,29 @@ export const SESSIONS_01_02_03_TOPICS: FoundationTopic[] = [
       'Form 2848 grants representation authority; Form 8821 only grants view/receive information access. Use 9465 (Installment), 656 (OIC), 843 (Abatement), or 911 (Taxpayer Advocate).',
     keyTakeawayBn:
       '2848 = প্রতিনিধিত্ব করার ক্ষমতা; 8821 = শুধু তথ্য দেখা; 9465 = কিস্তি; 656 = OIC; 843 = পেনাল্টি মওকুফ; 911 = অ্যাডভোকেট সাহায্য।',
+    termNotes: [
+      {
+        term: 'Form 2848 (POA) vs. Form 8821 (TIA)',
+        meaningEn:
+          'Form 2848 allows you to advocate, negotiate, and sign waivers for a client before the IRS (requires EA/CPA/Attorney status). Form 8821 ONLY lets you receive/inspect IRS transcripts and notices without speaking on the client’s behalf.',
+        meaningBn:
+          'Form 2848 আপনাকে IRS-এর সাথে ক্লায়েন্টের পক্ষে তর্ক ও সমাধান করার ক্ষমতা দেয়। Form 8821 শুধু ট্রান্সক্রিপ্ট ও নোটিশ দেখার অনুমতি দেয়—প্রতিনিধিত্ব করার নয়।',
+      },
+      {
+        term: 'Offer in Compromise (OIC — Form 656) vs. Installment Agreement (Form 9465)',
+        meaningEn:
+          'An Installment Agreement pays the full tax debt in monthly payments. An OIC settles the debt for LESS than owed based on Doubt as to Collectibility (income + asset equity cannot pay in full).',
+        meaningBn:
+          'কিস্তি চুক্তিতে (৯৪৬৫) পুরো বকেয়া মাসে মাসে দিতে হয়। আর OIC (৬৫৬) হলো ক্লায়েন্টের প্রকৃত আর্থিক সামর্থ্য না থাকলে মূল বকেয়ার চেয়ে কম টাকায় দায় মিটিয়ে ফেলার আবেদন।',
+      },
+      {
+        term: 'Currently Not Collectible (CNC) vs. Penalty Abatement (Form 843)',
+        meaningEn:
+          'CNC temporarily pauses IRS collection/levies during severe financial hardship (though interest/penalties still accrue). Penalty Abatement (First Time Abate or Reasonable Cause) removes the penalty itself.',
+        meaningBn:
+          'CNC নিলে চরম আর্থিক কষ্টের কারণে IRS সাময়িকভাবে জব্দ বা কালেকশন বন্ধ রাখে (সুদ চালু থাকে)। আর Penalty Abatement হলো প্রথমবারের মতো (FTA) বা যুক্তিসঙ্গত কারণে জরিমানা মওকুফ করা।',
+      },
+    ],
     refs: ['Session 03 Slides 11–14'],
   },
   {
@@ -425,6 +594,29 @@ export const SESSIONS_01_02_03_TOPICS: FoundationTopic[] = [
       'Form 2848 requires BOTH Taxpayer and Representative signatures, PTIN + CAF Number, and specific form/tax years (e.g. 1040 – 2024) before contacting the IRS on a CP2000 notice.',
     keyTakeawayBn:
       'Form 2848-এ ক্লায়েন্ট ও প্র্যাকটিশনার উভয়ের স্বাক্ষর, PTIN ও CAF নম্বর থাকতে হয়; CP2000 সমাধানে আগে অনুমোদন তারপর ডকুমেন্ট জমা।',
+    termNotes: [
+      {
+        term: 'CAF Number (Centralized Authorization File) vs. PTIN',
+        meaningEn:
+          'A PTIN is your annual paid-preparer ID. A CAF Number is a separate 9-digit IRS tracking ID assigned to practitioners/appointees the first time a Form 2848 or 8821 is processed.',
+        meaningBn:
+          'PTIN হলো রিটার্ন তৈরির বাৎসরিক আইডি। আর CAF Number হলো IRS-এর দেওয়া স্থায়ী ৯-সংখ্যার নম্বর, যা দিয়ে IRS চেনে আপনি কোন কোন ক্লায়েন্টের POA/8821 অনুমোদিত।',
+      },
+      {
+        term: 'TDS & PPS (Practitioner Priority Service)',
+        meaningEn:
+          'TDS (Transcript Delivery System) lets authorized tax pros download Wage & Income, Account, and Return transcripts online. PPS is the dedicated IRS phone line for practitioners calling with a valid 2848/8821.',
+        meaningBn:
+          'TDS হলো অনলাইনে ক্লায়েন্টের IRS ট্রান্সক্রিপ্ট নামানোর পোর্টাল। আর PPS হলো প্র্যাকটিশনারদের জন্য IRS-এর বিশেষ ফাস্ট-ট্র্যাক ফোন হেল্পলাইন।',
+      },
+      {
+        term: 'CP2000 Notice (Automated Underreporter)',
+        meaningEn:
+          'A CP2000 is NOT a formal audit bill yet—it is an IRS proposal when 1099/W-2 data from third parties doesn’t match the Form 1040 filed. You respond with proof or corrected schedules by the deadline.',
+        meaningBn:
+          'CP2000 হলো IRS-এর কম্পিউটার ম্যাচিং নোটিশ: ব্যাংক বা কোম্পানির পাঠানো W-2/1099-এর সাথে রিটার্নের অমিল থাকলে এটি আসে। প্রমাণসহ জবাব দিলে ভুল দাবি সংশোধন করা যায়।',
+      },
+    ],
     refs: ['Session 03 Slides 15–22'],
   },
 ];

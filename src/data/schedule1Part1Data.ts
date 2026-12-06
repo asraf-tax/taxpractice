@@ -23,6 +23,11 @@ export interface Schedule1LineItem {
     headers: string[];
     rows: string[][];
   };
+  termNotes?: {
+    term: string;
+    meaningEn: string;
+    meaningBn: string;
+  }[];
 }
 
 export interface Schedule1Mistake {
@@ -96,6 +101,18 @@ export const SCHEDULE_1_LINES: Schedule1LineItem[] = [
       'পুরো 1099-K কখনোই চোখ বুজে ব্যবসা হিসেবে দেখাবেন না। 1099-NEC বা বুককিপিংয়ের সাথে ডাবল এন্ট্রি হচ্ছে কি না অবশ্যই মিলিয়ে নেবেন।',
     proSeriesTipEn: 'In ProSeries Schedule 1 top 1099-K adjustment field, enter only erroneous or personal-loss amounts; send business receipts to Schedule C.',
     proSeriesTipBn: 'ProSeries-এ Schedule 1-এর শুরুর 1099-K Adjustment ঘরে ভুল বা ব্যক্তিগত লসের অংশটি দেবেন, আর ব্যবসার অংশ পাঠাবেন Schedule C-তে।',
+    termNotes: [
+      {
+        term: 'Personal Item Sold at Loss vs Gain',
+        meaningEn: 'Selling used household goods (couch/phone) for LESS than you paid = $0 taxable (offset here Before Line 1). Selling for MORE than you paid (tickets/collectibles profit) = Capital Gain on Form 8949 / Schedule D.',
+        meaningBn: 'নিজের ব্যবহৃত জিনিস কেনা দামের চেয়ে কমে (লসে) বিক্রি করলে কোনো ট্যাক্স নেই (এখানে Before Line 1-এ শূন্য করতে হয়); কিন্তু কেনা দামের চেয়ে লাভে বিক্রি করলে Form 8949 / Schedule D-তে ক্যাপিটাল গেইন হয়।',
+      },
+      {
+        term: 'TPSO ($20,000 & >200 Txns) vs Payment Card',
+        meaningEn: 'Third-Party Settlement Organizations (PayPal, Venmo, Cash App) generally issue 2026 Form 1099-K above $20,000 AND 200+ transactions, whereas credit/debit card processors follow separate rules.',
+        meaningBn: 'PayPal/Venmo-র মতো থার্ড-পার্টি অ্যাপ সাধারণত ২০২৬-এ $20,000+ এবং ২০০+ লেনদেনে 1099-K পাঠায়, তবে কার্ড প্রসেসরগুলোর নিয়ম আলাদা।',
+      },
+    ],
   },
   {
     id: 'line-1',
@@ -128,6 +145,13 @@ export const SCHEDULE_1_LINES: Schedule1LineItem[] = [
     preparerReviewBn: 'আগের বছরের রিটার্ন ও Schedule A দেখে নিশ্চিত হন; পুরো 1099-G অটোমেটিক আয়ে যোগ করবেন না।',
     proSeriesTipEn: 'Use ProSeries State Tax Refund Worksheet with prior-year Schedule A figures to compute exact taxable portion.',
     proSeriesTipBn: 'ProSeries-এ State Tax Refund Worksheet-এ গত বছরের Schedule A তথ্য দিয়ে সঠিক করযোগ্য অংশ বের করুন।',
+    termNotes: [
+      {
+        term: 'Tax Benefit Rule & SALT Cap',
+        meaningEn: 'You only owe tax on a state refund if deducting that state tax on last year’s Schedule A actually lowered your federal tax (considering the SALT State & Local Tax deduction cap).',
+        meaningBn: 'আগের বছর Schedule A-তে স্টেট ট্যাক্স বাদ দিয়ে সত্যিকার অর্থে ফেডারেল ট্যাক্স কমলে (SALT সীমা বিবেচনায়) তবেই এবারের রিফান্ড করযোগ্য হয়।',
+      },
+    ],
   },
   {
     id: 'line-2a',
@@ -224,6 +248,13 @@ export const SCHEDULE_1_LINES: Schedule1LineItem[] = [
       '1099, ব্যাংক ডিপোজিট, ক্যাশ বিক্রি মিলিয়ে নেবেন এবং নিজের অ্যাকাউন্ট ট্রান্সফার, লোন বা মালিকের মূলধন যেন আয়ে যোগ না হয় তা খেয়াল রাখবেন।',
     proSeriesTipEn: 'Never drop 1099-NEC on Form 1040 Line 1a or Schedule 1 Line 8z — route business income through Schedule C -> Line 3.',
     proSeriesTipBn: '1099-NEC বা ব্যবসায়িক আয় কখনোই 1040 Line 1a বা Schedule 1 Line 8z-এ দেবেন না—সবসময় Schedule C দিয়ে Line 3-এ পাঠাবেন।',
+    termNotes: [
+      {
+        term: 'Disregarded SMLLC & Substantial Services',
+        meaningEn: 'A Single-Member LLC (SMLLC) defaults to a "disregarded entity" and files Schedule C on the owner’s Form 1040. Rentals move from Schedule E to C only with hotel-like "substantial services" (daily maid service, meals, concierge — NOT simple turnover cleaning).',
+        meaningBn: 'একক মালিকের LLC (SMLLC) আলাদা ট্যাক্স রিটার্ন না করে মালিকের ১০৪০-তে Schedule C দেয়। আর Airbnb-তে হোটেলের মতো প্রতিদিনের খাবার বা রুম সার্ভিস দিলে তবেই Schedule E থেকে Schedule C-তে যায়।',
+      },
+    ],
   },
   {
     id: 'line-4',
@@ -262,6 +293,18 @@ export const SCHEDULE_1_LINES: Schedule1LineItem[] = [
       'মূল দাম, মোট অবচয় (Depreciation), বিক্রয় খরচ এবং আগের Section 1231 লস যাচাই করবেন। শেয়ার বাজারের স্টক বিক্রি Line 4 নয়—Schedule D-তে যায়।',
     proSeriesTipEn: 'Enter business/rental asset dispositions on Form 4797 in ProSeries so ordinary recapture routes to Line 4 and capital gain routes to Schedule D.',
     proSeriesTipBn: 'ProSeries-এ সম্পত্তি বিক্রি Form 4797-এ ইনপুট দিলে সাধারণ লাভ Line 4-এ এবং ক্যাপিটাল গেইন Schedule D-তে আলাদা হয়ে যাবে।',
+    termNotes: [
+      {
+        term: 'Adjusted Basis & §1245 Recapture',
+        meaningEn: 'Adjusted Basis = Original Cost minus past Depreciation claimed. Section 1245 recaptures gain up to prior depreciation on equipment/vehicles as ordinary income on Line 4.',
+        meaningBn: 'Adjusted Basis = মূল ক্রয়মূল্য বিয়োগ অতীতের অবচয় (Depreciation)। যন্ত্র বা গাড়ি বিক্রির লাভের যতটুকু আগে নেওয়া অবচয়ের সমান, তা Section 1245 হিসেবে সাধারণ আয়ে (Line 4) আসে।',
+      },
+      {
+        term: 'Section 1231 Property',
+        meaningEn: 'Business real estate or depreciable property held >1 year: net losses are ordinary (Line 4), while net gains can get favorable long-term capital gain rates (Schedule D).',
+        meaningBn: '১ বছরের বেশি ব্যবহৃত ব্যবসায়িক জমি/যন্ত্রপাতি—লোকসান হলে সাধারণ খরচ হিসেবে বাদ যায়, আর লাভ হলে দীর্ঘমেয়াদি ক্যাপিটাল গেইন সুবিধা পায়।',
+      },
+    ],
   },
   {
     id: 'line-5',
@@ -303,6 +346,18 @@ export const SCHEDULE_1_LINES: Schedule1LineItem[] = [
       'ভাড়ার ক্ষেত্রে Repair বনাম Improvement ও Depreciation দেখবেন। আর K-1-এ লস থাকলে ক্রমানুসারে ১) Basis, ২) At-risk, ৩) Passive Activity সীমা প্রয়োগ করে তারপর Excess Business Loss (Line 8p) দেখবেন।',
     proSeriesTipEn: 'In ProSeries, watch the K-1 loss limitation order: Basis -> At-Risk -> Passive Activity -> Form 461 (Line 8p).',
     proSeriesTipBn: 'ProSeries-এ K-1 লস ইনপুটের সময় Basis -> At-Risk -> Passive এই ক্রমটি ঠিক আছে কি না যাচাই করবেন।',
+    termNotes: [
+      {
+        term: '4-Step K-1 Loss Ordering',
+        meaningEn: 'Before deducting a K-1 loss, it must pass 4 gates in order: (1) Stock/Debt Basis, (2) At-Risk (Form 6198), (3) Passive Activity (Form 8582), and (4) Excess Business Loss (Form 461).',
+        meaningBn: 'K-1-এর লোকসান বাদ দিতে হলে পরপর ৪টি ধাপ পার হতে হয়: (১) Basis, (২) At-Risk (৬১৯৮), (৩) Passive (৮৫৮২), ও (৪) Form 461 (Line 8p)।',
+      },
+      {
+        term: 'REMIC (Schedule Q)',
+        meaningEn: 'Real Estate Mortgage Investment Conduit — a special mortgage-backed investment trust issuing quarterly Schedule Q residual income statements.',
+        meaningBn: 'মর্টগেজ-সমর্থিত বিশেষ বিনিয়োগ ট্রাস্ট যা প্রান্তিক ভিত্তিতে Schedule Q স্টেটমেন্ট দেয়।',
+      },
+    ],
   },
   {
     id: 'line-6',
@@ -473,6 +528,18 @@ export const SCHEDULE_1_LINES: Schedule1LineItem[] = [
     preparerReviewBn: '1099-C থাকলেই পুরো টাকা করযোগ্য ধরে নেবেন না—ঋণের তারিখ, Insolvency এবং Form 982 ছাড়ের সুযোগ পরীক্ষা করুন।',
     proSeriesTipEn: 'Check insolvency immediately before debt cancellation and attach Form 982 in ProSeries whenever exclusion applies.',
     proSeriesTipBn: 'ProSeries-এ 1099-C পেলে ক্লায়েন্ট ঋণ মওকুফের আগে Insolvent ছিলেন কি না চেক করে প্রয়োজনে Form 982 ব্যবহার করুন।',
+    termNotes: [
+      {
+        term: 'Insolvency (Form 982)',
+        meaningEn: 'Being "insolvent" means Total Liabilities EXCEED Total Fair Market Value of Assets right before the debt was canceled — the forgiven debt is tax-free up to that insolvency gap.',
+        meaningBn: 'ঋণ মাফের ঠিক আগমুহূর্তে যদি আপনার মোট সম্পত্তির চেয়ে মোট দেনা বেশি থাকে (অর্থাৎ নেট মূল্য ঋণাত্মক), তবে সেই পার্থক্য পর্যন্ত মাফ হওয়া ঋণ Form 982 দিয়ে করমুক্ত করা যায়।',
+      },
+      {
+        term: 'IDR Forgiveness (2026 Rule)',
+        meaningEn: 'Income-Driven Repayment (IDR) student loan forgiveness had a temporary tax exclusion through Dec 31, 2025; starting in 2026, general IDR forgiveness is taxable again unless an exception applies.',
+        meaningBn: 'আয়-ভিত্তিক স্টুডেন্ট লোন মাফের (IDR forgiveness) অস্থায়ী কর-ছাড় ২০২৫-এ শেষ হওয়ায় ২০২৬ সাল থেকে এটি আবার সাধারণত করযোগ্য।',
+      },
+    ],
   },
   {
     id: 'line-8d',
@@ -513,6 +580,13 @@ export const SCHEDULE_1_LINES: Schedule1LineItem[] = [
       'এই ছাড় পেলেও U.S. Self-Employment ট্যাক্স বাদ যায় না, প্যাসিভ আয় (সুদ/ডিভিডেন্ড/পেনশন/ভাড়া) এতে আসে না এবং বাদ দেওয়া আয়ের ওপর Foreign Tax Credit নেওয়া যায় না।',
     proSeriesTipEn: 'Verify foreign income is entered FIRST on Wages/Sch C before Form 2555 creates the negative offset on Line 8d.',
     proSeriesTipBn: 'ProSeries-এ আগে মূল আয়ের জায়গায় বিদেশি আয় বসান, নাহলে Form 2555-এর মাইনাস এন্ট্রি আয় শূন্যের নিচে নামিয়ে দেবে।',
+    termNotes: [
+      {
+        term: 'Bona Fide Residence vs Physical Presence',
+        meaningEn: 'Two Form 2555 qualification tests: Bona Fide Residence = living uninterrupted in a foreign country for an entire calendar tax year; Physical Presence = being physically abroad for at least 330 full days in any 12-month period.',
+        meaningBn: 'Form 2555 ছাড়ের দুটি শর্ত: ১) Bona Fide Residence (পুরো ১ কর বছর বিদেশে বসবাস), অথবা ২) Physical Presence (টানা ১২ মাসের মধ্যে অন্তত ৩৩০ পূর্ণ দিন আমেরিকার বাইরে অবস্থান)।',
+      },
+    ],
   },
   {
     id: 'line-8e',
@@ -671,6 +745,13 @@ export const SCHEDULE_1_LINES: Schedule1LineItem[] = [
     preparerReviewBn: 'কাজের ধরন ও উদ্দেশ্য দেখে ঠিক করুন এটি ব্যবসা (Sch C) নাকি শখ (8j)।',
     proSeriesTipEn: 'Report hobby gross income (receipts less verified COGS) on Line 8j so ProSeries does NOT charge Self-Employment tax.',
     proSeriesTipBn: 'ProSeries-এ Hobby আয় Line 8j-তে দিলে অহেতুক Self-Employment ট্যাক্স আসবে না।',
+    termNotes: [
+      {
+        term: 'COGS (Cost of Goods Sold)',
+        meaningEn: 'Direct cost of buying or making physical inventory sold (materials/wholesale cost). Hobby sellers may subtract verified COGS from receipts, even though other hobby expenses (advertising, travel, booth fees) are nondeductible.',
+        meaningBn: 'পণ্য তৈরি বা কেনার সরাসরি কাঁচামাল/ক্রয়মূল্য। শখের বিক্রেতারা কেবল এই COGS বাদ দিতে পারেন, কিন্তু বিজ্ঞাপন বা যাতায়াতের মতো অন্যান্য খরচ বাদ দিতে পারেন না।',
+      },
+    ],
   },
   {
     id: 'line-8k',
@@ -793,6 +874,13 @@ export const SCHEDULE_1_LINES: Schedule1LineItem[] = [
     preparerReviewBn: 'ব্যক্তি করদাতার ক্ষেত্রে যোগ্যতা যাচাই না করে অটোমেটিক কর্পোরেট Section 250 ডিডাকশন বসাবেন না; প্রয়োজনে Section 962 election দেখুন।',
     proSeriesTipEn: 'Coordinate Forms 5471, 8992, and 8993 for 2026 NCTI reporting on Line 8o.',
     proSeriesTipBn: 'Form 5471, Form 8992 ও Form 8993-এর সমন্বয়ে ২০২৬ সালের NCTI অঙ্ক Line 8o-তে আসে।',
+    termNotes: [
+      {
+        term: 'CFC, NCTI (ex-GILTI), QBAI & §962',
+        meaningEn: 'CFC = foreign corporation >50% owned by U.S. shareholders; NCTI (Net CFC Tested Income, replacing GILTI after 2025) taxes active foreign corporate profits without the old 10% QBAI asset deduction; §962 lets individuals elect corporate tax-rate treatment.',
+        meaningBn: 'CFC = আমেরিকান মালিকানাধীন (৫০%+) বিদেশি কোম্পানি; NCTI = বিদেশি কোম্পানির নিট পরীক্ষিত আয় (যা আগে GILTI ছিল, এখন পুরনো QBAI ছাড় বাদ গেছে); §962 হলো ব্যক্তিগত মালিকের কর্পোরেট কর-হার বেছে নেওয়ার অপশন।',
+      },
+    ],
   },
   {
     id: 'line-8p',
@@ -850,6 +938,13 @@ export const SCHEDULE_1_LINES: Schedule1LineItem[] = [
     preparerReviewBn: 'উত্তোলিত টাকা, মুনাফা, রোলওভার এবং যোগ্য প্রতিবন্ধী খরচ মিলিয়ে কেবল করযোগ্য অংশ 8q-তে দেবেন।',
     proSeriesTipEn: 'Only the earnings portion attributable to excess ABLE distributions over qualified expenses goes on Line 8q.',
     proSeriesTipBn: 'Form 1099-QA থেকে কেবল অযোগ্য খরচের আনুপাতিক মুনাফা অংশ Line 8q-তে বসে।',
+    termNotes: [
+      {
+        term: 'ABLE Account (529A) & Age-of-Onset Rule',
+        meaningEn: 'Tax-advantaged savings account for individuals with disabilities ("Achieving a Better Life Experience"). Starting 2026, disability need only have begun before age 46 (up from age 26) — there is no age limit to open the account itself.',
+        meaningBn: 'প্রতিবন্ধী ব্যক্তিদের জন্য বিশেষ কর-সুবিধাযুক্ত সেভিংস অ্যাকাউন্ট। ২০২৬ থেকে শর্ত হলো: অক্ষমতা ৪৬ বছর বয়সের আগে শুরু হতে হবে (আগে ২৬ ছিল)—তবে অ্যাকাউন্ট যেকোনো বয়সে খোলা যায়।',
+      },
+    ],
   },
   {
     id: 'line-8r',
@@ -906,6 +1001,13 @@ export const SCHEDULE_1_LINES: Schedule1LineItem[] = [
       'Notice 2014-7 অনুযায়ী একই বাসায় থাকার (Shared-home) শর্ত যাচাই করবেন এবং কোনোভাবেই একই টাকা দুবার বাদ দেবেন না।',
     proSeriesTipEn: 'Never subtract Medicaid waiver payments twice (neither directly on 1a/1d AND again on 8s).',
     proSeriesTipBn: 'ProSeries-এ খেয়াল রাখবেন যেন একই টাকা লাইন 1a/1d এবং 8s—দুই জায়গা থেকেই বাদ না যায়।',
+    termNotes: [
+      {
+        term: 'Notice 2014-7 (Difficulty of Care)',
+        meaningEn: 'IRS rule excluding state Medicaid Home & Community-Based waiver payments from income when the caregiver lives in the SAME home as the person receiving care.',
+        meaningBn: 'কেয়ারগিভার ও সেবাপ্রাপ্ত ব্যক্তি একই বাসায় বসবাস করলে রাজ্যের Medicaid waiver থেকে পাওয়া আয়কে করমুক্ত গণ্য করার IRS বিধি।',
+      },
+    ],
   },
   {
     id: 'line-8t',
@@ -996,6 +1098,13 @@ export const SCHEDULE_1_LINES: Schedule1LineItem[] = [
     preparerReviewBn: 'ক্রিপ্টো কেনাবেচার লাভ/ক্ষতি ভুল করে Line 8v-তে দেবেন না—সেটি Form 8949 ও Schedule D-তে যাবে।',
     proSeriesTipEn: 'Use Line 8v only for ordinary crypto rewards (staking/airdrops/hobby mining); use Form 8949 / Sch D for sales.',
     proSeriesTipBn: 'ProSeries-এ সাধারণ ক্রিপ্টো রিওয়ার্ড দেবেন Line 8v-তে, আর বিক্রি/ট্রেড দেবেন Form 8949 / Schedule D-তে।',
+    termNotes: [
+      {
+        term: 'Dominion & Control, Staking, Airdrop & Covered vs Noncovered',
+        meaningEn: 'Dominion & Control = moment you can freely sell/transfer newly received crypto (making it taxable at FMV). Form 1099-DA reports basis mainly for newly acquired "covered" assets; "noncovered" older coins require your own wallet basis records.',
+        meaningBn: 'কখন ক্রিপ্টো করযোগ্য হবে? যখন তা আপনার পূর্ণ নিয়ন্ত্রণে আসে (Dominion & control)। ২০২৬-এর 1099-DA নতুন কেনা ক্রিপ্টোর Basis দেখালেও পুরনো Noncovered ক্রিপ্টোর Basis নিজের ওয়ালেট থেকে মেলাতে হয়।',
+      },
+    ],
   },
   {
     id: 'line-8z',
