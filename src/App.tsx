@@ -37,7 +37,7 @@ export default function App() {
     { id: 'session-04', label: 'Session 04' },
     { id: 'session-05', label: 'Session 05' },
     { id: 'schedule-1', label: 'Schedule 1' },
-    { id: 'schedules-hub', label: '14 Schedules' },
+    { id: 'schedules-hub', label: 'Schedules & 1099s' },
     { id: 'payroll', label: 'Payroll 2026' },
     { id: 'income-flow', label: 'Line 9 Flow' },
     { id: 'tricks-tables', label: 'Tricks & Tables' },
@@ -126,7 +126,7 @@ export default function App() {
       <footer className="border-t border-slate-200 bg-white py-5">
         <div className="mx-auto flex max-w-[1280px] flex-col gap-1 px-4 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <span>U.S. Individual Taxation, Business Tax, EA Part 3 &amp; Payroll (2026)</span>
-          <span>Prepared from Sessions 01–05, All 14 IRS Schedules, Payroll 2026 &amp; Form 1040 IRS Rules</span>
+          <span>Prepared from Sessions 01–05, All 14 Schedules &amp; Form 1099s, Payroll 2026 &amp; Form 1040 Rules</span>
         </div>
       </footer>
 

@@ -6,6 +6,7 @@ import {
   Calculator,
   CheckCircle2,
   ClipboardCheck,
+  FileSpreadsheet,
   FileText,
   GitBranch,
   Layers,
@@ -20,12 +21,13 @@ import {
   SCHEDULE_ROUTER_TRIGGERS,
   ScheduleGroupId,
 } from '../data/allSchedulesData';
+import Form1099ExplorerView from './Form1099ExplorerView';
 
 interface AllSchedulesViewProps {
   showBengali: boolean;
 }
 
-type SchedulesSubView = 'explorer' | 'connections' | 'router';
+type SchedulesSubView = 'explorer' | 'form-1099s' | 'connections' | 'router';
 type GroupFilter = 'all' | ScheduleGroupId;
 
 const LOGICAL_SCHEDULE_ORDER = [
@@ -177,45 +179,41 @@ export default function AllSchedulesView({ showBengali }: AllSchedulesViewProps)
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-md border border-sky-200 bg-sky-50 px-2.5 py-1 text-xs font-semibold text-sky-800">
                 <Layers className="h-3.5 w-3.5" />
-                14 IRS Schedules Master Hub · Tax Year 2026
+                Form 1040 Architecture · Tax Year 2026
               </span>
               <span className="inline-flex items-center rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 font-mono-tabular text-xs font-medium text-slate-700">
-                Form 1040 Architecture
+                Schedules (14) + Info Returns (22 1099s + SSA/RRB)
               </span>
             </div>
             <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-              Complete Guide to All 14 IRS Schedules
+              Form 1040 Schedules &amp; Information Returns (1099s)
             </h1>
             <p className="text-sm leading-relaxed text-slate-600">
-              Deep line-by-line anatomy, upstream/downstream form connections, 2026 thresholds,
-              worked math cases, preparer traps, and an interactive Schedule Router across all 14
-              IRS schedules covered in the curriculum.
+              In U.S. tax terminology, third-party slips (<strong>Information Returns: all 22 Form 1099s, SSA-1099, RRB-1099 &amp; K-1</strong>) report payments to the IRS and flow into <strong>Lettered &amp; Numbered Schedules</strong>, which then bridge onto Form 1040. Explore every Schedule and every 1099 with 2026 rules and direct cross-links.
             </p>
             {showBengali && (
               <p className="rounded-lg border border-slate-100 bg-slate-50 px-3.5 py-2.5 text-sm leading-relaxed text-slate-700">
-                এই সেকশনে সম্পূর্ণ কারিকুলামের ১৪টি IRS Schedule (1, 2, 3 · A, B, C, D, E, F · SE,
-                8812, EIC · K-1, Q) গভীরভাবে দেওয়া হয়েছে—কোন ফর্ম থেকে ডাটা আসে, কোন লাইনে যায়,
-                ২০২৬ সালের সীমা এবং প্রতিটি Schedule-এর বাস্তব অঙ্কের সমাধানসহ।
+                আমেরিকান ট্যাক্স পরিভাষায় ব্যাংক/ক্লায়েন্ট থেকে আসা 1099 বা K-1 ফর্মকে বলা হয় <strong>Information Returns</strong>—আর সেগুলোর হিসাব গুছিয়ে Form 1040-এ নেওয়ার ফর্মগুলোকে বলা হয় <strong>Schedules</strong>। এখানে ১৪টি Schedule এবং সব ২২+২টি 1099 ফর্মের গভীর বিশ্লেষণ ও আন্তঃসংযোগ একসাথে দেওয়া হয়েছে।
               </p>
             )}
           </div>
 
-          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:w-[390px] lg:shrink-0">
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:w-[410px] lg:shrink-0">
             <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
               <div className="font-mono-tabular text-xl font-bold text-slate-900">14</div>
-              <div className="text-xs font-medium text-slate-600">Total Schedules</div>
+              <div className="text-xs font-medium text-slate-600">IRS Schedules</div>
+            </div>
+            <div className="rounded-lg border border-indigo-200 bg-indigo-50/70 p-3">
+              <div className="font-mono-tabular text-xl font-bold text-indigo-800">22+2</div>
+              <div className="text-xs font-medium text-indigo-900">1099s &amp; SSA/RRB</div>
             </div>
             <div className="rounded-lg border border-sky-200 bg-sky-50/70 p-3">
               <div className="font-mono-tabular text-xl font-bold text-sky-800">3</div>
               <div className="text-xs font-medium text-sky-900">Core (1, 2, 3)</div>
             </div>
             <div className="rounded-lg border border-emerald-200 bg-emerald-50/70 p-3">
-              <div className="font-mono-tabular text-xl font-bold text-emerald-800">6</div>
-              <div className="text-xs font-medium text-emerald-900">Lettered (A–F)</div>
-            </div>
-            <div className="rounded-lg border border-indigo-200 bg-indigo-50/70 p-3">
-              <div className="font-mono-tabular text-xl font-bold text-indigo-800">5</div>
-              <div className="text-xs font-medium text-indigo-900">SE/Cr &amp; K-1/Q</div>
+              <div className="font-mono-tabular text-xl font-bold text-emerald-800">6+5</div>
+              <div className="text-xs font-medium text-emerald-900">A–F &amp; SE/Cr/K1</div>
             </div>
           </div>
         </div>
@@ -233,6 +231,18 @@ export default function AllSchedulesView({ showBengali }: AllSchedulesViewProps)
           >
             <BookOpen className="h-4 w-4" />
             14 Schedules Deep Explorer
+          </button>
+          <button
+            type="button"
+            onClick={() => setSubView('form-1099s')}
+            className={`inline-flex min-h-[40px] items-center gap-2 rounded-lg border px-4 py-2 text-sm font-semibold transition-colors ${
+              subView === 'form-1099s'
+                ? 'border-sky-600 bg-sky-600 text-white'
+                : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+            }`}
+          >
+            <FileSpreadsheet className="h-4 w-4" />
+            All Form 1099s (22 + SSA/RRB)
           </button>
           <button
             type="button"
@@ -1115,6 +1125,13 @@ export default function AllSchedulesView({ showBengali }: AllSchedulesViewProps)
             </div>
           </aside>
         </div>
+      )}
+      {/* SUB-VIEW 2B: ALL FORM 1099s MASTER GUIDE */}
+      {subView === 'form-1099s' && (
+        <Form1099ExplorerView
+          showBengali={showBengali}
+          onJumpToSchedule={jumpToSchedule}
+        />
       )}
     </div>
   );

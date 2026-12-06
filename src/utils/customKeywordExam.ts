@@ -16,6 +16,7 @@ import { SESSION_04_TOPICS } from '../data/session04Data';
 import { SESSION_05_SECTIONS } from '../data/session05Data';
 import { SESSIONS_01_02_03_TOPICS } from '../data/sessions010203Data';
 import { ALL_14_SCHEDULES } from '../data/allSchedulesData';
+import { ALL_FORM_1099S } from '../data/form1099Data';
 import {
   AUDIT_CORRECTIONS,
   CRITICAL_CASES,
@@ -606,6 +607,61 @@ function buildKnowledgeCards(): KnowledgeCard[] {
         s.workedCase.titleEn,
         s.workedCase.scenarioEn,
         ...s.commonTrapsEn,
+        ...termFactsEn,
+      ]
+        .join(' | ')
+        .toLowerCase(),
+    });
+  }
+
+  // 8. All 22 Official Form 1099s + SSA-1099 & RRB-1099
+  for (const f of ALL_FORM_1099S) {
+    const boxFactsEn = f.keyBoxes.map(
+      (b) => `${b.box} (${b.boxNameEn}) → ${b.destinationLine}: ${b.ruleEn}`
+    );
+    const boxFactsBn = f.keyBoxes.map(
+      (b) => `${b.box} (${b.boxNameEn}) → ${b.destinationLine}: ${b.ruleBn}`
+    );
+    const connFactsEn = f.connections.map(
+      (c) => `${c.targetFormLabel} [${c.exactLine}]: ${c.whyEn}`
+    );
+    const connFactsBn = f.connections.map(
+      (c) => `${c.targetFormLabel} [${c.exactLine}]: ${c.whyBn}`
+    );
+    const termFactsEn = f.termNotes.map((t) => `${t.term}: ${t.meaningEn}`);
+    const termFactsBn = f.termNotes.map((t) => `${t.term}: ${t.meaningBn}`);
+
+    cards.push({
+      id: `f1099-card-${f.id}`,
+      session: 'Form 1040 & IRS',
+      refLabel: `${f.code} → ${f.primaryDestLabel}`,
+      titleEn: `${f.code} — ${f.officialTitleEn}`,
+      titleBn: `${f.code} — ${f.titleBn}`,
+      ruleEn: `${f.code} (${f.threshold2026En}) → ${f.primaryDestLabel}`,
+      ruleBn: `${f.code} (${f.threshold2026Bn}) → ${f.primaryDestLabel}`,
+      extraFactsEn: [f.purposeEn, f.whenReceivedEn, ...boxFactsEn, ...connFactsEn, ...termFactsEn],
+      extraFactsBn: [f.purposeBn, f.whenReceivedBn, ...boxFactsBn, ...connFactsBn, ...termFactsBn],
+      exampleEn: `${f.workedCase.scenarioEn} ${f.workedCase.mathStepsEn.join(' ')} (${f.workedCase.finalResultEn})`,
+      exampleBn: `${f.workedCase.scenarioBn} ${f.workedCase.mathStepsBn.join(' ')} (${f.workedCase.finalResultBn})`,
+      reviewEn: f.trapsEn.join(' | '),
+      reviewBn: f.trapsBn.join(' | '),
+      softwareTipEn: `Routing for ${f.code}: ${f.primaryDestLabel}. Supporting: ${f.supportingForms.join(', ')}.`,
+      softwareTipBn: `${f.code} রাউটিং: ${f.primaryDestLabel}। সহায়ক ফর্ম: ${f.supportingForms.join(', ')}।`,
+      searchBlob: [
+        f.code,
+        f.categoryLabelEn,
+        f.officialTitleEn,
+        f.threshold2026En,
+        f.primaryDestLabel,
+        f.ircAuthority,
+        f.purposeEn,
+        f.whenReceivedEn,
+        ...f.supportingForms,
+        ...boxFactsEn,
+        ...connFactsEn,
+        f.workedCase.titleEn,
+        f.workedCase.scenarioEn,
+        ...f.trapsEn,
         ...termFactsEn,
       ]
         .join(' | ')
