@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   ArrowRight,
@@ -13,6 +13,7 @@ import { SESSION_05_META, SESSION_05_SECTIONS, SubLineItem } from '../data/sessi
 
 interface Session05ViewProps {
   showBengali: boolean;
+  itemIntent?: { itemId?: string; nonce: number };
 }
 
 interface SimulatorValues {
@@ -65,11 +66,20 @@ const DEFAULT_SIM: SimulatorValues = {
   l8: 10000,
 };
 
-export default function Session05View({ showBengali }: Session05ViewProps) {
-  const [selectedSectionId, setSelectedSectionId] = useState<string>('line-1');
+export default function Session05View({ showBengali, itemIntent }: Session05ViewProps) {
+  const [selectedSectionId, setSelectedSectionId] = useState<string>(
+    itemIntent?.itemId ?? 'line-1'
+  );
   const [selectedSubLineId, setSelectedSubLineId] = useState<string>('1a');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [sim, setSim] = useState<SimulatorValues>(DEFAULT_SIM);
+
+  useEffect(() => {
+    if (itemIntent?.itemId) {
+      setSearchQuery('');
+      setSelectedSectionId(itemIntent.itemId);
+    }
+  }, [itemIntent]);
 
   const filteredSections = useMemo(() => {
     const q = searchQuery.trim().toLowerCase().replace(/[–—]/g, '-');

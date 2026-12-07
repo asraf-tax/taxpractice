@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Check,
   CheckCircle2,
@@ -28,6 +28,7 @@ import {
 
 interface PracticeQAViewProps {
   showBengali: boolean;
+  drillIntent?: { keyword: string; nonce: number };
 }
 
 type SessionFilter = 'All' | 'Sessions 01–03' | 'Session 04' | 'Session 05' | 'Schedule 1' | 'Payroll';
@@ -49,7 +50,7 @@ function isQuestionCorrect(q: PracticeQA, selected: number[] | undefined): boole
   return actual.length === expected.length && actual.every((val, i) => val === expected[i]);
 }
 
-export default function PracticeQAView({ showBengali }: PracticeQAViewProps) {
+export default function PracticeQAView({ showBengali, drillIntent }: PracticeQAViewProps) {
   const seenSignaturesRef = useRef<Set<string>>(new Set());
 
   const [sessionFilter, setSessionFilter] = useState<SessionFilter>('All');
@@ -115,6 +116,13 @@ export default function PracticeQAView({ showBengali }: PracticeQAViewProps) {
     setCurrentIndex(0);
     setSearchQuery('');
   };
+
+  useEffect(() => {
+    if (drillIntent?.keyword) {
+      startCustomKeywordExam(drillIntent.keyword, 15);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [drillIntent]);
 
   const startNewTest = (
     nextLength: TestLength,

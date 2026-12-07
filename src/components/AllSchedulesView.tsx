@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowRight,
@@ -23,11 +23,14 @@ import {
 } from '../data/allSchedulesData';
 import Form1099ExplorerView from './Form1099ExplorerView';
 
+export type SchedulesHubSection = 'schedules' | 'form-1099s';
+
 interface AllSchedulesViewProps {
   showBengali: boolean;
+  sectionIntent?: { section: SchedulesHubSection; itemId?: string; nonce: number };
 }
 
-type MainSection = 'schedules' | 'form-1099s';
+type MainSection = SchedulesHubSection;
 type SchedulesSubView = 'explorer' | 'connections' | 'router';
 type GroupFilter = 'all' | ScheduleGroupId;
 
@@ -55,12 +58,27 @@ const ROUTER_CATEGORIES = [
   'Family & Payroll',
 ] as const;
 
-export default function AllSchedulesView({ showBengali }: AllSchedulesViewProps) {
-  const [mainSection, setMainSection] = useState<MainSection>('schedules');
+export default function AllSchedulesView({ showBengali, sectionIntent }: AllSchedulesViewProps) {
+  const [mainSection, setMainSection] = useState<MainSection>(sectionIntent?.section ?? 'schedules');
   const [subView, setSubView] = useState<SchedulesSubView>('explorer');
   const [groupFilter, setGroupFilter] = useState<GroupFilter>('all');
-  const [selectedId, setSelectedId] = useState<string>('sch-1');
+  const [selectedId, setSelectedId] = useState<string>(
+    sectionIntent?.section === 'schedules' && sectionIntent.itemId
+      ? sectionIntent.itemId
+      : 'sch-1'
+  );
   const [searchQuery, setSearchQuery] = useState<string>('');
+
+  useEffect(() => {
+    if (!sectionIntent) return;
+    setMainSection(sectionIntent.section);
+    if (sectionIntent.section === 'schedules' && sectionIntent.itemId) {
+      setSubView('explorer');
+      setGroupFilter('all');
+      setSearchQuery('');
+      setSelectedId(sectionIntent.itemId);
+    }
+  }, [sectionIntent]);
   const [activeTriggerIds, setActiveTriggerIds] = useState<string[]>([
     'tr-k1-1065',
     'tr-k1-1120s',
@@ -1197,6 +1215,11 @@ export default function AllSchedulesView({ showBengali }: AllSchedulesViewProps)
         <Form1099ExplorerView
           showBengali={showBengali}
           onJumpToSchedule={jumpToSchedule}
+          itemIntent={
+            sectionIntent?.section === 'form-1099s' && sectionIntent.itemId
+              ? { itemId: sectionIntent.itemId, nonce: sectionIntent.nonce }
+              : undefined
+          }
         />
       )}
     </div>

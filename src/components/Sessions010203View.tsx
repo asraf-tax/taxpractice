@@ -1,16 +1,26 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { BookOpen, Briefcase, CheckCircle2, ShieldCheck } from 'lucide-react';
 import { SESSIONS_01_02_03_TOPICS } from '../data/sessions010203Data';
 
 interface Sessions010203ViewProps {
   showBengali: boolean;
+  itemIntent?: { itemId?: string; nonce: number };
 }
 
 type SessionTab = 'All' | 'Session 01' | 'Session 02' | 'Session 03';
 
-export default function Sessions010203View({ showBengali }: Sessions010203ViewProps) {
+export default function Sessions010203View({ showBengali, itemIntent }: Sessions010203ViewProps) {
   const [activeSubTab, setActiveSubTab] = useState<SessionTab>('All');
-  const [selectedTopicId, setSelectedTopicId] = useState<string>(SESSIONS_01_02_03_TOPICS[0].id);
+  const [selectedTopicId, setSelectedTopicId] = useState<string>(
+    itemIntent?.itemId ?? SESSIONS_01_02_03_TOPICS[0].id
+  );
+
+  useEffect(() => {
+    if (itemIntent?.itemId) {
+      setActiveSubTab('All');
+      setSelectedTopicId(itemIntent.itemId);
+    }
+  }, [itemIntent]);
 
   const visibleTopics =
     activeSubTab === 'All'

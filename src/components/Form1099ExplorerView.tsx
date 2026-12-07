@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowRight,
@@ -22,6 +22,7 @@ import {
 interface Form1099ExplorerViewProps {
   showBengali: boolean;
   onJumpToSchedule: (scheduleId: string) => void;
+  itemIntent?: { itemId?: string; nonce: number };
 }
 
 type CategoryFilter = 'all' | Form1099CategoryId;
@@ -37,16 +38,26 @@ const ROUTER_CATEGORIES_1099 = [
 export default function Form1099ExplorerView({
   showBengali,
   onJumpToSchedule,
+  itemIntent,
 }: Form1099ExplorerViewProps) {
   const [subView, setSubView] = useState<SubView1099>('explorer');
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>('all');
-  const [selectedId, setSelectedId] = useState<string>('f1099-nec');
+  const [selectedId, setSelectedId] = useState<string>(itemIntent?.itemId ?? 'f1099-nec');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [activeTriggerIds, setActiveTriggerIds] = useState<string[]>([
     'r1099-gig',
     'r1099-stocks-crypto',
   ]);
   const detailRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (itemIntent?.itemId) {
+      setSubView('explorer');
+      setCategoryFilter('all');
+      setSearchQuery('');
+      setSelectedId(itemIntent.itemId);
+    }
+  }, [itemIntent]);
 
   const formById = useMemo(() => {
     const map = new Map<string, (typeof ALL_FORM_1099S)[number]>();

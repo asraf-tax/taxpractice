@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   BookOpen,
@@ -26,22 +26,48 @@ import {
 
 interface Schedule1Part1ViewProps {
   showBengali: boolean;
+  deepLinkIntent?: { part: 'part1' | 'part2'; itemId?: string; nonce: number };
 }
 
 type Sch1Part = 'part1' | 'part2';
 type Sch1SubView = 'lines' | 'recipes' | 'checklist' | 'calculator';
 type Sch1Part2SubView = 'p2-lines' | 'p2-docs' | 'p2-agi';
 
-export default function Schedule1Part1View({ showBengali }: Schedule1Part1ViewProps) {
-  const [activePart, setActivePart] = useState<Sch1Part>('part1');
+export default function Schedule1Part1View({
+  showBengali,
+  deepLinkIntent,
+}: Schedule1Part1ViewProps) {
+  const [activePart, setActivePart] = useState<Sch1Part>(deepLinkIntent?.part ?? 'part1');
   const [subView, setSubView] = useState<Sch1SubView>('lines');
-  const [selectedId, setSelectedId] = useState<string>('before-line-1');
+  const [selectedId, setSelectedId] = useState<string>(
+    deepLinkIntent?.part === 'part1' && deepLinkIntent.itemId
+      ? deepLinkIntent.itemId
+      : 'before-line-1'
+  );
   const [searchQuery, setSearchQuery] = useState<string>('');
 
   // Part II State
   const [part2SubView, setPart2SubView] = useState<Sch1Part2SubView>('p2-lines');
-  const [selectedPart2Id, setSelectedPart2Id] = useState<string>('p2-line-11');
+  const [selectedPart2Id, setSelectedPart2Id] = useState<string>(
+    deepLinkIntent?.part === 'part2' && deepLinkIntent.itemId
+      ? deepLinkIntent.itemId
+      : 'p2-line-11'
+  );
   const [part2Search, setPart2Search] = useState<string>('');
+
+  useEffect(() => {
+    if (!deepLinkIntent) return;
+    setActivePart(deepLinkIntent.part);
+    if (deepLinkIntent.part === 'part1') {
+      setSubView('lines');
+      setSearchQuery('');
+      if (deepLinkIntent.itemId) setSelectedId(deepLinkIntent.itemId);
+    } else {
+      setPart2SubView('p2-lines');
+      setPart2Search('');
+      if (deepLinkIntent.itemId) setSelectedPart2Id(deepLinkIntent.itemId);
+    }
+  }, [deepLinkIntent]);
 
   // Live Line 26 & AGI Sandbox State (Part II)
   const [grossIncomeInput, setGrossIncomeInput] = useState<number>(85000);

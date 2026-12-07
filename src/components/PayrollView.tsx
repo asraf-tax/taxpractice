@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   BookOpen,
@@ -19,14 +19,23 @@ import {
 
 interface PayrollViewProps {
   showBengali: boolean;
+  itemIntent?: { itemId?: string; nonce: number };
 }
 
 type PayrollSubView = 'topics' | 'rates-deadlines' | 'simulator' | 'checklist';
 
-export default function PayrollView({ showBengali }: PayrollViewProps) {
+export default function PayrollView({ showBengali, itemIntent }: PayrollViewProps) {
   const [subView, setSubView] = useState<PayrollSubView>('topics');
-  const [selectedId, setSelectedId] = useState<string>('payroll-cycle');
+  const [selectedId, setSelectedId] = useState<string>(itemIntent?.itemId ?? 'payroll-cycle');
   const [searchQuery, setSearchQuery] = useState<string>('');
+
+  useEffect(() => {
+    if (itemIntent?.itemId) {
+      setSubView('topics');
+      setSearchQuery('');
+      setSelectedId(itemIntent.itemId);
+    }
+  }, [itemIntent]);
 
   // Gross-to-Net & Overtime Sandbox State (defaults match PDF Section 4 & Section 6)
   const [hourlyRate, setHourlyRate] = useState<number>(25);

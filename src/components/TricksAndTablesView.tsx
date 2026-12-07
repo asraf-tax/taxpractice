@@ -1,16 +1,30 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import TricksView from './TricksView';
 import QuickTablesView from './QuickTablesView';
 import DecisionLookupView from './DecisionLookupView';
+import AcronymsView from './AcronymsView';
+import { NavTargetTab } from '../data/taxAcronymsData';
+
+export type CheatSheetSubTab = 'tricks' | 'tables' | 'lookup' | 'acronyms';
 
 interface TricksAndTablesViewProps {
   showBengali: boolean;
+  subTabIntent?: { subTab: CheatSheetSubTab; nonce: number };
+  onNavigate?: (tab: NavTargetTab, hint?: string) => void;
 }
 
-type SubTab = 'tricks' | 'tables' | 'lookup';
+export default function TricksAndTablesView({
+  showBengali,
+  subTabIntent,
+  onNavigate,
+}: TricksAndTablesViewProps) {
+  const [subTab, setSubTab] = useState<CheatSheetSubTab>(subTabIntent?.subTab ?? 'tricks');
 
-export default function TricksAndTablesView({ showBengali }: TricksAndTablesViewProps) {
-  const [subTab, setSubTab] = useState<SubTab>('tricks');
+  useEffect(() => {
+    if (subTabIntent) {
+      setSubTab(subTabIntent.subTab);
+    }
+  }, [subTabIntent]);
 
   return (
     <div className="space-y-6">
@@ -40,6 +54,17 @@ export default function TricksAndTablesView({ showBengali }: TricksAndTablesView
           </button>
           <button
             type="button"
+            onClick={() => setSubTab('acronyms')}
+            className={`min-h-[38px] rounded-lg px-4 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 ${
+              subTab === 'acronyms'
+                ? 'bg-sky-600 text-white'
+                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+            }`}
+          >
+            Acronyms &amp; Full Forms
+          </button>
+          <button
+            type="button"
             onClick={() => setSubTab('lookup')}
             className={`min-h-[38px] rounded-lg px-4 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 ${
               subTab === 'lookup'
@@ -58,6 +83,9 @@ export default function TricksAndTablesView({ showBengali }: TricksAndTablesView
 
       {subTab === 'tricks' && <TricksView showBengali={showBengali} />}
       {subTab === 'tables' && <QuickTablesView showBengali={showBengali} />}
+      {subTab === 'acronyms' && (
+        <AcronymsView showBengali={showBengali} onNavigate={onNavigate} />
+      )}
       {subTab === 'lookup' && <DecisionLookupView showBengali={showBengali} />}
     </div>
   );

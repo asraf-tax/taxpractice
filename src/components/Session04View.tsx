@@ -1,13 +1,22 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { BookOpen, Scale } from 'lucide-react';
 import { SESSION_04_TOPICS } from '../data/session04Data';
 
 interface Session04ViewProps {
   showBengali: boolean;
+  itemIntent?: { itemId?: string; nonce: number };
 }
 
-export default function Session04View({ showBengali }: Session04ViewProps) {
-  const [selectedTopicId, setSelectedTopicId] = useState<string>(SESSION_04_TOPICS[0].id);
+export default function Session04View({ showBengali, itemIntent }: Session04ViewProps) {
+  const [selectedTopicId, setSelectedTopicId] = useState<string>(
+    itemIntent?.itemId ?? SESSION_04_TOPICS[0].id
+  );
+
+  useEffect(() => {
+    if (itemIntent?.itemId) {
+      setSelectedTopicId(itemIntent.itemId);
+    }
+  }, [itemIntent]);
 
   const activeTopic =
     SESSION_04_TOPICS.find((t) => t.id === selectedTopicId) || SESSION_04_TOPICS[0];

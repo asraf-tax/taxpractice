@@ -207,12 +207,17 @@ export const SCHEDULE_1_PART_2_LINES: Schedule1Part2LineItem[] = [
     proSeriesTipBn: 'ProSeries শর্টকাট: F6 -> "8889" -> Form 8889 (HSA) খুলে Line 2-তে শুধু নিজ পকেটের After-tax জমা দিন (W-2 Code W কখনো Line 2-তে দেবেন না)।',
     termNotes: [
       {
-        term: 'HDHP (High-Deductible Health Plan)',
-        meaningEn: 'Special health insurance with lower monthly premiums and higher annual deductibles — you MUST be enrolled in an HDHP to contribute to an HSA.',
-        meaningBn: 'কম মাসিক প্রিমিয়াম কিন্তু বেশি বার্ষিক ডিডাক্টিবলযুক্ত বিশেষ হেলথ প্ল্যান—এটি থাকলেই কেবল HSA-তে টাকা রাখা যায়।',
+        term: 'HSA (Health Savings Account) Full Form & Triple Tax Break',
+        meaningEn: 'HSA stands for Health Savings Account — a tax-advantaged medical savings bank account with 3 tax breaks: (1) tax-deductible going in, (2) tax-free investment growth, and (3) tax-free withdrawals for qualified medical expenses.',
+        meaningBn: 'HSA-র পূর্ণরূপ Health Savings Account। এতে ৩টি ট্যাক্স সুবিধা: (১) জমায় করছাড় (Line 13), (২) বিনিয়োগের লাভ করমুক্ত, এবং (৩) চিকিৎসার খরচে উত্তোলন সম্পূর্ণ করমুক্ত।',
       },
       {
-        term: 'W-2 Box 12 Code W (Cafeteria Plan)',
+        term: 'HDHP (High-Deductible Health Plan)',
+        meaningEn: 'HDHP stands for High-Deductible Health Plan — special health insurance with lower monthly premiums and higher annual deductibles. You MUST be enrolled in an HDHP to contribute to an HSA.',
+        meaningBn: 'HDHP-র পূর্ণরূপ High-Deductible Health Plan। কম মাসিক প্রিমিয়াম কিন্তু বেশি বার্ষিক ডিডাক্টিবলযুক্ত বিশেষ হেলথ প্ল্যান—এটি থাকলেই কেবল HSA-তে টাকা রাখা যায়।',
+      },
+      {
+        term: 'W-2 Box 12 Code W (Cafeteria / Sec. 125 Plan)',
         meaningEn: 'Employer HSA contributions plus pre-tax payroll deductions; already excluded from W-2 Box 1 wages, so NEVER deduct it again on Line 13.',
         meaningBn: 'বেতন থেকে প্রি-ট্যাক্স কাটা ও অফিসের দেওয়া HSA টাকা; এটি আগেই W-2 Box 1 থেকে বাদ থাকায় Line 13-এ দ্বিতীয়বার বাদ দেবেন না।',
       },
@@ -312,6 +317,11 @@ export const SCHEDULE_1_PART_2_LINES: Schedule1Part2LineItem[] = [
     proSeriesTipBn: 'ProSeries-এ Line 15 কখনোই হাতে লিখবেন না; Schedule C/F/K-1 Box 14A ও W-2 Box 3 ঠিক রাখলে Schedule SE, Line 15, Line 16 ও Line 17 অটো চেইন হয়ে যাবে।',
     termNotes: [
       {
+        term: 'SE Tax / SECA vs. FICA Full Form',
+        meaningEn: 'SE Tax (SECA = Self-Employed Contributions Act) is the self-employed equivalent of FICA (Federal Insurance Contributions Act). Employees + employers split FICA 7.65% + 7.65%; sole proprietors pay all 15.3% via Schedule SE and deduct 50% on Line 15.',
+        meaningBn: 'SECA-র পূর্ণরূপ Self-Employed Contributions Act আর FICA-র পূর্ণরূপ Federal Insurance Contributions Act। চাকরিতে কর্মী-মালিক ৭.৬৫% করে দেন, আর ব্যবসায় নিজেরাই ১৫.৩% দিয়ে অর্ধেক Line 15-এ বাদ পান।',
+      },
+      {
         term: '92.35% Multiplier (1 − 7.65%)',
         meaningEn: 'W-2 employees do not pay FICA on their employer’s 7.65% match. Multiplying SE profit by 92.35% mirrors that 7.65% reduction before applying the 15.3% tax.',
         meaningBn: 'W-2 কর্মচারীদের অফিসের ৭.৬৫% FICA-র ওপর ট্যাক্স দিতে হয় না—সেই সমতা রাখতে নিট লাভ থেকে ৭.৬৫% বাদ দিয়ে ৯২.৩৫%-এর ওপর ১৫.৩% SE ট্যাক্স ধরা হয়।',
@@ -322,9 +332,9 @@ export const SCHEDULE_1_PART_2_LINES: Schedule1Part2LineItem[] = [
         meaningBn: 'W-2 ও নিজ ব্যবসা একসাথে থাকলে W-2-এর বেতন আগে $184,500 Social Security সীমা পূরণ করে—অতিরিক্ত SE আয়ে শুধু ২.৯% Medicare ট্যাক্স বসে।',
       },
       {
-        term: 'Line 15 vs Form 8995 QBI Reduction',
-        meaningEn: 'The IRS treats Line 15 (50% SE tax), Line 16 (SE retirement), and Line 17 (SE health insurance) as direct reductions of QBI for the 20% Sec. 199A deduction!',
-        meaningBn: 'Line 15, Line 16 এবং Line 17—এই তিনটিই Schedule C লাভ থেকে বিয়োগ হয়ে তারপর ২০% QBI (Form 8995) ডিডাকশন হিসাব হয়!',
+        term: 'QBI (Qualified Business Income — Form 8995) Reduction',
+        meaningEn: 'QBI stands for Qualified Business Income (IRC Sec. 199A 20% pass-through deduction). The IRS subtracts Line 15 (50% SE tax), Line 16 (SE retirement), and Line 17 (SE health insurance) from Schedule C profit before taking 20% QBI!',
+        meaningBn: 'QBI-এর পূর্ণরূপ Qualified Business Income। Line 15, Line 16 ও Line 17—এই তিনটিই ব্যবসার লাভ থেকে বিয়োগ হয়ে তারপর ২০% QBI (Form 8995) ডিডাকশন হিসাব হয়!',
       },
     ],
   },
@@ -380,6 +390,21 @@ export const SCHEDULE_1_PART_2_LINES: Schedule1Part2LineItem[] = [
     proSeriesTipEn: 'Never divide Net Profit × 25% directly for sole proprietors! Because the 25% is on compensation AFTER the contribution itself, the true mathematical cap on (Net Profit − Line 15) is 20% (= 0.25 / 1.25). Use ProSeries Keogh/SEP Worksheet so it computes after Line 15 automatically.',
     proSeriesTipBn: 'মালিকের নিজের SEP/Solo 401k অংশে কখনোই সরাসরি ২৫% গুণ করবেন না—সঠিক ফর্মুলা হলো (নিট লাভ − Line 15) × ২০%! ProSeries-এর Keogh/SEP ওয়ার্কশিট এই ক্যালকুলেশন অটো করে।',
     termNotes: [
+      {
+        term: 'SEP IRA = Simplified Employee Pension IRA',
+        meaningEn: 'Full Form: Simplified Employee Pension Individual Retirement Arrangement. An employer-funded (or owner-funded) retirement plan allowing up to $72,000 (2026) or 20% of Adjusted Net SE Profit, openable/fundable up to the extended Oct 15 due date!',
+        meaningBn: 'SEP-এর পূর্ণরূপ Simplified Employee Pension। সহজ রিটায়ারমেন্ট প্ল্যান যেখানে ২০২৬-এ সর্বোচ্চ $72,000 (কার্যকরী ২০% লাভ) রাখা যায় এবং অক্টোবর ১৫ এক্সটেনশন ডেট পর্যন্তও খোলা/জমা করা যায়।',
+      },
+      {
+        term: 'SIMPLE IRA = Savings Incentive Match Plan for Employees',
+        meaningEn: 'Full Form: Savings Incentive Match Plan for Employees. Designed for small employers with 100 or fewer employees — lower admin burden than a 401(k), with $17,000 ($18,100 small business) 2026 employee deferrals plus mandatory 2%–3% employer contributions.',
+        meaningBn: 'SIMPLE-এর পূর্ণরূপ Savings Incentive Match Plan for Employees। ১০০ বা তার কম কর্মীর ছোট ব্যবসার জন্য সহজ পেনশন প্ল্যান (২০২৬-এ কর্মচারী অংশ $17,000 + মালিক ২–৩% অবদান)।',
+      },
+      {
+        term: 'Solo 401(k) & Keogh (H.R. 10) Full Meaning',
+        meaningEn: 'Solo 401(k) (One-Participant 401(k)) is for self-employed owners with ZERO full-time non-spouse employees — allowing BOTH employee deferrals ($24,500) + 20% employer share ($72k/$80k/$83,250 total). "Keogh" is the IRS/ProSeries legacy term (named after Rep. Eugene Keogh’s 1962 H.R. 10 Act) for qualified self-employed retirement plans.',
+        meaningBn: 'Solo 401(k) মানে One-Participant 401(k)—যেখানে কর্মচারী না থাকলে মালিক নিজেই কর্মচারী ও মালিক দুই অংশে জমা করতে পারেন। আর Keogh হলো 1962 সালের H.R. 10 আইনের নামানুসারে স্ব-কর্মসংস্থিতদের কোয়ালিফাইড প্ল্যানের প্রচলিত/ProSeries নাম।',
+      },
       {
         term: 'Why 20% Instead of 25% for Owners?',
         meaningEn: 'Statute caps SEP/employer profit-sharing at 25% of "earned income AFTER subtracting the contribution itself." Algebraically, x = 0.25 × (Net − x) solves to x = 20% of (Net Profit − Line 15)!',
@@ -616,6 +641,16 @@ export const SCHEDULE_1_PART_2_LINES: Schedule1Part2LineItem[] = [
     proSeriesTipBn: 'ProSeries শর্টকাট: F6 -> "IRA" -> IRA Contributions Worksheet খুলে Line 1-এ ক্লায়েন্টের প্রকৃত জমার পুরো অংক দিন (কখনো হাতে Phase-out হিসাব করে কমাবেন না!)। Roth IRA এখানে বসাবেন না।',
     termNotes: [
       {
+        term: 'IRA = Individual Retirement Arrangement (Account)',
+        meaningEn: 'IRA stands for Individual Retirement Arrangement (popularly called Individual Retirement Account). Named after Senator William Roth (Roth IRA) vs. pre-tax Traditional IRA; RMD stands for Required Minimum Distribution (mandatory withdrawals starting at age 73 for Traditional, never for Roth).',
+        meaningBn: 'IRA-র পূর্ণরূপ Individual Retirement Arrangement (অনেকে Account-ও বলেন)। সিনেটর উইলিয়াম রথের নামে Roth IRA, আর অবসরে বাধ্যতামূলক উত্তোলন হলো RMD (Required Minimum Distribution)।',
+      },
+      {
+        term: 'MAGI = Modified Adjusted Gross Income',
+        meaningEn: 'IRS takes your AGI (Form 1040 Line 11) and adds back specific deductions (like Student Loan Interest, Foreign Earned Income Exclusion, and IRA deduction itself) to compute MAGI — the exact benchmark used for IRA (Line 20) and Student Loan (Line 21) phase-outs.',
+        meaningBn: 'MAGI-এর পূর্ণরূপ Modified Adjusted Gross Income। AGI-এর সাথে কিছু নির্দিষ্ট ছাড় যোগ করে MAGI বের করা হয়—যা দিয়ে IRA ও Student Loan-এর Phase-out মাপা হয়।',
+      },
+      {
         term: 'Traditional IRA vs Roth IRA (Line 20 vs Tax-Free Future)',
         meaningEn: 'Traditional IRA gives an upfront tax deduction on Schedule 1 Line 20 (if eligible) and taxes withdrawals later; Roth IRA gives $0 deduction today on Line 20, grows 100% tax-free forever, and has zero lifetime RMDs.',
         meaningBn: 'Traditional IRA আজ Line 20-তে ট্যাক্স কমায় কিন্তু অবসরে ট্যাক্স দেয়; Roth IRA আজ কোনো ডিডাকশন দেয় না কিন্তু আজীবন লাভ ও উত্তোলন সম্পূর্ণ করমুক্ত এবং কোনো RMD বাধ্যবাধকতা নেই।',
@@ -739,9 +774,9 @@ export const SCHEDULE_1_PART_2_LINES: Schedule1Part2LineItem[] = [
     proSeriesTipBn: 'আধুনিক HSA হলে Line 13 (Form 8889), কেবল পুরনো Archer MSA হলেই Line 23 (Form 8853) ব্যবহার করুন।',
     termNotes: [
       {
-        term: 'Archer MSA (Grandfathered Account)',
-        meaningEn: 'A pre-2008 precursor to the modern HSA for self-employed and small-business owners. No new Archer MSAs can be opened today — only existing legacy accounts report on Form 8853.',
-        meaningBn: 'আধুনিক HSA চালুর আগে ২০০৮-পূর্ব প্রচলিত মেডিকেল সেভিংস অ্যাকাউন্ট। এখন নতুন অ্যাকাউন্ট খোলা যায় না—শুধু পুরনো অ্যাকাউন্ট থাকলেই Form 8853 ব্যবহার হয়।',
+        term: 'Archer MSA = Archer Medical Savings Account (Grandfathered)',
+        meaningEn: 'MSA stands for Medical Savings Account (named after Rep. Bill Archer). A pre-2008 precursor to the modern HSA for self-employed and small-business owners. No new Archer MSAs can be opened today — only existing legacy accounts report on Form 8853.',
+        meaningBn: 'MSA-র পূর্ণরূপ Medical Savings Account। আধুনিক HSA চালুর আগে ২০০৮-পূর্ব প্রচলিত মেডিকেল সেভিংস অ্যাকাউন্ট। এখন নতুন অ্যাকাউন্ট খোলা যায় না—শুধু পুরনো অ্যাকাউন্ট থাকলেই Form 8853 ব্যবহার হয়।',
       },
     ],
   },
