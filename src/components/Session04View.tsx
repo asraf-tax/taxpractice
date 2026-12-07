@@ -179,7 +179,7 @@ export default function Session04View({ showBengali }: Session04ViewProps) {
               <div className="rounded-xl border border-sky-200 bg-sky-50/60 p-4 space-y-1.5">
                 <div className="flex items-center gap-2 text-xs font-semibold text-sky-900">
                   <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Example (From Sheet)</span>
+                  <span>Practical Example</span>
                 </div>
                 <p className="text-sm leading-relaxed text-slate-900">{activeTopic.exampleEn}</p>
                 {showBengali && activeTopic.exampleBn && (

@@ -10,6 +10,8 @@ import {
 import {
   PART2_DOCUMENT_TABLE,
   PART2_INTERVIEW_CHECKLIST,
+  PART2_PHASEOUT_PROSERIES_MATRIX,
+  PART2_PROSERIES_CHEF_TIP,
   SCHEDULE_1_PART_2_LINES,
 } from '../data/schedule1Part2Data';
 import { SESSION_04_TOPICS } from '../data/session04Data';
@@ -249,7 +251,8 @@ function buildKnowledgeCards(): KnowledgeCard[] {
     const subBn = (p2.subItems ?? []).map((s) => `${s.subLine}: ${s.descriptionBn}`);
     const termsEn = (p2.termNotes ?? []).map((t) => `${t.term}: ${t.meaningEn}`);
     const termsBn = (p2.termNotes ?? []).map((t) => `${t.term}: ${t.meaningBn}`);
-    const factsEn = [p2.shortHookEn, ...p2.whoQualifiesEn, ...p2.keyRulesEn, ...subEn, ...termsEn];
+    const tableRowsEn = p2.specialTable ? p2.specialTable.rows.map((r) => r.join(' — ')) : [];
+    const factsEn = [p2.shortHookEn, ...p2.whoQualifiesEn, ...p2.keyRulesEn, ...tableRowsEn, ...subEn, ...termsEn];
     const factsBn = [p2.shortHookBn, p2.whoQualifiesBn, p2.keyRulesBn, ...subBn, ...termsBn];
     cards.push({
       id: `sch1-p2-${p2.id}`,
@@ -269,6 +272,10 @@ function buildKnowledgeCards(): KnowledgeCard[] {
       softwareTipBn: p2.proSeriesTipBn,
       searchBlob: [
         'schedule 1 part ii adjustments to income above-the-line form 1040 line 10 line 11 agi',
+        p2.highPriorityTag ?? '',
+        p2.phaseOutSingleEn ?? '',
+        p2.phaseOutJointEn ?? '',
+        p2.proSeriesCommandEn ?? '',
         p2.lineNumber,
         p2.titleEn,
         p2.category,
@@ -276,6 +283,7 @@ function buildKnowledgeCards(): KnowledgeCard[] {
         ...p2.whoQualifiesEn,
         ...p2.commonDocsEn,
         ...p2.keyRulesEn,
+        ...tableRowsEn,
         ...subEn,
         ...termsEn,
         p2.exampleEn ?? '',
@@ -289,27 +297,35 @@ function buildKnowledgeCards(): KnowledgeCard[] {
   cards.push({
     id: 'sch1-p2-docs-interview',
     session: 'Schedule 1',
-    refLabel: 'Schedule 1 Part II · Document & Interview Guide',
-    titleEn: 'Adjustments to Income: Document Map & 9 Client Interview Questions',
-    titleBn: 'Adjustments to Income: ডকুমেন্ট ম্যাপ ও ৯টি ক্লায়েন্ট ইন্টারভিউ প্রশ্ন',
-    ruleEn:
-      'Collect receipts (Line 11 Educator), 2106 (12), 5498-SA/8889 (13), 3903 Military Orders (14), Sch SE (15), SEP/SIMPLE (16), 1095-A/B/C (17), 1099-INT Box 2 (18), Pre-2019 Divorce + SSN (19a-c), 5498 (20), and 1098-E (21).',
-    ruleBn:
-      'K–12 শিক্ষক (Line 11), HSA 5498-SA (13), মিলিটারি 3903 (14), SE Trio (15–17), CD পেনাল্টি 1099-INT Box 2 (18), Pre-2019 Alimony (19a–c), IRA 5498 (20) এবং 1098-E (21) যাচাই করুন।',
+    refLabel: 'Schedule 1 Part II · 2026 Phase-Outs, F6 Input & Docs',
+    titleEn: 'Adjustments to Income: 2026 Phase-Outs, ProSeries F6 Commands & 9 Questions',
+    titleBn: 'Adjustments to Income: ২০২৬ Phase-out, ProSeries F6 শর্টকাট ও ৯টি প্রশ্ন',
+    ruleEn: PART2_PROSERIES_CHEF_TIP.bodyEn,
+    ruleBn: PART2_PROSERIES_CHEF_TIP.bodyBn,
     extraFactsEn: [
+      ...PART2_PHASEOUT_PROSERIES_MATRIX.map(
+        (r) =>
+          `${r.line} ${r.itemEn}: Single Phase-out = ${r.phaseOutSingleEn}, Joint Phase-out = ${r.phaseOutJointEn} | ${r.hardConditionsEn} | ${r.proSeriesCommandEn}`
+      ),
       ...PART2_DOCUMENT_TABLE.map((r) => `${r.line} ${r.adjustmentEn}: ${r.commonDocument}`),
       ...PART2_INTERVIEW_CHECKLIST.map((q) => `Ask (${q.lineRef}): ${q.questionEn} -> ${q.whatToCollectEn}`),
     ],
     extraFactsBn: [
+      ...PART2_PHASEOUT_PROSERIES_MATRIX.map(
+        (r) => `${r.line} ${r.itemBn}: ${r.hardConditionsBn} (${r.proSeriesCommandEn})`
+      ),
       ...PART2_DOCUMENT_TABLE.map((r) => `${r.line} ${r.adjustmentBn}: ${r.commonDocument}`),
       ...PART2_INTERVIEW_CHECKLIST.map((q) => `জিজ্ঞাসা করুন (${q.lineRef}): ${q.questionBn}`),
     ],
-    softwareTipEn:
-      'Verify Schedule 1 Line 26 flows to Form 1040 Line 10 and reduces Line 9 Gross Income to Line 11 AGI (never confuse with Part I Line 10 -> 1040 Line 8).',
-    softwareTipBn:
-      'Schedule 1 Line 26 যায় Form 1040 Line 10-এ এবং Line 9 থেকে বাদ দিয়ে Line 11 AGI তৈরি করে।',
+    softwareTipEn: PART2_PROSERIES_CHEF_TIP.bodyEn,
+    softwareTipBn: PART2_PROSERIES_CHEF_TIP.bodyBn,
     searchBlob: [
-      'schedule 1 part ii document table interview checklist line 26 form 1040 line 10 agi',
+      'schedule 1 part ii phase-out proseries f6 8889 keogh 7206 ira 1098-e 85000 175000 4400 8750 case a case b case c chef insight',
+      PART2_PROSERIES_CHEF_TIP.titleEn,
+      PART2_PROSERIES_CHEF_TIP.bodyEn,
+      ...PART2_PHASEOUT_PROSERIES_MATRIX.map(
+        (r) => `${r.line} ${r.itemEn} ${r.phaseOutSingleEn} ${r.phaseOutJointEn} ${r.hardConditionsEn} ${r.proSeriesCommandEn}`
+      ),
       ...PART2_DOCUMENT_TABLE.map((r) => `${r.line} ${r.adjustmentEn} ${r.commonDocument}`),
       ...PART2_INTERVIEW_CHECKLIST.map((q) => `${q.lineRef} ${q.questionEn} ${q.whatToCollectEn}`),
     ]
@@ -766,6 +782,8 @@ function normalizeFormQuery(raw: string): string {
     w10: 'w-10',
     k1: 'k-1',
     k12: 'k-12',
+    prek: 'pre-k',
+    prekindergarten: 'pre-k',
   };
   return map[q.replace(/[-–—\s]+/g, '')] ?? q.replace(/[–—]/g, '-');
 }
@@ -844,8 +862,10 @@ function matchesQuery(blob: string, rawQuery: string): boolean {
     return /8606|8615|kiddie|backdoor roth|pro-rata|wash sale/.test(blob);
   }
 
-  if (q === 'k-12') {
-    return /\bk-?\s*12\b|educator|kindergarten/.test(cleanBlob);
+  if (q === 'k-12' || q === 'pre-k' || q === '529') {
+    return /\bk-?\s*12\b|pre-?k|pre-?kindergarten|early childhood|educator|kindergarten|\b529\b|1099-q/.test(
+      cleanBlob
+    );
   }
 
   // Handle "Line X" queries accurately without false-matching bare numbers like "Step 8"

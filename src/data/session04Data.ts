@@ -154,6 +154,10 @@ export const SESSION_04_TOPICS: Session04Topic[] = [
         ],
       },
     ],
+    exampleEn:
+      'Client lives in New York City, earns $75,000 W-2 wages, and asks why two returns exist -> Form 1040 goes to the IRS (federal tax under IRC/Treasury regs), while Form IT-201 goes separately to NY State Tax Dept (a Texas resident files Form 1040 only with $0 state return).',
+    exampleBn:
+      'উদাহরণ: নিউ ইয়র্কের কোনো ক্লায়েন্ট $75,000 W-2 বেতন পেলে ফেডারেল ট্যাক্সের জন্য Form 1040 যাবে IRS-এ আর স্টেট ট্যাক্সের জন্য Form IT-201 যাবে নিউ ইয়র্ক স্টেটে (Texas-এ থাকলে শুধু Form 1040 হবে)।',
     legalRefs: [
       '16th Amendment: Allows the federal government to tax income.',
       'IRC (Internal Revenue Code): Federal tax laws passed by Congress.',
@@ -210,6 +214,10 @@ export const SESSION_04_TOPICS: Session04Topic[] = [
         ['Automatic extension for eligible taxpayers living abroad', 'Generally June 15, 2027'],
       ],
     },
+    exampleEn:
+      'Client owes $3,200 on 2026 Form 1040 and files Form 4868 on April 15, 2027 without paying -> Filing deadline extends to October 15, 2027 (avoiding the 5%/month late-filing penalty), but IRS still charges interest and Failure-to-Pay penalties from April 15, 2027 on the unpaid $3,200.',
+    exampleBn:
+      'উদাহরণ: ২০২৬ রিটার্নে $3,200 বকেয়া রেখে ১৫ এপ্রিল ২০২৭-এ টাকা না দিয়ে শুধু Form 4868 নিলে ফাইল করার সময় ১৫ অক্টোবর পর্যন্ত বাড়বে (৫% লেট ফাইলিং জরিমানা বাঁচবে), কিন্তু ১৫ এপ্রিল থেকেই $3,200-এর ওপর সুদ ও লেট পেমেন্ট জরিমানা চলবে।',
     legalRefs: [
       'IRC § 441: Taxable year.',
       'IRC § 442: Change of accounting period.',
@@ -429,6 +437,10 @@ export const SESSION_04_TOPICS: Session04Topic[] = [
         ['PTIN', 'IRS', 'Paid tax preparers'],
       ],
     },
+    exampleEn:
+      'Husband has a valid SSN, wife has an active ITIN (Form W-7), and their 6-year-old U.S.-born son has an SSN -> They file MFJ, claim the $2,200 Child Tax Credit for the son (SSN required), and enter the paid preparer’s valid 2026 PTIN in the Paid Preparer section.',
+    exampleBn:
+      'উদাহরণ: স্বামীর SSN, স্ত্রীর ITIN (Form W-7) ও ৬ বছরের সন্তানের SSN থাকলে MFJ ফাইল করে সন্তানের জন্য $2,200 Child Tax Credit পাবেন এবং পেইড প্রিপেয়ারার হিসেবে নিচে নিজের নবায়নকৃত PTIN বসাবেন।',
     legalRefs: ['IRC § 6109 – Identifying Numbers.'],
     termNotes: [
       {

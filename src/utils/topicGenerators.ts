@@ -2879,7 +2879,7 @@ export const EXTRA_TOPIC_SINGLES: TaggedGenerator[] = [
     gen: (uid) => {
       const name = pick(NAMES);
       const grossIncome = randInt(58000, 124000, 2000);
-      const edu = pick([250, 300]);
+      const edu = pick([250, 350]);
       const hsa = randInt(900, 2400, 300);
       const studentLoan = randInt(800, 2200, 200);
       const totalAdj = edu + hsa + studentLoan;
@@ -2927,23 +2927,42 @@ export const EXTRA_TOPIC_SINGLES: TaggedGenerator[] = [
       const name = pick(NAMES);
       const q = pick([
         {
-          tag: 'Sch 1 Part II · Line 11 Educator Expenses',
-          qEn: `${name} is a full-time K–12 public school counselor who spent $520 on counseling books and classroom supplies, of which the school reimbursed $280. How much qualifies on Schedule 1 Line 11 (Educator Expenses)?`,
-          qBn: `${name} একজন K–12 পাবলিক স্কুলের কাউন্সেলর, যিনি বই ও ক্লাসরুম সাপ্লাইয়ে $520 খরচ করেছেন এবং স্কুল $280 রিইমবার্স করেছে। Schedule 1 Line 11-এ কত টাকা বসবে?`,
-          rightEn: '$240 (only qualified unreimbursed K–12 expenses = $520 − $280, within the $300 educator cap)',
-          rightBn: '$240 (স্কুল থেকে ফেরত পাওয়া $280 বাদ দিলে নিজ খরচের $240 যা $300 সীমার মধ্যে)',
+          tag: 'Sch 1 Part II · Line 11 Educator Expenses (2026 Pre-K–12 & $350 Cap)',
+          qEn: `${name} is a full-time Pre-K (early childhood) educator (900+ hrs) who spent $620 on classroom books and supplies, of which the school reimbursed $120 ($500 unreimbursed). Under 2026 rules, how are the $500 unreimbursed expenses deducted if ${name} itemizes on Schedule A?`,
+          qBn: `${name} একজন ফুল-টাইম Pre-K (প্রি-কিন্ডারগার্টেন) শিক্ষক (৯০০+ ঘণ্টা), যিনি বই ও ক্লাসরুম সাপ্লাইয়ে $620 খরচ করেছেন এবং স্কুল $120 রিইমবার্স করেছে (নিজ পকেটের $500)। ২০২৬ নিয়মে Itemize করলে এই $500 কীভাবে বাদ যাবে?`,
+          rightEn: '$350 above the line on Schedule 1 Line 11 + $150 excess uncapped on Schedule A (Pre-K educators qualify in 2026)',
+          rightBn: 'Schedule 1 Line 11-এ $350 (Above-the-line) এবং বাড়তি $150 কোনো সীমা ছাড়াই Schedule A-তে বাদ যাবে (২০২৬-এ Pre-K শিক্ষকরাও যোগ্য)',
           wrongsEn: [
-            '$520 (reimbursed expenses can still be deducted on Line 11)',
-            '$0 (school counselors are excluded; only classroom teachers qualify)',
-            '$240 on Schedule A Itemized Deductions instead of Schedule 1 Line 11',
+            '$0 anywhere (educator expenses still start strictly at Kindergarten and exclude all Pre-K programs)',
+            '$300 max on Schedule 1 Line 11; the remaining $200 excess is permanently disallowed even when itemizing',
+            '$500 deducted completely on Schedule 1 Line 11 (or $620 including the school reimbursement)',
           ],
           wrongsBn: [
-            '$520 (রিইমবার্সড অংশও Line 11-এ বাদ যায়)',
-            '$0 (স্কুল কাউন্সেলর Line 11 পান না, কেবল ক্লাসরুম শিক্ষক পান)',
-            'Schedule 1 Line 11 নয়, Schedule A-তে $240 বসাতে হবে',
+            '$0 ডিডাকশন (শিক্ষক খরচ কেবল Kindergarten থেকে শুরু হয়, Pre-K শিক্ষকরা পান না)',
+            'Schedule 1 Line 11-এ সর্বোচ্চ $300 পাবেন; বাড়তি $200 Itemize করলেও বাদ দেওয়া যায় না',
+            'রিইমবার্সমেন্টসহ $620 অথবা পুরো $500 একসাথে Schedule 1 Line 11-এ বসবে',
           ],
-          tipEn: 'Line 11 covers K–12 teachers, instructors, counselors, principals & aides (900+ hrs) for unreimbursed classroom books, supplies & computer gear.',
-          tipBn: 'Line 11-এ K–12 শিক্ষক, কাউন্সেলর, প্রিন্সিপাল ও এইডদের শুধু নিজ পকেটের (Unreimbursed) খরচই যায়।',
+          tipEn: '2026 Line 11 raises the cap to $350 ($700 MFJ), expands eligibility to Pre-K/early childhood educators & coaches (900+ hrs), and allows excess >$350 on Schedule A.',
+          tipBn: '২০২৬-এ Line 11 সীমা $350 ($700 MFJ), Pre-K শিক্ষক ও স্কুল কোচরাও যোগ্য, আর $350-এর বাড়তি খরচ Itemize করলে Schedule A-তে যায়।',
+        },
+        {
+          tag: 'Sch 1 Part II · 2026 K–12 vs. Pre-K Distinction (Educator vs. 529)',
+          qEn: `Which pair of statements is 100% accurate for Tax Year 2026 regarding Pre-K vs. K–12 rules?`,
+          qBn: `২০২৬ ট্যাক্স বছরে Pre-K বনাম K–12 নিয়ম নিয়ে নিচের কোন জোড়া তথ্যটি সম্পূর্ণ সঠিক?`,
+          rightEn: 'Educator Expenses (Sch 1 L11) cover Pre-K–12 + coaches up to $350 ($700 MFJ, excess → Sch A); 529 K–12 (1099-Q) rises to $20,000/yr starting at Kindergarten (NO Pre-K)',
+          rightBn: 'Educator খরচ (Sch 1 L11) Pre-K–12 ও কোচদের জন্য $350 ($700 MFJ, বাড়তি → Sch A); আর ৫২৯ K–12 (1099-Q) বেড়ে $20,000 হয়েছে তবে শুরু Kindergarten থেকেই (Pre-K নয়)',
+          wrongsEn: [
+            'Both Educator Expenses (Line 11) and 529 Plan K–12 tuition (1099-Q) start at Pre-K in 2026 with a $300 educator limit',
+            '529 K–12 withdrawals remain capped at $10,000/yr and include standalone Pre-K tuition, while Pre-K teachers remain excluded from Line 11',
+            'Educator expenses over $350 flow to Schedule C, and college professors also qualify for Schedule 1 Line 11',
+          ],
+          wrongsBn: [
+            '২০২৬-এ Line 11 এবং ৫২৯ K–12 টিউশন দুটিই Pre-K থেকে শুরু হয় এবং শিক্ষকের সীমা $300',
+            '৫২৯ K–12 এখনো $10,000-এ সীমাবদ্ধ এবং Pre-K টিউশন নেয়, আর Pre-K শিক্ষকরা Line 11 পান না',
+            '$350-এর বাড়তি শিক্ষক খরচ Schedule C-তে যায় এবং বিশ্ববিদ্যালয়ের প্রফেসররাও Line 11 পান',
+          ],
+          tipEn: 'Never mix the two rules: 2026 SEED Act added Pre-K to Educator Expenses ($350 cap), while 529 K–12 ($20,000 cap) still begins at Kindergarten!',
+          tipBn: 'দুই নিয়ম গুলিয়ে ফেলবেন না: Educator Expenses ২০২৬-এ Pre-K যুক্ত করেছে ($350 সীমা), কিন্তু ৫২৯ K–12 ($20,000 সীমা) এখনো Kindergarten থেকেই শুরু হয়!',
         },
         {
           tag: 'Sch 1 Part II · Line 12 (Form 2106)',
@@ -3038,10 +3057,10 @@ export const EXTRA_TOPIC_SINGLES: TaggedGenerator[] = [
             isCorrect: false,
           },
         ],
-        `Answer: Only ${fmt(personalHsa)} (the direct out-of-pocket HSA contribution) deducts on Schedule 1 Line 13 via Form 8889. W-2 Box 12 Code W (${fmt(codeW)}) was already pre-tax excluded from Box 1 wages, though Form 8889 still must be filed.`,
-        `উত্তর: কেবল নিজ পকেটের ${fmt(personalHsa)} Form 8889 দিয়ে Schedule 1 Line 13-এ বাদ যাবে। W-2 Box 12 Code W আগেই করমুক্ত থাকায় দুবার বাদ দেওয়া নিষেধ।`,
-        'Form 5498-SA + W-2 Code W both require Form 8889 in ProSeries — verify Line 13 excludes payroll Code W!',
-        'Form 5498-SA বা Code W থাকলেই Form 8889 পূরণ করুন, কিন্তু Code W-এর টাকা কখনোই Line 13-এ পুনরায় ডিডাক্ট করবেন না।'
+        `Answer: Only ${fmt(personalHsa)} (the direct after-tax HSA contribution) deducts on Schedule 1 Line 13 via Form 8889 Line 2 (2026 caps: $4,400 Individual / $8,750 Family, +$1,000 age 55+, with NO income phase-out). W-2 Box 12 Code W (${fmt(codeW)}) was already pre-tax excluded from Box 1 wages, though Form 8889 still must be filed.`,
+        `উত্তর: কেবল নিজ পকেটের After-tax ${fmt(personalHsa)} Form 8889 Line 2 দিয়ে Schedule 1 Line 13-এ বাদ যাবে (২০২৬ HSA সীমা: $4,400 Single / $8,750 Family, বয়স ৫৫+ হলে +$1,000 এবং কোনো Phase-out নেই)। W-2 Box 12 Code W আগেই করমুক্ত থাকায় দুবার বাদ দেওয়া নিষেধ।`,
+        'ProSeries F6 -> "8889" -> Enter after-tax HSA contributions on Line 2 (2026 max $4,400 Ind / $8,750 Fam + $1,000 age 55+); never double-deduct W-2 Code W!',
+        'ProSeries শর্টকাট F6 -> "8889" -> Line 2-তে শুধু নিজ পকেটের After-tax জমা দিন (২০২৬ সীমা $4,400 / $8,750 + $1,000); Code W পুনরায় বাদ দেবেন না।'
       );
     },
   },
@@ -3050,41 +3069,118 @@ export const EXTRA_TOPIC_SINGLES: TaggedGenerator[] = [
     session: 'Schedule 1',
     gen: (uid) => {
       const name = pick(NAMES);
-      const schCProfit = randInt(40000, 90000, 10000);
+      const schCProfit = randInt(50000, 100000, 10000);
       const seTax = Math.round(schCProfit * 0.9235 * 0.153);
       const line15 = Math.round(seTax * 0.5);
+      const adjNetSe = schCProfit - line15;
+      const maxSep20 = Math.round(adjNetSe * 0.2);
+      const variant = pick(['trio-chain', 'line16-solo401k', 'line17-cap-loop']);
+      if (variant === 'line16-solo401k') {
+        return buildQuestion(
+          uid,
+          'Schedule 1',
+          'Sch 1 Part II · Line 16 SEP vs Solo 401(k) (2026)',
+          `${name} (age 45, no W-2 job or staff) earned ${fmt(schCProfit)} Schedule C net profit with ${fmt(line15)} on Line 15 (50% SE tax), leaving ${fmt(adjNetSe)} adjusted net SE earnings. How do 2026 SEP IRA and Solo 401(k) limits compare on Schedule 1 Line 16?`,
+          `${name} (বয়স ৪৫, কোনো W-2 বা কর্মচারী নেই)-এর Schedule C নিট লাভ ${fmt(schCProfit)} ও Line 15 (৫০% SE ট্যাক্স) ${fmt(line15)} বাদ দিলে বাকি থাকে ${fmt(adjNetSe)}। ২০২৬-এ SEP IRA ও Solo 401(k)-র Line 16 সীমা কেমন হবে?`,
+          [
+            {
+              textEn: `SEP IRA caps at 20% of (${fmt(schCProfit)} − ${fmt(line15)}) = ${fmt(maxSep20)} (max $72,000); Solo 401(k) adds $24,500 employee deferral + ${fmt(maxSep20)} employer = ${fmt(Math.min(72000, 24500 + maxSep20))} (within $72,000 cap)`,
+              textBn: `SEP IRA সর্বোচ্চ ২০% × ${fmt(adjNetSe)} = ${fmt(maxSep20)} (সীমা $72,000); Solo 401(k)-তে কর্মচারী অংশ $24,500 + ২০% মালিক অংশ ${fmt(maxSep20)} = ${fmt(Math.min(72000, 24500 + maxSep20))} পর্যন্ত ছাড় মেলে`,
+              isCorrect: true,
+            },
+            {
+              textEn: `SEP IRA takes 25% of gross ${fmt(schCProfit)} before subtracting Line 15; Solo 401(k) is capped at $7,500`,
+              textBn: `SEP IRA Line 15 বাদ না দিয়েই সরাসরি ২৫% ধরা হয়, আর Solo 401(k)-র সীমা $7,500`,
+              isCorrect: false,
+            },
+            {
+              textEn: `SEP IRA must be established by Dec 31, 2026 even with a tax extension, whereas Solo 401(k) goes on Line 20`,
+              textBn: `এক্সটেনশন নিলেও SEP IRA ৩১ ডিসেম্বরের আগেই খুলতে হয় এবং Solo 401(k) Line 20-তে বসে`,
+              isCorrect: false,
+            },
+            {
+              textEn: `S-Corporation >2% owners deduct their SEP/401(k) contributions on Schedule 1 Line 16 rather than Form 1120-S`,
+              textBn: `S-Corp ২%-এর বেশি মালিকরাও তাঁদের ৪01(k) অবদান Form 1120-S-এর বদলে Schedule 1 Line 16-এ বসান`,
+              isCorrect: false,
+            },
+          ],
+          `Answer: For sole proprietors, employer retirement contributions calculate at an effective 20% AFTER subtracting Line 15 (${fmt(line15)}), making SEP = ${fmt(maxSep20)}. A Solo 401(k) stacks the $24,500 (2026) employee deferral on top up to $72,000 (<50) / $80,000 (50+) / $83,250 (60–63)!`,
+          `উত্তর: মালিকের ২০% হার হিসাব হয় Line 15 (${fmt(line15)}) বাদ দেওয়ার পরের লাভের ওপর (${fmt(maxSep20)})। আর Solo 401(k) নিলে ২০২৬-এর $24,500 কর্মচারী অংশ যোগ হয়ে মোট $72,000 (বয়স ৫০+: $80,000, ৬০–৬৩: $83,250) পর্যন্ত ছাড় পাওয়া যায়!`,
+          'Remember: 20% (NOT 25%) on Net Profit MINUS Line 15 for owners; SEP can open/fund up to Oct 15 extension!',
+          'মনে রাখবেন: মালিকের ক্ষেত্রে (লাভ − Line 15)-এর ২০% (২৫% নয়); SEP এক্সটেনশন ডেট পর্যন্ত খোলা যায়!'
+        );
+      }
+      if (variant === 'line17-cap-loop') {
+        const netC = 14000;
+        const l15C = Math.round(netC * 0.9235 * 0.153 * 0.5);
+        const l16C = 2000;
+        const remProfit = netC - l15C - l16C;
+        return buildQuestion(
+          uid,
+          'Schedule 1',
+          'Sch 1 Part II · Line 17 Form 7206 Cap & 1095-A Rule',
+          `${name} has Schedule C net profit of ${fmt(netC)}, Line 15 (50% SE tax) of ${fmt(l15C)}, and Line 16 SEP IRA of ${fmt(l16C)}. They paid $14,500 for ACA Marketplace health insurance (Form 1095-A) and were NOT eligible for any employer/spouse plan. What is the maximum Line 17 (Form 7206) rule?`,
+          `${name}-এর Schedule C নিট লাভ ${fmt(netC)}, Line 15 = ${fmt(l15C)} ও Line 16 = ${fmt(l16C)}। তিনি Form 1095-A-এর আওতায় $14,500 হেলথ ইনস্যুরেন্স প্রিমিয়াম দিয়েছেন (অফিস/স্পাউসের প্ল্যান ছিল না)। Form 7206 ও Line 17-এ সঠিক নিয়ম কোনটি?`,
+          [
+            {
+              textEn: `Line 17 is capped at remaining profit after Lines 15 & 16 (${fmt(remProfit)}), runs an iterative loop with Form 8962 (if 1095-A exists), and sends any excess premiums to Schedule A`,
+              textBn: `Line 17 সর্বোচ্চ Line 15 ও 16 বাদ দেওয়ার পরের লাভ (${fmt(remProfit)}) পর্যন্ত সীমিত; ১০৯৫-এ থাকলে Form 8962-র সাথে ইটারেটিভ লুপ চলে এবং বাড়তি অংশ Schedule A-তে যায়`,
+              isCorrect: true,
+            },
+            {
+              textEn: `Deduct all $14,500 on Line 17 to create a net business loss carrying forward as an NOL`,
+              textBn: `পুরো $14,500 Line 17-এ বসিয়ে ব্যবসায়িক লোকসান (NOL) তৈরি করা যাবে`,
+              isCorrect: false,
+            },
+            {
+              textEn: `Line 17 reduces Schedule SE self-employment tax directly and is allowed even in months eligible for a spouse's employer plan`,
+              textBn: `Line 17 সরাসরি Schedule SE ট্যাক্স কমায় এবং স্পাউসের অফিস প্ল্যানে যোগ্য থাকলেও নেওয়া যায়`,
+              isCorrect: false,
+            },
+            {
+              textEn: `Line 17 is calculated BEFORE subtracting Line 15 and Line 16, capping at the full gross ${fmt(netC)}`,
+              textBn: `Line 15 ও 16 বাদ দেওয়ার আগেই পুরো ${fmt(netC)} লাভের ওপর Line 17 সীমা ধরা হয়`,
+              isCorrect: false,
+            },
+          ],
+          `Answer: Self-Employed Health Insurance (Form 7206 -> Schedule 1 Line 17) is capped at Net Business Profit minus Line 15 and Line 16 (${fmt(remProfit)}), iterates with Form 8962 when Form 1095-A is present, disallows months eligible for any subsidized employer/spouse plan, and pushes unused excess to Schedule A.`,
+          `উত্তর: Form 7206 দিয়ে Line 17 হিসাবের সময় (নিট লাভ − Line 15 − Line 16) = ${fmt(remProfit)} হলো সর্বোচ্চ সীমা। ১০৯৫-এ থাকলে Form 8962-র সাথে লুপে চলে এবং অতিরিক্ত প্রিমিয়াম Schedule A-তে যায়।`,
+          'Trio Order is strict: Line 15 (50% SE) -> Line 16 (Retirement) -> Line 17 (Form 7206 Health Ins, capped at remaining profit)!',
+          'ধারাবাহিকতা মনে রাখুন: প্রথমে Line 15 -> পরে Line 16 -> শেষে বাকি লাভের মধ্যে Line 17 (Form 7206)!'
+        );
+      }
       return buildQuestion(
         uid,
         'Schedule 1',
-        'Sch 1 Part II · Self-Employed Trio (Lines 15–17)',
-        `${name} operates a sole proprietorship (Schedule C net profit = ${fmt(schCProfit)}, total Schedule SE tax = ${fmt(seTax)}), funds a SEP IRA, and pays self-employed health insurance while NOT eligible for any employer-subsidized plan. Which Schedule 1 Part II statement correctly handles the Self-Employed Trio (Lines 15, 16, 17)?`,
-        `${name}-এর Schedule C নিট লাভ ${fmt(schCProfit)} (Schedule SE ট্যাক্স ${fmt(seTax)}), SEP IRA অবদান এবং নিজের হেলথ ইনস্যুরেন্স প্রিমিয়াম আছে (কোনো চাকরির প্ল্যানে যোগ্য নন)। Schedule 1 Part II-এর Self-Employed Trio (Lines 15, 16, 17) সম্পর্কে কোন তথ্যটি সঠিক?`,
+        'Sch 1 Part II · Self-Employed Trio Chain (Lines 15–17)',
+        `${name} operates a sole proprietorship (Schedule C net profit = ${fmt(schCProfit)}, Schedule SE tax = ${fmt(seTax)}, also owes $600 of Form 8959 0.9% Addl Medicare tax), funds a SEP IRA, and pays self-employed health insurance. Which statement correctly applies the Self-Employed Trio (Lines 15 → 16 → 17)?`,
+        `${name}-এর Schedule C নিট লাভ ${fmt(schCProfit)}, Schedule SE ট্যাক্স ${fmt(seTax)} (এবং Form 8959 ০.৯% অতিরিক্ত Medicare $600), SEP IRA ও নিজের হেলথ ইনস্যুরেন্স আছে। Schedule 1-এর Self-Employed Trio (Lines 15 → 16 → 17) সম্পর্কে কোনটি সঠিক?`,
         [
           {
-            textEn: `Line 15 = ${fmt(line15)} (auto 50% of Schedule SE tax, no separate client form); Line 16 = SEP IRA; Line 17 = SE Health Insurance (interacts with Form 1095-A/8962 if Marketplace)`,
-            textBn: `Line 15 = ${fmt(line15)} (Schedule SE ট্যাক্সের ৫০%, বাড়তি কাগজ লাগে না); Line 16 = SEP IRA; Line 17 = SE Health Insurance (1095-A/8962-এর সাথে সমন্বয় হয়)`,
+            textEn: `Line 15 = ${fmt(line15)} (50% of Sch SE ONLY — excludes 0.9% Addl Medicare); Line 16 = SEP IRA (20% after L15); Line 17 = Form 7206 SE Health Ins (capped after L15 & L16)`,
+            textBn: `Line 15 = ${fmt(line15)} (শুধু Sch SE-র ৫০% — ০.৯% Addl Medicare নয়); Line 16 = SEP IRA (L15 বাদ দিয়ে ২০%); Line 17 = Form 7206 (L15 ও L16 বাদ দেওয়ার পর সীমিত)`,
             isCorrect: true,
           },
           {
-            textEn: `Line 15 = ${fmt(seTax)} (100% of Schedule SE tax); Line 16 = Traditional IRA; Line 17 allowed even when eligible for spouse's subsidized employer plan`,
-            textBn: `Line 15 = ${fmt(seTax)} (SE ট্যাক্সের ১০০%); Line 16 = Traditional IRA; Line 17 স্পাউসের চাকরির প্ল্যানে যোগ্য হলেও নেওয়া যায়`,
+            textEn: `Line 15 = ${fmt(seTax)} (100% of Schedule SE tax) plus 50% of Form 8959 0.9% Additional Medicare tax`,
+            textBn: `Line 15 = ${fmt(seTax)} (Schedule SE ট্যাক্সের ১০০%) এবং Form 8959 ০.৯% Addl Medicare-এর ৫০%`,
             isCorrect: false,
           },
           {
-            textEn: `Line 15 deducts 50% SE tax on Schedule C Line 23 directly, reducing Schedule SE tax itself`,
+            textEn: `Line 15 deducts 50% SE tax on Schedule C directly, reducing Schedule SE tax itself`,
             textBn: `Line 15-এর বদলে Schedule C-তেই ৫০% SE ট্যাক্স বাদ দিয়ে Schedule SE ট্যাক্স কমানো যায়`,
             isCorrect: false,
           },
           {
-            textEn: `Line 17 SE Health Insurance can exceed net Schedule C profit and create a business net operating loss`,
-            textBn: `Line 17 হেলথ ইনস্যুরেন্স ব্যবসার নিট লাভের চেয়ে বেশি হয়ে ব্যবসায়িক লোকসান তৈরি করতে পারে`,
+            textEn: `Line 17 SE Health Insurance can exceed net Schedule C profit and reduce Schedule SE tax`,
+            textBn: `Line 17 হেলথ ইনস্যুরেন্স ব্যবসার নিট লাভ ছাড়িয়ে Schedule SE ট্যাক্সও কমিয়ে দেয়`,
             isCorrect: false,
           },
         ],
-        `Answer: Line 15 automatically takes 50% of Schedule SE tax (${fmt(line15)}), Line 16 covers SEP/SIMPLE/Qualified plans, and Line 17 covers SE Health Insurance (capped at net profit, disallowed for months eligible for an employer-subsidized plan, iterative with Form 8962 if 1095-A exists).`,
-        `উত্তর: Line 15-এ Schedule SE ট্যাক্সের ৫০% (${fmt(line15)}) অটো আসে, Line 16-এ SEP/SIMPLE এবং Line 17-এ SE হেলথ ইনস্যুরেন্স (নিট লাভের মধ্যে ও চাকরির প্ল্যানহীন মাসে) বসে।`,
-        'Remember the Self-Employed Trio on Schedule 1 Part II: Line 15 (50% SE Tax), Line 16 (SEP/SIMPLE/Solo 401k), Line 17 (SE Health Insurance).',
-        'Schedule 1 Part II-তে Self-Employed Trio মনে রাখুন: Line 15 (৫০% SE ট্যাক্স), Line 16 (SEP/SIMPLE), Line 17 (SE হেলথ ইনস্যুরেন্স)।'
+        `Answer: Step 1 (Line 15) takes 50% of Schedule SE tax (${fmt(line15)}) excluding the 0.9% Form 8959 surtax; Step 2 (Line 16) calculates SEP/Solo 401(k) after subtracting Line 15; Step 3 (Line 17 / Form 7206) caps health insurance after subtracting both Lines 15 & 16!`,
+        `উত্তর: ধাপ ১ (Line 15)-এ Schedule SE ট্যাক্সের ৫০% (${fmt(line15)}) অটো আসে (০.৯% Addl Medicare ছাড়া), ধাপ ২ (Line 16) তা বাদ দিয়ে SEP হিসাব করে এবং ধাপ ৩ (Line 17) বাকি লাভের মধ্যে সীমিত থাকে।`,
+        'Remember the Trio chain: Line 15 (50% SE Tax) -> Line 16 (SEP/Solo 401k) -> Line 17 (Form 7206 Health Ins) -> Form 8995 QBI!',
+        'Trio চেইন মনে রাখুন: Line 15 (৫০% SE ট্যাক্স) -> Line 16 (SEP/Solo 401k) -> Line 17 (Form 7206 হেলথ) -> QBI!'
       );
     },
   },
@@ -3175,6 +3271,44 @@ export const EXTRA_TOPIC_SINGLES: TaggedGenerator[] = [
           tipEn: '2026 Line 20 MFS Checkbox applies ONLY if spouses lived apart for the ENTIRE year. Living together even 1 day forces the $10,000 MAGI ceiling!',
           tipBn: 'MFS-এ ১ দিনও একসাথে থাকলে Traditional IRA সীমা মাত্র $10,000 হয়ে যায়; সারা বছর আলাদা থাকলে তবেই Line 20 বক্সে টিক দেবেন।',
         },
+        {
+          tag: 'Sch 1 Part II · Line 20 vs Roth IRA & Backdoor Roth (2026)',
+          qEn: `${name} (age 38, Single, MAGI $215,000) asks to deduct a $7,500 Roth IRA contribution on 2026 Schedule 1 Line 20 and asks how a high earner legally funds a Roth IRA. What is the exact 2026 rule?`,
+          qBn: `${name} (বয়স ৩৮, Single, MAGI $215,000) ২০২৬ Schedule 1 Line 20-তে $7,500 Roth IRA ডিডাক্ট করতে চান এবং জানতে চান বেশি আয়ে কীভাবে Roth ফান্ড করা যায়। ২০২৬-এর সঠিক নিয়ম কী?`,
+          rightEn: 'Roth IRA ALWAYS gets $0 on Line 20, and direct Roth phases out at $153k–$168k Single ($242k–$252k MFJ). High earners use Backdoor Roth: $7,500 ($8,600 50+) Nondeductible Traditional IRA -> Form 8606 -> Convert to Roth (watch Dec 31 Pro-Rata rule!)',
+          rightBn: 'Roth IRA-তে Line 20 সবসময় $0, এবং ২০২৬ সরাসরি Roth আয়সীমা Single $153k–$168k (MFJ $242k–$252k)। বেশি আয়ে Backdoor Roth করতে হয়: $7,500 ($8,600 বয়স ৫০+) Nondeductible Traditional IRA -> Form 8606 -> Roth Conversion (৩১ ডিসেম্বর Pro-Rata নিয়ম সতর্কতা!)',
+          wrongsEn: [
+            'Roth IRA contributions up to $7,500 deduct on Schedule 1 Line 20 just like Traditional IRA, and have no income phaseout',
+            'High earners above $168,000 Single must wait until Oct 15 extended due date to fund a Backdoor Roth for 2026',
+            'Existing SEP or SIMPLE IRA balances on Dec 31 are completely ignored during a Backdoor Roth conversion on Form 8606',
+          ],
+          wrongsBn: [
+            'Roth IRA-র $7,500 Traditional IRA-র মতোই Schedule 1 Line 20-তে বাদ যায় ও আয়ের কোনো সীমা নেই',
+            '$168,000-এর বেশি আয়ে ২০২৬ Roth অবদান ১৫ অক্টোবর এক্সটেনশন ডেট পর্যন্তও জমা দেওয়া যায়',
+            'Backdoor Roth করার সময় ৩১ ডিসেম্বরের পুরনো SEP বা SIMPLE IRA ব্যালেন্স Form 8606-এ গণনা হয় না',
+          ],
+          tipEn: '2026 IRA cap = $7,500 ($8,600 age 50+), due Apr 15, 2027 (no extension!). Roth = $0 on Line 20; Backdoor Roth uses Form 8606 & triggers Pro-Rata tax if other Trad/SEP/SIMPLE IRAs exist on Dec 31.',
+          tipBn: '২০২৬ IRA সীমা $7,500 (৫০+: $8,600), শেষ তারিখ ১৫ এপ্রিল ২০২৭। Roth Line 20-তে $0; Backdoor Roth-এ Form 8606 লাগে ও ৩১ ডিসেম্বর অন্য Pre-tax IRA থাকলে Pro-Rata ট্যাক্স আসে।',
+        },
+        {
+          tag: 'Sch 1 Part II · Line 20 Case A/B/C & ProSeries Entry Rule',
+          qEn: `In 2026, a couple (Married Filing Jointly) has combined MAGI of $210,000. Only the HUSBAND has a workplace 401(k); the WIFE has NO retirement plan at her job and contributed $7,500 to her Traditional IRA. When entering this in ProSeries (F6 -> "IRA"), what applies?`,
+          qBn: `২০২৬-এ এক MFJ দম্পতির যৌথ MAGI $210,000। কেবল স্বামীর কর্মক্ষেত্রে 401(k) আছে; স্ত্রীর অফিসে কোনো প্ল্যান নেই এবং তিনি Traditional IRA-তে $7,500 জমা দিয়েছেন। ProSeries (F6 -> "IRA")-তে এন্ট্রি ও ডিডাকশন নিয়ম কী হবে?`,
+          rightEn: 'Case B applies: MFJ phase-out shifts to $242,000–$252,000 for the uncovered spouse, so ALL $7,500 is deductible! Input the actual $7,500 on IRA Worksheet Line 1 (never reduce MAGI phase-outs manually in ProSeries)',
+          rightBn: 'Case B প্রযোজ্য: অ-অন্তর্ভুক্ত স্পাউসের জন্য MFJ সীমা বেড়ে $242,000–$252,000 হওয়ায় পুরো $7,500 বাদ যাবে! ProSeries IRA Worksheet Line 1-এ সবসময় প্রকৃত পুরো জমা অংক বসান (হাতে কমাবেন না)',
+          wrongsEn: [
+            'Case A $129,000–$149,000 applies to BOTH spouses whenever either spouse checks W-2 Box 13, giving her $0 deduction',
+            'If neither spouse had a workplace 401(k) (Case C), deduction would still phase out at $175,000',
+            'Preparers must manually calculate partial phase-out reductions on paper and type only the net figure into ProSeries IRA Worksheet',
+          ],
+          wrongsBn: [
+            'একজনের W-2 Box 13 চেক থাকলেই দুজনের জন্য Case A ($129k–$149k) বসে, তাই স্ত্রী $0 পাবেন',
+            'কারো কর্মক্ষেত্রে 401(k) না থাকলেও (Case C) $175,000-এ ডিডাকশন বন্ধ হয়ে যায়',
+            'প্রিপেয়ারারকে হাতে Phase-out বিয়োগ করে কেবল নিট অংক ProSeries-এ লিখতে হয়',
+          ],
+          tipEn: 'Case A (covered): $81k–$91k Single / $129k–$149k MFJ | Case B (spouse covered only): $242k–$252k MFJ | Case C (neither): NO phase-out! Always enter FULL actual amount in ProSeries.',
+          tipBn: 'Case A (নিজে কভার্ড): Single $81k–$91k / MFJ $129k–$149k; Case B (শুধু স্পাউস কভার্ড): MFJ $242k–$252k; Case C (কেউ নয়): Phase-out নেই! ProSeries-এ সবসময় প্রকৃত পুরো অংক বসান।',
+        },
       ]);
       return buildQuestion(
         uid,
@@ -3200,6 +3334,25 @@ export const EXTRA_TOPIC_SINGLES: TaggedGenerator[] = [
     session: 'Schedule 1',
     gen: (uid) => {
       const q = pick([
+        {
+          tag: 'Sch 1 Part II · Line 21 Student Loan MAGI Phase-Out (2026)',
+          qEn: `What are the exact 2026 MAGI phase-out ranges for the Student Loan Interest Deduction (Schedule 1 Line 21, max $2,500 via Form 1098-E), and how should a preparer enter Form 1098-E in ProSeries (F6 -> "1040")?`,
+          qBn: `২০২৬ সালে স্টুডেন্ট লোন সুদ ডিডাকশনের (Line 21, সর্বোচ্চ $2,500) সঠিক MAGI Phase-out সীমা কত এবং ProSeries-এ Form 1098-E কীভাবে ইনপুট দিতে হয়?`,
+          rightEn: 'Single/HOH/QSS: $85,000–$100,000 ($0 at $100k+) | MFJ: $175,000–$205,000 ($0 at $205k+); Forbidden for MFS or dependents. Always enter ACTUAL interest paid and let ProSeries phase out automatically!',
+          rightBn: 'Single/HOH/QSS: $85,000–$100,000 ($100k+ এ $0) | MFJ: $175,000–$205,000 ($205k+ এ $0); MFS বা ডিপেন্ডেন্ট হলে $0। ProSeries-এ সবসময় প্রকৃত সুদ পুরোটা বসাবেন, সফটওয়্যার অটো Phase-out করবে!',
+          wrongsEn: [
+            'Single $153,000–$168,000 and MFJ $242,000–$252,000; preparer must manually reduce Form 1098-E interest before typing into Line 21',
+            'No MAGI phase-out at any income, and MFS taxpayers can claim up to $1,250 on Schedule 1 Line 21',
+            'Single $81,000–$91,000 and MFJ $129,000–$149,000; students claimed as parents’ dependents can still deduct Line 21 on their own return',
+          ],
+          wrongsBn: [
+            'Single $153k–$168k ও MFJ $242k–$252k এবং প্রিপেয়ারারকে হাতে Phase-out হিসাব করে বসাতে হয়',
+            'এখানে কোনো MAGI Phase-out নেই এবং MFS ফাইলাররা $1,250 পর্যন্ত বাদ দিতে পারেন',
+            'Single $81k–$91k ও MFJ $129k–$149k এবং মা-বাবার ডিপেন্ডেন্ট হলেও নিজের রিটার্নে Line 21 নেওয়া যায়',
+          ],
+          tipEn: 'Line 21 Student Loan 2026 Phase-Outs: Single $85k–$100k | MFJ $175k–$205k ($0 MFS / dependent). ProSeries F6 -> "1040" -> Line 21 -> Enter full Form 1098-E interest!',
+          tipBn: 'Line 21 ২০২৬ Phase-out: Single $85k–$100k | MFJ $175k–$205k (MFS/ডিপেন্ডেন্ট $0)। ProSeries-এ পুরো 1098-E সুদ দিন, সফটওয়্যার নিজেই লিমিট করবে!',
+        },
         {
           tag: 'Sch 1 Part II · Line 21 Student Loan (1098-E) & Line 22/23',
           qEn: `Which statement accurately contrasts Schedule 1 Lines 21, 22, and 23 on the 2026 form?`,

@@ -21,6 +21,8 @@ export interface FoundationTopic {
   };
   keyTakeawayEn: string;
   keyTakeawayBn: string;
+  exampleEn?: string;
+  exampleBn?: string;
   termNotes?: { term: string; meaningEn: string; meaningBn: string }[];
   refs: string[];
 }
@@ -71,6 +73,10 @@ export const SESSIONS_01_02_03_TOPICS: FoundationTopic[] = [
       'Always confirm U.S. tax residency first, and remember clients below threshold should still file if taxes were withheld or refundable credits apply.',
     keyTakeawayBn:
       'প্রথমেই রেসিডেন্সি যাচাই করুন; আয় কম হলেও রিফান্ড ক্লেম করতে রিটার্ন ফাইল করা যায়।',
+    exampleEn:
+      'Part-time college student (not a dependent) earns $6,200 on Form W-2 with $480 federal tax withheld in Box 2 -> Even though $6,200 is below the 2026 Single filing threshold ($16,100), file Form 1040 to get all $480 refunded.',
+    exampleBn:
+      'একজন পার্ট-টাইম ছাত্র (কারো ডিপেন্ডেন্ট নন) W-2-তে $6,200 আয় করেছেন এবং Box 2-তে $480 ফেডারেল ট্যাক্স কাটা হয়েছে -> বাধ্যতামূলক না হলেও পুরো $480 রিফান্ড পেতে Form 1040 ফাইল করতে হবে।',
     termNotes: [
       {
         term: 'Worldwide Income vs. U.S.-Source Income',
@@ -140,6 +146,10 @@ export const SESSIONS_01_02_03_TOPICS: FoundationTopic[] = [
       'Memorize the exact Form 1040 pipeline from Income → AGI → Taxable Income → Tax Liability → Refund/Due, and match W-2 (Payroll) vs 1099 (Contractor).',
     keyTakeawayBn:
       'Income থেকে AGI হয়ে Refund/Amount Due পর্যন্ত প্রতিটি ধাপ এবং Schedule C/E/F-এর কাজ মুখস্থ রাখুন।',
+    exampleEn:
+      'Client (Single) has $50,000 W-2 wages (Earned) + $1,200 bank interest (Unearned) = $51,200 Total Income − $1,200 HSA adjustment = $50,000 AGI − $16,100 Standard Deduction = $33,900 Taxable Income (only W-2 wages pay FICA, not the $1,200 interest).',
+    exampleBn:
+      'Single ক্লায়েন্টের $50,000 W-2 বেতন (Earned) + $1,200 ব্যাংক সুদ (Unearned) = $51,200 মোট আয়; $1,200 HSA বাদ দিলে AGI $50,000 এবং $16,100 স্ট্যান্ডার্ড ডিডাকশন বাদ দিলে Taxable Income $33,900 (সুদের ওপর FICA ট্যাক্স লাগবে না)।',
     termNotes: [
       {
         term: 'Earned Income vs. Unearned Income',
@@ -224,6 +234,10 @@ export const SESSIONS_01_02_03_TOPICS: FoundationTopic[] = [
       'Remember the 3-in-5 years profit rule and separate bookkeeping test for Business vs Hobby, and always check if a freelancer needs earned income before recommending S-Corp.',
     keyTakeawayBn:
       'ব্যবসা বনাম Hobby-তে ৩/৫ বছরের লাভের নিয়ম ও আলাদা ব্যাংক হিসাব জরুরি; S-Corp করার আগে Earned Income দরকার কি না দেখে নিন।',
+    exampleEn:
+      'Weekend photographer has a separate business checking account, marketing budget, and net profits in 3 of the last 5 years ($22k net) -> File Schedule C and deduct valid camera/travel costs; by contrast, a casual hobbyist with 5 straight loss years reports gross receipts on Line 8j only.',
+    exampleBn:
+      'একজন ফটোগ্রাফার আলাদা ব্যাংক অ্যাকাউন্ট ও মার্কেটিংসহ গত ৫ বছরে ৩ বছর লাভ করলে ($22k) Schedule C পাবেন; কিন্তু লাভের উদ্দেশ্য ছাড়া টানা ৫ বছর লস করলে সেটা Hobby (Line 8j) হিসেবে গণ্য হবে।',
     termNotes: [
       {
         term: 'Business vs. Hobby (3-of-5 Years Presumption)',
@@ -304,6 +318,10 @@ export const SESSIONS_01_02_03_TOPICS: FoundationTopic[] = [
       'Pass-through multi-owner entities (1065 & 1120-S) are due March 15 (extended Sept 15); SMLLC & Calendar C-Corps (1120) are due April 15 (extended Oct 15; June 30 year-end C-Corp due Sept 15).',
     keyTakeawayBn:
       'Partnership (1065) ও S-Corp (1120-S) মার্চ ১৫ (এক্সটেনশন সেপ্ট ১৫); SMLLC ও ক্যালেন্ডার C-Corp (1120) এপ্রিল ১৫ (এক্সটেনশন অক্টো ১৫)।',
+    exampleEn:
+      'Single-member IT LLC nets $140,000/yr and pays 15.3% SE tax on all $140k on Schedule SE -> Files Form 2553 to elect S-Corp (Form 1120-S, due March 15), pays owner a $70,000 W-2 salary, and takes the remaining $70,000 K-1 distribution free of the 15.3% SE tax (~$10k/yr saved).',
+    exampleBn:
+      'একজন SMLLC মালিকের নিট লাভ $140,000 হলে পুরোটার ওপর ১৫.৩% SE ট্যাক্স আসে। Form 2553 দিয়ে S-Corp (1120-S, ডেডলাইন ১৫ মার্চ) করলে $70,000 ন্যায্য W-2 বেতন নিয়ে বাকি $70,000 K-1-এ নিলে প্রায় ~$10,000 SE ট্যাক্স সাশ্রয় হয়।',
     termNotes: [
       {
         term: 'Disregarded Entity (SMLLC)',
@@ -380,6 +398,10 @@ export const SESSIONS_01_02_03_TOPICS: FoundationTopic[] = [
       'Never start a business return without prior-year depreciation/carryforwards, P&L + Balance Sheet, and confirming ownership changes or large owner draws.',
     keyTakeawayBn:
       'আগের বছরের রিটার্ন (Depreciation ও Carryforward), P&L + Balance Sheet এবং ব্যাংক/পেরোল ডকুমেন্ট ছাড়া বিজনেস রিটার্ন শুরু করবেন না।',
+    exampleEn:
+      'New S-Corp client hands over only bank statements, but checking the prior-year 1120-S reveals $18,000 of remaining MACRS vehicle depreciation and a $25,000 owner loan -> Reviewing the prior return first prevents missing $4,500 of 2026 depreciation and misclassifying loan repayments as distributions.',
+    exampleBn:
+      'নতুন S-Corp ক্লায়েন্ট শুধু ব্যাংক স্টেটমেন্ট দিলে আগে গত বছরের 1120-S দেখে নিন—সেখানে থাকা $18,000 গাড়ির Depreciation এবং $25,000 মালিকের লোন না দেখলে চলতি বছরের ট্যাক্স ভুল হয়ে যাবে।',
     termNotes: [
       {
         term: 'P&L Statement (Income Statement) vs. Balance Sheet',
@@ -452,6 +474,10 @@ export const SESSIONS_01_02_03_TOPICS: FoundationTopic[] = [
       'Only Enrolled Agents (EAs), CPAs, and Attorneys hold Unlimited Representation Rights under Circular 230; unenrolled preparers have Limited Representation Rights.',
     keyTakeawayBn:
       'EA, CPA ও Attorney-দের Unlimited Representation Rights আছে; Unenrolled Preparer-দের অধিকার সীমিত।',
+    exampleEn:
+      'Client owes $45,000 in back taxes from 2022–2024 returns prepared by a former preparer who vanished -> An Unenrolled Preparer cannot represent them before IRS Collections/Appeals, whereas an Enrolled Agent (EA) has Unlimited Rights to represent the client on any year and negotiate resolution.',
+    exampleBn:
+      'অন্যের তৈরি ২০২২–২০২৪ রিটার্নে $45,000 বকেয়া থাকায় IRS কালেকশনে সমস্যা হলে সাধারণ Unenrolled প্রিপেয়ারার কাজ করতে পারবেন না—কিন্তু একজন Enrolled Agent (EA) যেকোনো বছরের জন্য পূর্ণাঙ্গ প্রতিনিধিত্ব করতে পারেন।',
     termNotes: [
       {
         term: 'Circular 230',
@@ -524,6 +550,10 @@ export const SESSIONS_01_02_03_TOPICS: FoundationTopic[] = [
       'Form 2848 grants representation authority; Form 8821 only grants view/receive information access. Use 9465 (Installment), 656 (OIC), 843 (Abatement), or 911 (Taxpayer Advocate).',
     keyTakeawayBn:
       '2848 = প্রতিনিধিত্ব করার ক্ষমতা; 8821 = শুধু তথ্য দেখা; 9465 = কিস্তি; 656 = OIC; 843 = পেনাল্টি মওকুফ; 911 = অ্যাডভোকেট সাহায্য।',
+    exampleEn:
+      'Client owes $28,000 and earns $2,100/mo with $2,050 in allowable living expenses and zero equity -> Instead of a hopeless $28,000 monthly payment plan (Form 9465), EA files Form 2848 + Form 656 (Offer in Compromise) or requests CNC hardship pause + Form 843 First-Time Penalty Abatement.',
+    exampleBn:
+      'ক্লায়েন্টের $28,000 বকেয়া থাকলেও মাসিক আয় ও খরচ সমান এবং কোনো সম্পদ না থাকলে পুরো কিস্তি (9465)-এর বদলে EA Form 2848 নিয়ে Form 656 (OIC) অথবা সাময়িক CNC বিরতি এবং Form 843 পেনাল্টি মওকুফের আবেদন করেন।',
     termNotes: [
       {
         term: 'Form 2848 (POA) vs. Form 8821 (TIA)',
@@ -594,6 +624,10 @@ export const SESSIONS_01_02_03_TOPICS: FoundationTopic[] = [
       'Form 2848 requires BOTH Taxpayer and Representative signatures, PTIN + CAF Number, and specific form/tax years (e.g. 1040 – 2024) before contacting the IRS on a CP2000 notice.',
     keyTakeawayBn:
       'Form 2848-এ ক্লায়েন্ট ও প্র্যাকটিশনার উভয়ের স্বাক্ষর, PTIN ও CAF নম্বর থাকতে হয়; CP2000 সমাধানে আগে অনুমোদন তারপর ডকুমেন্ট জমা।',
+    exampleEn:
+      'Client receives a $6,400 CP2000 notice because a $22,000 stock sale (Form 1099-B) was omitted -> Practitioner files Form 2848 for "Income Tax / Form 1040 / 2024", pulls TDS transcript, submits Form 8949 showing $21,500 cost basis, and reduces the IRS proposed tax bill from $6,400 to ~$90.',
+    exampleBn:
+      '২০২৪ সালের $22,000 স্টক বিক্রি (1099-B) বাদ পড়ায় $6,400-এর CP2000 নোটিশ এলে প্র্যাকটিশনার "Form 1040 / 2024"-এর জন্য Form 2848 নিয়ে TDS ট্রান্সক্রিপ্ট চেক করেন এবং $21,500 Basis-সহ Form 8949 পাঠিয়ে $6,400 দাবি মাত্র ~$90-এ নামিয়ে আনেন।',
     termNotes: [
       {
         term: 'CAF Number (Centralized Authorization File) vs. PTIN',

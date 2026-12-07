@@ -19,6 +19,8 @@ import {
   PART2_DOCUMENT_TABLE,
   PART2_INTERVIEW_CHECKLIST,
   PART2_OVERVIEW_FACTS,
+  PART2_PHASEOUT_PROSERIES_MATRIX,
+  PART2_PROSERIES_CHEF_TIP,
   SCHEDULE_1_PART_2_LINES,
 } from '../data/schedule1Part2Data';
 
@@ -43,7 +45,7 @@ export default function Schedule1Part1View({ showBengali }: Schedule1Part1ViewPr
 
   // Live Line 26 & AGI Sandbox State (Part II)
   const [grossIncomeInput, setGrossIncomeInput] = useState<number>(85000);
-  const [p2L11Educator, setP2L11Educator] = useState<number>(300);
+  const [p2L11Educator, setP2L11Educator] = useState<number>(350);
   const [p2L13Hsa, setP2L13Hsa] = useState<number>(1500);
   const [p2L15SeTaxHalf, setP2L15SeTaxHalf] = useState<number>(2120);
   const [p2L16SepSimple, setP2L16SepSimple] = useState<number>(3000);
@@ -127,7 +129,15 @@ export default function Schedule1Part1View({ showBengali }: Schedule1Part1ViewPr
         (item.termNotes?.some(
           (t) => norm(t.term).includes(q) || norm(t.meaningEn).includes(q)
         ) ??
-          false)
+          false) ||
+        (item.highPriorityTag ? norm(item.highPriorityTag).includes(q) : false) ||
+        (item.phaseOutSingleEn ? norm(item.phaseOutSingleEn).includes(q) : false) ||
+        (item.phaseOutJointEn ? norm(item.phaseOutJointEn).includes(q) : false) ||
+        (item.proSeriesCommandEn ? norm(item.proSeriesCommandEn).includes(q) : false) ||
+        (item.specialTable
+          ? norm(item.specialTable.titleEn).includes(q) ||
+            item.specialTable.rows.some((r) => r.some((c) => norm(c).includes(q)))
+          : false)
     );
   }, [part2Search]);
 
@@ -224,7 +234,7 @@ export default function Schedule1Part1View({ showBengali }: Schedule1Part1ViewPr
             {(
               [
                 { id: 'p2-lines', label: 'Lines 11–26 & 24a–24z' },
-                { id: 'p2-docs', label: 'Docs Matrix & 9 Intake Questions' },
+                { id: 'p2-docs', label: '2026 Phase-Outs, F6 Input & Docs' },
                 { id: 'p2-agi', label: 'Line 26 → AGI Simulator' },
               ] as { id: Sch1Part2SubView; label: string }[]
             ).map((tab) => (
@@ -903,6 +913,47 @@ export default function Schedule1Part1View({ showBengali }: Schedule1Part1ViewPr
             )}
           </div>
 
+          {/* High-Impact Quick-Jump Strip: Self-Employed Trio (Lines 15->16->17) + IRA/Roth (Line 20) */}
+          <div className="rounded-xl border border-emerald-200 bg-emerald-50/40 p-4 space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs font-semibold text-emerald-950">
+                High-Priority Adjustments · Self-Employed Trio (15 &rarr; 16 &rarr; 17) &amp; Line 20 Trad/Roth IRA
+              </p>
+              {showBengali && (
+                <span className="text-[11px] font-medium text-emerald-800">
+                  সবচেয়ে গুরুত্বপূর্ণ ধাপসমূহ — ক্লিক করে সরাসরি দেখুন
+                </span>
+              )}
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {[
+                { id: 'p2-line-15', label: '1. Line 15 · 50% SE Tax' },
+                { id: 'p2-line-16', label: '2. Line 16 · SEP / Solo 401(k)' },
+                { id: 'p2-line-17', label: '3. Line 17 · SE Health Ins (7206)' },
+                { id: 'p2-line-20', label: 'Line 20 · Trad & Roth IRA ($7,500/$8,600)' },
+              ].map((btn) => {
+                const active = part2SubView === 'p2-lines' && activePart2Item.id === btn.id;
+                return (
+                  <button
+                    key={btn.id}
+                    type="button"
+                    onClick={() => {
+                      setPart2SubView('p2-lines');
+                      setSelectedPart2Id(btn.id);
+                    }}
+                    className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                      active
+                        ? 'border-emerald-700 bg-emerald-700 text-white'
+                        : 'border-emerald-300 bg-white text-emerald-900 hover:bg-emerald-100/70'
+                    }`}
+                  >
+                    {btn.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
           {/* VIEW 1 (PART II): LINES 11-26 EXPLORER */}
           {part2SubView === 'p2-lines' && (
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
@@ -916,7 +967,7 @@ export default function Schedule1Part1View({ showBengali }: Schedule1Part1ViewPr
                     type="text"
                     value={part2Search}
                     onChange={(e) => setPart2Search(e.target.value)}
-                    placeholder="Search Line 11, HSA, 1098-E, Alimony, 24a..."
+                    placeholder="Search Line 15, Solo 401k, Roth, 7206, 8606..."
                     aria-label="Search Schedule 1 Part II lines"
                     className="w-full rounded-lg border border-slate-200 bg-white py-2 pl-9 pr-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-600/20"
                   />
@@ -925,6 +976,7 @@ export default function Schedule1Part1View({ showBengali }: Schedule1Part1ViewPr
                 <div className="max-h-[620px] space-y-1 overflow-y-auto pr-1">
                   {filteredPart2Lines.map((item) => {
                     const isSelected = item.id === activePart2Item.id;
+                    const isPriority = Boolean(item.highPriorityTag);
                     return (
                       <button
                         key={item.id}
@@ -932,16 +984,28 @@ export default function Schedule1Part1View({ showBengali }: Schedule1Part1ViewPr
                         onClick={() => setSelectedPart2Id(item.id)}
                         className={`w-full rounded-lg border p-2.5 text-left transition-colors ${
                           isSelected
-                            ? 'border-sky-500 bg-sky-50/70'
+                            ? isPriority
+                              ? 'border-emerald-600 bg-emerald-50/70'
+                              : 'border-sky-500 bg-sky-50/70'
+                            : isPriority
+                            ? 'border-emerald-200/80 bg-emerald-50/25 hover:border-emerald-300 hover:bg-emerald-50/50'
                             : 'border-transparent hover:border-slate-200 hover:bg-slate-50'
                         }`}
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-mono-tabular text-xs font-semibold text-sky-700">
+                          <span
+                            className={`font-mono-tabular text-xs font-semibold ${
+                              isPriority ? 'text-emerald-800' : 'text-sky-700'
+                            }`}
+                          >
                             {item.lineNumber}
                           </span>
-                          <span className="text-[11px] font-medium text-slate-500">
-                            {item.category}
+                          <span
+                            className={`text-[11px] font-medium ${
+                              isPriority ? 'text-emerald-700 font-semibold' : 'text-slate-500'
+                            }`}
+                          >
+                            {item.highPriorityTag ?? item.category}
                           </span>
                         </div>
                         <p className="mt-0.5 text-xs font-medium text-slate-900 line-clamp-2">
@@ -1042,6 +1106,53 @@ export default function Schedule1Part1View({ showBengali }: Schedule1Part1ViewPr
                   </div>
                 )}
 
+                {/* Special Breakdown / Comparison Table (Lines 15-17 SE Trio & Line 20 Trad vs Roth IRA) */}
+                {activePart2Item.specialTable && (
+                  <div className="space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h3 className="text-sm font-semibold text-slate-900">
+                        {activePart2Item.specialTable.titleEn}
+                      </h3>
+                      {showBengali && activePart2Item.specialTable.titleBn && (
+                        <span className="text-xs font-medium text-sky-700">
+                          {activePart2Item.specialTable.titleBn}
+                        </span>
+                      )}
+                    </div>
+                    <div className="overflow-x-auto rounded-lg border border-slate-200">
+                      <table className="w-full text-left text-xs sm:text-sm">
+                        <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
+                          <tr>
+                            {activePart2Item.specialTable.headers.map((h) => (
+                              <th key={h} className="px-4 py-2.5">
+                                {h}
+                              </th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-200">
+                          {activePart2Item.specialTable.rows.map((row, rIdx) => (
+                            <tr key={rIdx}>
+                              {row.map((cell, cIdx) => (
+                                <td
+                                  key={cIdx}
+                                  className={`px-4 py-2.5 ${
+                                    cIdx === 0
+                                      ? 'font-medium text-slate-900'
+                                      : 'text-slate-700'
+                                  }`}
+                                >
+                                  {cell}
+                                </td>
+                              ))}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                )}
+
                 {/* Sub-Items Table (for 19a-19c & 24a-24z) */}
                 {activePart2Item.subItems && (
                   <div className="overflow-x-auto rounded-lg border border-slate-200">
@@ -1107,6 +1218,11 @@ export default function Schedule1Part1View({ showBengali }: Schedule1Part1ViewPr
                       <CheckCircle2 className="h-4 w-4 text-emerald-700" aria-hidden="true" />
                       <span>Preparer &amp; ProSeries Reminder</span>
                     </div>
+                    {activePart2Item.proSeriesCommandEn && (
+                      <p className="rounded-md border border-sky-200 bg-sky-50/80 px-2.5 py-1.5 font-mono-tabular text-[11px] font-semibold text-sky-900">
+                        {activePart2Item.proSeriesCommandEn}
+                      </p>
+                    )}
                     <p className="text-xs leading-relaxed text-slate-800">
                       {activePart2Item.proSeriesTipEn}
                     </p>
@@ -1115,30 +1231,168 @@ export default function Schedule1Part1View({ showBengali }: Schedule1Part1ViewPr
                         {activePart2Item.proSeriesTipBn}
                       </p>
                     )}
+                    {(activePart2Item.phaseOutSingleEn || activePart2Item.phaseOutJointEn) && (
+                      <p className="border-t border-slate-200 pt-2 text-[11px] text-slate-700">
+                        <strong>2026 MAGI Phase-out:</strong> Single:{' '}
+                        <span className="font-mono-tabular">{activePart2Item.phaseOutSingleEn}</span> · Joint:{' '}
+                        <span className="font-mono-tabular">{activePart2Item.phaseOutJointEn}</span>
+                      </p>
+                    )}
                   </div>
                 </div>
               </div>
             </div>
           )}
 
-          {/* VIEW 2 (PART II): DOCS MATRIX & 9 INTAKE QUESTIONS */}
+          {/* VIEW 2 (PART II): PHASE-OUTS, F6 PROSERIES MATRIX, DOCS & 9 INTAKE QUESTIONS */}
           {part2SubView === 'p2-docs' && (
             <div className="space-y-6">
-              {/* Self-Employed Trio & Key Takeaways */}
-              <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-5 space-y-2">
-                <h2 className="text-sm font-semibold text-emerald-950">
-                  Self-Employed Trio (Schedule C / F / 1065 Partner) — Always Check All Three!
-                </h2>
-                <p className="text-xs text-slate-700">
-                  1) <strong>Line 15</strong>: 50% Deductible Self-Employment Tax (auto from Schedule SE) ·
-                  2) <strong>Line 16</strong>: SEP / SIMPLE / Solo 401(k) ·
-                  3) <strong>Line 17</strong>: Self-Employed Health Insurance (watch Form 1095-A Premium Tax Credit interaction).
-                </p>
-                {showBengali && (
-                  <p className="text-xs text-emerald-900">
-                    স্ব-কর্মসংস্থিত ক্লায়েন্ট পেলেই এই ৩টি অ্যাডজাস্টমেন্ট (Line 15, 16 ও 17) অবশ্যই যাচাই করবেন!
+              {/* 2026 Schedule 1 Part II Master Phase-Out, Conditions & ProSeries F6 Table */}
+              <div className="rounded-xl border border-sky-200 bg-white p-6 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                  <div>
+                    <h2 className="text-lg font-semibold text-slate-900">
+                      2026 Schedule 1 Part II: Phase-Outs, Conditions &amp; ProSeries F6 Input
+                    </h2>
+                    {showBengali && (
+                      <p className="text-xs text-slate-600 mt-0.5">
+                        ২০২৬ সালের কোন লাইনে কত আয়সীমা (Phase-Out), কঠোর শর্ত ও ProSeries F6 শর্টকাটে কোথায় ইনপুট দেবেন তার সম্পূর্ণ চার্ট।
+                      </p>
+                    )}
+                  </div>
+                  <span className="font-mono-tabular text-xs font-semibold text-sky-800">
+                    Press F6 Quick-Jump Guide
+                  </span>
+                </div>
+
+                <div className="overflow-x-auto rounded-lg border border-slate-200">
+                  <table className="w-full text-left text-xs sm:text-sm">
+                    <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
+                      <tr>
+                        <th className="px-3.5 py-2.5">Line</th>
+                        <th className="px-3.5 py-2.5">Tax Break Item</th>
+                        <th className="px-3.5 py-2.5">2026 Phase-Out (Single)</th>
+                        <th className="px-3.5 py-2.5">2026 Phase-Out (Joint)</th>
+                        <th className="px-3.5 py-2.5">Hard Restrictions / Conditions</th>
+                        <th className="px-3.5 py-2.5">ProSeries F6 Command &amp; Location</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-200">
+                      {PART2_PHASEOUT_PROSERIES_MATRIX.map((row) => (
+                        <tr key={row.line}>
+                          <td className="px-3.5 py-2.5 font-mono-tabular text-xs font-semibold text-sky-700 whitespace-nowrap">
+                            {row.line}
+                          </td>
+                          <td className="px-3.5 py-2.5 text-slate-900">
+                            <span className="font-medium">{row.itemEn}</span>
+                            {showBengali && (
+                              <span className="block text-[11px] text-slate-500">{row.itemBn}</span>
+                            )}
+                          </td>
+                          <td className="px-3.5 py-2.5 font-mono-tabular text-xs text-slate-800">
+                            {row.phaseOutSingleEn}
+                          </td>
+                          <td className="px-3.5 py-2.5 font-mono-tabular text-xs text-slate-800">
+                            {row.phaseOutJointEn}
+                          </td>
+                          <td className="px-3.5 py-2.5 text-xs text-slate-700">
+                            <span>{row.hardConditionsEn}</span>
+                            {showBengali && (
+                              <span className="block pt-0.5 text-[11px] text-slate-500">
+                                {row.hardConditionsBn}
+                              </span>
+                            )}
+                          </td>
+                          <td className="px-3.5 py-2.5 font-mono-tabular text-[11px] font-medium text-emerald-900 bg-emerald-50/35">
+                            {row.proSeriesCommandEn}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                {/* Chef's Insight: ProSeries Pro-Tip for Phase-Outs */}
+                <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-4 space-y-1.5">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-amber-950">
+                    <AlertTriangle className="h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
+                    <span>{PART2_PROSERIES_CHEF_TIP.titleEn}</span>
+                  </div>
+                  <p className="text-xs leading-relaxed text-slate-900">
+                    {PART2_PROSERIES_CHEF_TIP.bodyEn}
                   </p>
-                )}
+                  {showBengali && (
+                    <p className="text-xs leading-relaxed text-slate-700">
+                      {PART2_PROSERIES_CHEF_TIP.bodyBn}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              {/* Self-Employed Trio Deep-Dive Map (Lines 15 -> 16 -> 17) */}
+              <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-5 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h2 className="text-base font-semibold text-emerald-950">
+                      Self-Employed Trio (Schedule C / F / 1065 Partner) — Exact Calculation Sequence!
+                    </h2>
+                    {showBengali && (
+                      <p className="text-xs text-emerald-900 mt-0.5">
+                        স্ব-কর্মসংস্থিত ক্লায়েন্টের জন্য Line 15 &rarr; Line 16 &rarr; Line 17 ঠিক এই ধারাবাহিকতায় হিসাব হয়; একটা ভুল হলে পরেরগুলো এবং Form 8995 (QBI) ভুল হয়ে যায়!
+                      </p>
+                    )}
+                  </div>
+                  <span className="font-mono-tabular text-xs font-semibold text-emerald-800">
+                    Order: L15 &rarr; L16 &rarr; L17 &rarr; QBI
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 gap-3 md:grid-cols-3 text-xs">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPart2SubView('p2-lines');
+                      setSelectedPart2Id('p2-line-15');
+                    }}
+                    className="rounded-lg border border-emerald-200 bg-white p-3.5 text-left hover:border-emerald-500 transition-colors space-y-1"
+                  >
+                    <p className="font-mono-tabular font-bold text-emerald-800">STEP 1 · Line 15</p>
+                    <p className="font-semibold text-slate-900">50% Deductible SE Tax</p>
+                    <p className="text-slate-600 leading-relaxed">
+                      Auto 50% of Schedule SE (15.3% on 92.35% profit; $184,500 SS cap). Excludes 0.9% Addl Medicare. Subtracts FIRST before L16 &amp; L17!
+                    </p>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPart2SubView('p2-lines');
+                      setSelectedPart2Id('p2-line-16');
+                    }}
+                    className="rounded-lg border border-emerald-200 bg-white p-3.5 text-left hover:border-emerald-500 transition-colors space-y-1"
+                  >
+                    <p className="font-mono-tabular font-bold text-emerald-800">STEP 2 · Line 16</p>
+                    <p className="font-semibold text-slate-900">SEP / SIMPLE / Solo 401(k)</p>
+                    <p className="text-slate-600 leading-relaxed">
+                      2026 max $72,000 ($80k 50+ / $83,250 ages 60–63). Employer 20% calculates AFTER Line 15; Line 16 then lowers profit ceiling for Line 17!
+                    </p>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPart2SubView('p2-lines');
+                      setSelectedPart2Id('p2-line-17');
+                    }}
+                    className="rounded-lg border border-emerald-200 bg-white p-3.5 text-left hover:border-emerald-500 transition-colors space-y-1"
+                  >
+                    <p className="font-mono-tabular font-bold text-emerald-800">STEP 3 · Line 17</p>
+                    <p className="font-semibold text-slate-900">SE Health Insurance (Form 7206)</p>
+                    <p className="text-slate-600 leading-relaxed">
+                      Capped at remaining profit (Net &minus; L15 &minus; L16). No subsidized spouse-plan months; runs Form 1095-A / Form 8962 iterative loop.
+                    </p>
+                  </button>
+                </div>
               </div>
 
               {/* Document Mapping Table */}
@@ -1259,7 +1513,12 @@ export default function Schedule1Part1View({ showBengali }: Schedule1Part1ViewPr
                   </label>
 
                   <label className="space-y-1">
-                    <span className="font-medium text-slate-700">Line 11 · Educator Expenses</span>
+                    <span className="font-medium text-slate-700">
+                      Line 11 · Educator Expenses{' '}
+                      <span className="text-[11px] font-normal text-slate-500">
+                        (2026 max $350 / $700 MFJ · Pre-K–12; excess &rarr; Sch A)
+                      </span>
+                    </span>
                     <input
                       type="number"
                       value={p2L11Educator}

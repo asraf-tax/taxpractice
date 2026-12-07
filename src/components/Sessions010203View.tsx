@@ -223,6 +223,19 @@ export default function Sessions010203View({ showBengali }: Sessions010203ViewPr
               </div>
             )}
 
+            {activeTopic.exampleEn && (
+              <div className="rounded-xl border border-sky-200 bg-sky-50/60 p-4 space-y-1.5">
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-sky-900">
+                  <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Practical Example</span>
+                </div>
+                <p className="text-sm leading-relaxed text-slate-900">{activeTopic.exampleEn}</p>
+                {showBengali && activeTopic.exampleBn && (
+                  <p className="text-sm leading-relaxed text-slate-700">{activeTopic.exampleBn}</p>
+                )}
+              </div>
+            )}
+
             <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 space-y-1.5">
               <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-800">
                 <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />

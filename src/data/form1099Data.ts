@@ -1866,9 +1866,9 @@ export const ALL_FORM_1099S: Form1099Item[] = [
     supportingForms: ['Form 5329 (10% Penalty)', 'Form 8863 (Coordinate AOTC/LLC No Double-Dip!)'],
     ircAuthority: 'IRC §529, §530 · IRS Form 1099-Q & Pub. 970 Instructions',
     purposeEn:
-      'Reports withdrawals from 529 college savings plans and Coverdell ESAs (used for tuition, room & board if >=half-time, books, K–12 tuition, student loans up to $10k lifetime, or 529-to-Roth IRA rollovers).',
+      'Reports withdrawals from 529 college savings plans and Coverdell ESAs (college tuition, room & board if >=half-time, 2026 K–12 up to $20,000/yr [doubled from $10k] for Kindergarten–12 tuition, books, tutoring, SAT/ACT fees, dual enrollment & disability therapies, $10k lifetime student loans, or 529-to-Roth IRA rollovers). Note: 529 K–12 still starts at Kindergarten—standalone Pre-K/preschool is NOT 529-eligible.',
     purposeBn:
-      'কলেজ টিউশন, বই, হোস্টেল খরচ (অর্ধেক-সময় ছাত্র হলে), K–12 টিউশন বা 529 থেকে Roth IRA রোলওভারের জন্য টাকা তুললে এই ফর্ম আসে—যোগ্য খরচে ব্যবহার করলে সম্পূর্ণ করমুক্ত।',
+      'কলেজ টিউশন, বই, হোস্টেল (অর্ধেক-সময় ছাত্র হলে), ২০২৬ নিয়মে কিন্ডারগার্টেন–১২শ শ্রেণিতে (K–12) বছরে $20,000 পর্যন্ত টিউশন/বই/টিউটরিং/পরীক্ষার ফি বা 529-to-Roth রোলওভারে ফর্মটি আসে। সতর্কতা: ৫২৯ K–12 এখনো Kindergarten থেকেই শুরু হয়—শুধু Pre-K বা প্রি-স্কুল টিউশন ৫২৯-যোগ্য নয়।',
     whenReceivedEn:
       'Funds were withdrawn from a 529 plan or sent straight to a university on behalf of a student.',
     whenReceivedBn:
@@ -1920,13 +1920,20 @@ export const ALL_FORM_1099S: Form1099Item[] = [
       finalResultBn: '1099-Q করযোগ্য = $0 | পুরো $2,500 AOTC ক্রেডিট বহাল',
     },
     trapsEn: [
+      '2026 K–12 $20,000 Cap vs. Pre-K Trap: OBBBA doubled 529 K–12 withdrawals from $10k to $20k/yr (plus books, tutoring, SAT/ACT, dual enrollment & disability therapies—check state conformity!), BUT 529 K–12 still starts at Kindergarten. Standalone Pre-K/preschool is NOT 529-eligible (check Form 2441 Dependent Care Credit instead), even though Pre-K teachers DO qualify for 2026 Line 11 Educator Expenses!',
       'Double-dipping the exact same $4,000 tuition for both AOTC and tax-free 1099-Q—OR forgetting that room & board IS a valid 529 expense even though it does NOT count for AOTC!',
       'Using Form 1099-Q on the wrong taxpayer—if Box 1 went directly to the student/university, the student’s SSN is on the 1099-Q, not the parent’s.',
     ],
     trapsBn: [
+      '২০২৬-এ ৫২৯ K–12 সীমা $10,000 থেকে বেড়ে $20,000/বছর হয়েছে (বই, টিউটরিং, SAT/ACT, ডুয়াল-এনরোলমেন্ট ও থেরাপিসহ; স্টেট নিয়ম আলাদা হতে পারে)। তবে ৫২৯ এখনো Kindergarten থেকেই শুরু হয়—Pre-K/ডে-কেয়ার খরচ ৫২৯-যোগ্য নয় (Form 2441 দেখুন), যদিও Pre-K শিক্ষকরা ২০২৬-এ Schedule 1 Line 11 পান!',
       'হোস্টেল ও খাবারের খরচ (Room & Board) AOTC-তে না বসলেও ৫২৯ প্ল্যানে বৈধ খরচ হিসেবে ধরা যায়—তাই সঠিক সমন্বয়ে ট্যাক্স শূন্য থাকে।',
     ],
     termNotes: [
+      {
+        term: '2026 529 K–12 Expansion ($20,000) vs. Pre-K',
+        meaningEn: 'Starting in 2026, 529 K–12 annual cap doubles to $20,000/yr covering tuition, curriculum, tutoring, SAT/ACT, dual enrollment, and disability therapies—but eligibility STILL begins at Kindergarten (Pre-K/preschool does not qualify).',
+        meaningBn: '২০২৬ থেকে ৫২৯ K–12 সীমা বছরে $20,000 (টিউশন, বই, টিউটরিং, SAT/ACT, ডুয়াল-এনরোলমেন্টসহ), তবে এটি এখনো Kindergarten থেকেই শুরু—Pre-K/প্রি-স্কুল যোগ্য নয়।',
+      },
       {
         term: '529-to-Roth IRA Rollover (SECURE 2.0)',
         meaningEn: 'Up to $35,000 lifetime from a 15+ year old 529 plan can roll tax-free into the beneficiary’s Roth IRA (subject to annual IRA contribution limits).',
@@ -2490,8 +2497,8 @@ export const FORM_1099_INTERCONNECTION_MATRIX: Form1099MatrixRow[] = [
     intermediateBridgeEn: 'AQEE Coordination w/ Form 8863 (AOTC) · Form 5329 if Excess',
     targetScheduleIds: ['sch-1', 'sch-2', 'sch-3'],
     final1040LinesEn: '$0 if <=AQEE | Excess Earnings → L8 (Sch 1 L8z) & L23',
-    keyRuleEn: 'Room & board qualifies for 529 (even though not AOTC); carve out $4k AOTC tuition first',
-    keyRuleBn: 'টিউশন ও হোস্টেল সমান বা বেশি হলে ট্যাক্স $0; AOTC-র $4,000 আলাদা রেখে হিসাব করতে হয়',
+    keyRuleEn: '2026 K–12 cap $20k (Kindergarten+, NO Pre-K); carve out $4k AOTC tuition first',
+    keyRuleBn: '২০২৬-এ ৫২৯ K–12 সীমা $20k (Kindergarten+, Pre-K নয়); AOTC-র $4k আগে আলাদা রাখুন',
   },
   {
     formId: 'f1099-ltc',
@@ -2707,9 +2714,9 @@ export const FORM_1099_ROUTER_TRIGGERS: Form1099RouterTrigger[] = [
     schedulesTriggered: ['sch-1', 'sch-2', 'sch-3'],
     lines1040: ['Line 20 / 29 (AOTC)', 'Line 8 (Excess Only)', 'Line 23'],
     chainSummaryEn:
-      '1099-Q stays $0 taxable when <=AQEE (carving out $4k AOTC for Form 8863); 1099-LTC per-diem reconciles on Form 8853 Section C.',
+      '1099-Q stays $0 taxable when <=AQEE (2026 K–12 cap $20k Kindergarten+ [no Pre-K]; carve out $4k AOTC); 1099-LTC reconciles on Form 8853 Section C.',
     chainSummaryBn:
-      '৫২৯ (1099-Q) টিউশন ও হোস্টেলে খরচ হলে $0 ট্যাক্স (AOTC বাদ রেখে); আর Per-diem 1099-LTC-তে Form 8853 Section C লাগে।',
+      '৫২৯ (1099-Q) ২০২৬ K–12 ($20k, Kindergarten+ কিন্তু Pre-K নয়) বা কলেজ খরচে $0 ট্যাক্স; 1099-LTC-তে Form 8853 Section C লাগে।',
   },
   {
     id: 'r1099-lifesettle',

@@ -49,6 +49,15 @@ export const PAYROLL_TOPICS: PayrollTopic[] = [
       'ধাপ ৬: IRS নিয়ম অনুযায়ী সব পেরোল রেকর্ড কমপক্ষে ৪ বছর সংরক্ষণ করা।',
       '৩টি সংস্থা যুক্ত: IRS (ফেডারেল ট্যাক্স), SSA (W-2/W-3 গ্রহণ করে), এবং Department of Labor (ন্যূনতম মজুরি ও ওভারটাইম)। পাশাপাশি স্টেট নিজের ইনকাম ট্যাক্স, SUTA ও New hire রিপোর্ট নেয়।',
     ],
+    exampleTitleEn: 'Practical Example — Biweekly Paycheck Through All 6 Steps',
+    exampleEn: [
+      'Payday Friday: Employee logs 80 hours @ $20/hr ($1,600 Gross) -> Step 2 deducts $122.40 FICA + $145 FIT = $1,332.60 Net Pay.',
+      'Steps 4–6: Employer deposits employee + employer FICA ($244.80) + $145 FIT via EFTPS, reports on Q1 Form 941, sends W-2 to SSA, and archives paystubs/941 for 4+ years.',
+    ],
+    exampleBn: [
+      'উদাহরণ: ৮০ ঘণ্টায় $20/ঘণ্টা = $1,600 Gross Pay থেকে FICA ($122.40) ও FIT ($145) বাদে Net Pay = $1,332.60।',
+      'মালিক নিজের ম্যাচসহ ট্যাক্স EFTPS-এ জমা করে কোয়ার্টারলি Form 941 ও বার্ষিক W-2 দেবেন এবং রেকর্ড ৪ বছর সংরক্ষণ করবেন।',
+    ],
     softwareTipEn:
       'Keep quarterly Form 941 filings, EFTPS confirmations, W-4s, and pay registers archived for at least 4 years for IRS audits.',
     softwareTipBn:
@@ -119,6 +128,15 @@ export const PAYROLL_TOPICS: PayrollTopic[] = [
         ['Form 940', 'Annual federal unemployment (FUTA) return'],
       ],
     },
+    exampleTitleEn: 'Practical Example — YTD Wage Base Stop ($184,500 SS Cap in 2026)',
+    exampleEn: [
+      'Executive earns $180,000 YTD before a December paycheck of $10,000 (new YTD = $190,000).',
+      'Social Security 6.2% applies ONLY to the first $4,500 ($184,500 − $180,000) = $279 SS tax (remaining $5,500 pays $0 SS!), while 1.45% Medicare ($145) still applies to all $10,000.',
+    ],
+    exampleBn: [
+      'উদাহরণ: ডিসেম্বরের আগে কর্মীর YTD বেতন $180,000 থাকলে নতুন $10,000 চেকে শুধু $4,500-এর ওপর ৬.২% Social Security ($279) কাটবে ($184,500 সীমায় বন্ধ)।',
+      'তবে ১.৪৫% Medicare-এর কোনো সীমা না থাকায় পুরো $10,000-এর ওপর $145 কাটবে।',
+    ],
     softwareTipEn:
       'In payroll software, always check YTD totals before running paychecks so Social Security ($184,500), FUTA ($7,000), and SUTA stop automatically at the wage base.',
     softwareTipBn:
@@ -178,6 +196,15 @@ export const PAYROLL_TOPICS: PayrollTopic[] = [
         ['Employer pays FICA match, FUTA, SUTA?', 'Yes', 'No'],
       ],
     },
+    exampleTitleEn: 'Practical Example — Receptionist (W-2) vs. Freelance Web Designer (1099-NEC)',
+    exampleEn: [
+      'Front-desk receptionist works Mon–Fri 9–5 at employer’s clinic using clinic’s PC -> MUST be Form W-2 employee (employer pays 7.65% FICA + FUTA/SUTA).',
+      'Outside web designer builds a site from home using own laptop for a $2,800 flat fee -> Legitimate Form 1099-NEC contractor (2026 >= $2,000 threshold).',
+    ],
+    exampleBn: [
+      'উদাহরণ: ৯–৫টা অফিসে মালিকের পিসিতে কাজ করা রিসেপশনিস্ট বাধ্যতামূলকভাবে W-2 কর্মচারী (FICA/FUTA দিতে হবে)।',
+      'কিন্তু নিজের ল্যাপটপে বাড়ি থেকে $2,800 ফিতে ওয়েবসাইট বানানো ডিজাইনার বৈধ Form 1099-NEC কন্ট্রাক্টর (২০২৬-এ >= $2,000 সীমা)।',
+    ],
     softwareTipEn:
       'Never issue Form 1099-NEC just to avoid FICA/FUTA when the business controls hours and methods.',
     softwareTipBn:
@@ -306,6 +333,15 @@ export const PAYROLL_TOPICS: PayrollTopic[] = [
         ['Bonuses (supplemental)', '22% flat rate allowed', '37% over $1 million', 'Employee'],
       ],
     },
+    exampleTitleEn: 'Practical Example — $215,000 Earner (0.9% Additional Medicare Split)',
+    exampleEn: [
+      'Employee earns $215,000 in 2026: SS stops at $184,500 ($11,439 employee + $11,439 employer); regular 1.45% Medicare applies to all $215,000 ($3,117.50 each side).',
+      'Employee ONLY pays extra 0.9% Additional Medicare on $15,000 over $200k = $135 (Employer match = $0; FUTA = $42 max on first $7k).',
+    ],
+    exampleBn: [
+      'উদাহরণ: কর্মীর বেতন $215,000 হলে SS থামবে $184,500-তে ($11,439 উভয় পক্ষ); সাধারণ Medicare পুরো $215,000-এ ($3,117.50 করে)।',
+      'কিন্তু $200k-এর বেশি $15,000-এর ওপর অতিরিক্ত ০.৯% Medicare ($135) শুধু কর্মচারীর থেকেই কাটা হবে—মালিক ম্যাচ করবেন না।',
+    ],
     softwareTipEn:
       'Never use employee trust-fund taxes (withheld FIT + employee FICA) to cover business cash shortages; owners face personal IRS liability.',
     softwareTipBn:
@@ -422,6 +458,15 @@ export const PAYROLL_TOPICS: PayrollTopic[] = [
       'Form W-4: কর্মী জমা না দিলে ডিফল্টভাবে Single (কোনো adjustment ছাড়া) ধরে ট্যাক্স কাটতে হবে।',
       'State new hire report: নিয়োগের ২০ দিনের মধ্যে জমা দিতে হবে (কিছু স্টেটে আরও কম)।',
     ],
+    exampleTitleEn: 'Practical Example — Monday Hire With Missing Form W-4',
+    exampleEn: [
+      'Employee starts Monday, May 4: complete Form I-9 Section 1 on May 4, inspect ID & sign Section 2 by Thursday, May 7 (3 business days), and file State New Hire Report by May 24 (20 days).',
+      'If employee has not submitted Form W-4 before Friday’s paycheck, run FIT withholding at default Single with $0 adjustments.',
+    ],
+    exampleBn: [
+      'উদাহরণ: ৪ মে সোমবার কর্মী যোগ দিলে ১ম দিনে I-9 Section 1, ৭ মে (৩ কার্যদিবস)-এর মধ্যে Section 2 এবং ২৪ মে-র মধ্যে স্টেট New Hire রিপোর্ট দিতে হবে।',
+      'বেতনের আগে কর্মী Form W-4 না দিলে ডিফল্টভাবে Single (কোনো ছাড় ছাড়া) ধরে FIT কাটতে হবে।',
+    ],
     softwareTipEn:
       'If an employee starts work without handing in Form W-4, configure payroll software as Single / no adjustments immediately.',
     softwareTipBn:
@@ -487,6 +532,15 @@ export const PAYROLL_TOPICS: PayrollTopic[] = [
         ['State reports', 'State unemployment wages and tax', 'State agency', 'Usually quarterly'],
       ],
     },
+    exampleTitleEn: 'Practical Example — 2026 W-2 Box 12 Codes TT, TP, TA & Box 14b',
+    exampleEn: [
+      'Worker earns $25/hr regular + 6 OT hrs (paid 1.5× = $225 OT total), reports $4,200 cash tips, and receives a $1,000 employer Trump Account deposit.',
+      '2026 Form W-2 entries: Box 12 Code TT = $75 (0.5× premium ONLY, not $225), Code TP = $4,200 cash tips, Box 14b = tipped occupation code, Code TA = $1,000.',
+    ],
+    exampleBn: [
+      'উদাহরণ: $25/ঘণ্টার কর্মী ৬ ঘণ্টা ওভারটাইম ($225 মোট OT), $4,200 নগদ টিপস এবং $1,000 Trump Account পেলে:',
+      '২০২৬ W-2-তে Code TT = $75 (শুধু বাড়তি ০.৫×), Code TP = $4,200, Box 14b = পেশার কোড এবং Code TA = $1,000 বসবে।',
+    ],
     softwareTipEn:
       'Audit 2026 W-2 Box 12 Code TT before issuing W-2s so only the 0.5× premium ($75, not $225) prints.',
     softwareTipBn:
@@ -551,6 +605,15 @@ export const PAYROLL_TOPICS: PayrollTopic[] = [
         ['$100,000+ owed on any day', 'Next-day', 'Next business day'],
       ],
     },
+    exampleTitleEn: 'Practical Example — Lookback Rule & $100k Next-Day Jump',
+    exampleEn: [
+      'Employer reported $62,000 total 941 taxes in Lookback (Jul 1, 2024 – Jun 30, 2025) -> Even if paying workers monthly, deposit schedule is Semiweekly (>$50k).',
+      'Bonus payday Friday May 15 accumulates $105,000 tax liability -> Must deposit via EFTPS the VERY NEXT business day (Monday, May 18) or face 2%–10% penalties.',
+    ],
+    exampleBn: [
+      'উদাহরণ: Lookback-এ মোট 941 ট্যাক্স $62,000 হলে (>$50k) মাসে একবার বেতন দিলেও Semiweekly নিয়ম মানতে হবে।',
+      'যেকোনো একদিন বকেয়া ট্যাক্স $105,000 ($100k+) হলে পরের কার্যদিবসেই EFTPS-এ জমা না দিলে ২%–১০% জরিমানা হবে।',
+    ],
     softwareTipEn:
       'Remember: Semiweekly means Wednesday/Friday deposit rule based on payday—even if the company pays workers only once a month.',
     softwareTipBn:
@@ -603,6 +666,15 @@ export const PAYROLL_TOPICS: PayrollTopic[] = [
       'IRS Publication 15-B (2026) — Fringe Benefits',
       'IRS Notice 931 (2026) — Deposit Requirements',
       'IRS 2026 standard mileage rate (IR-2025-128) ও ২০২৬ inflation adjustments',
+    ],
+    exampleTitleEn: 'Practical Example — Matching Question to IRS Publication',
+    exampleEn: [
+      'Need 2026 employee Form W-4 federal withholding brackets -> Use IRS Pub. 15-T and Pub. 15 (Circular E).',
+      'Need rules for a company vehicle / $60k group-term life fringe benefit -> Check Pub. 15-B; need Semiweekly EFTPS due date rules -> Check IRS Notice 931.',
+    ],
+    exampleBn: [
+      'উদাহরণ: ২০২৬ বেতন থেকে FIT কাটার টেবিল দেখতে Pub. 15-T ও Pub. 15 ব্যবহার করুন।',
+      'কোম্পানির গাড়ি বা ফ্রিঞ্জ বেনিফিটের নিয়মে Pub. 15-B এবং EFTPS জমার তারিখের জন্য Notice 931 দেখুন।',
     ],
     softwareTipEn:
       'Load the 2026 Publication 15-T withholding tables into payroll software before the first 2026 payroll run.',

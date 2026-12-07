@@ -198,6 +198,11 @@ export const SCHEDULE_1_LINES: Schedule1LineItem[] = [
     ],
     whatThisMeansBn:
       'Line 2a-তে করযোগ্য Alimony বসালে তার সাথে সংশ্লিষ্ট মূল ডিভোর্স বা সেপারেশন চুক্তির তারিখটি Line 2b-তে লিখতে হয়। এটি কোনো আয় বা টাকার অঙ্ক নয়।',
+    exampleTitleEn: 'Practical Example — Pre-2019 Date Entry (06/15/2017)',
+    exampleEn:
+      'Client receives $12,000 taxable alimony (Line 2a) under a divorce decree signed June 15, 2017 -> Enter "06/15/2017" on Line 2b. Verify Line 10 does NOT add 2017 or 06152017 into total income.',
+    exampleBn:
+      '১৫ জুন ২০১৭ তারিখের ডিভোর্স চুক্তিতে $12,000 অ্যালিমনি (Line 2a) পেলে Line 2b-তে "06/15/2017" লিখুন—তবে এই তারিখ কখনোই Line 10-এর যোগফলে যোগ হবে না।',
     preparerReviewEn: [
       'Review both the original agreement and any later modifications. The original date alone may not establish the current tax treatment.',
     ],
@@ -656,6 +661,11 @@ export const SCHEDULE_1_LINES: Schedule1LineItem[] = [
     whatThisMeansEn: ['Report taxable Alaska Permanent Fund dividends received during 2026.'],
     whatThisMeansBn: 'আলাস্কার বাসিন্দাদের ২০২৬ সালে পাওয়া করযোগ্য PFD ডিভিডেন্ড (Form 1099-MISC) Line 8g-তে বসে।',
     commonSources: ['Form 1099-MISC.', 'Alaska payment records.'],
+    exampleTitleEn: 'Practical Example — Parent vs. Child PFD ($1,702 Each)',
+    exampleEn:
+      'An Alaska parent and 10-year-old child each receive a $1,702 Form 1099-MISC PFD -> Report the parent’s $1,702 on Schedule 1 Line 8g (NOT 1040 Line 3b), and report the child’s $1,702 on the child’s return (or check Form 8814 election).',
+    exampleBn:
+      'আলাস্কার অভিভাবক ও ১০ বছর বয়সী সন্তান প্রত্যেকে $1,702 করে PFD (1099-MISC) পেলে অভিভাবকের $1,702 বসবে Schedule 1 Line 8g-তে (1040 Line 3b নয়), আর সন্তানের $1,702 সাধারণত সন্তানের রিটার্নে যাবে।',
     preparerReviewEn: [
       'A child’s dividend generally belongs to the child. Review the child’s filing requirements and any available parent-reporting election before including it on a parent’s return.',
     ],
@@ -769,6 +779,11 @@ export const SCHEDULE_1_LINES: Schedule1LineItem[] = [
       'Forms 3921 and 3922.',
       'Form 1099-B and supplemental brokerage statements.',
     ],
+    exampleTitleEn: 'Practical Example — W-2 Box 1 Check ($0 vs. Unreported Spread)',
+    exampleEn:
+      'Employee exercises NQSOs with a $6,000 bargain spread: if the employer already included $6,000 in W-2 Box 1 (Code V in Box 12), enter $0 on Line 8k; only enter on Line 8k if taxable option income was omitted from W-2 and Schedule D.',
+    exampleBn:
+      'কর্মীর $6,000 NQSO স্টক অপশন লাভ আগে থেকেই W-2 Box 1-এ (Box 12 Code V) থাকলে Line 8k-তে $0 দেবেন; কেবল W-2-তে না থাকা করযোগ্য স্টক অপশন আয়ই Line 8k-তে বসে।',
     preparerReviewEn: [
       'Do not duplicate compensation already included in W-2 wages.',
       'A later stock sale may require Form 8949 and Schedule D. Review basis carefully to avoid taxing the same compensation twice.',
@@ -818,6 +833,11 @@ export const SCHEDULE_1_LINES: Schedule1LineItem[] = [
     ],
     whatThisMeansBn:
       'অলিম্পিক ও প্যারালিম্পিক মেডেল বা USOPC-র প্রাইজ মানির জন্য নির্ধারিত লাইন এটি। সাধারণ কোনো খেলাধুলার পুরস্কার এতে আসে না।',
+    exampleTitleEn: 'Practical Example — USOPC Prize Exclusion ($15,000, AGI Under $1M)',
+    exampleEn:
+      'A Team USA athlete (AGI $95,000, well under the $1M limit) receives $15,000 USOPC prize money -> Report $15,000 on Line 8m and deduct the qualifying $15,000 statutory exclusion on Schedule 1 Line 24c.',
+    exampleBn:
+      'Team USA অ্যাথলেট (AGI $95,000, $1M সীমার নিচে) $15,000 USOPC পুরস্কার পেলে Line 8m-এ $15,000 আয় দেখিয়ে Schedule 1 Line 24c-তে $15,000 করমুক্ত ছাড় হিসেবে বাদ দেবেন।',
     preparerReviewEn: [
       'A statutory exclusion may apply. Where applicable, report the qualifying nontaxable amount on Schedule 1, line 24c, subject to the income limitation and other requirements.',
       'Do not assume that all athletic prizes qualify for this treatment.',
@@ -845,6 +865,11 @@ export const SCHEDULE_1_LINES: Schedule1LineItem[] = [
       'Ownership and attribution information.',
       'Previously taxed earnings and profits records.',
     ],
+    exampleTitleEn: 'Practical Example — CFC Passive Subpart F Inclusion ($18,000)',
+    exampleEn:
+      'A 60% U.S. individual shareholder of a Controlled Foreign Corporation (Form 5471) has $18,000 pro-rata passive Subpart F income with $0 cash dividend distributed -> Report $18,000 ordinary inclusion on Schedule 1 Line 8n.',
+    exampleBn:
+      'বিদেশি CFC কোম্পানির ৬০% U.S. ব্যক্তি-মালিক (Form 5471) নগদ কোনো ডিভিডেন্ড হাতে না পেলেও তাঁর অংশের $18,000 প্যাসিভ Subpart F আয় Schedule 1 Line 8n-এ করযোগ্য হিসেবে বসবে।',
     preparerReviewEn: [
       'Not every U.S. person owning foreign stock has a section 951 inclusion. Review shareholder status, ownership attribution, CFC status, and the applicable 2026 ownership and allocation rules.',
     ],
@@ -867,6 +892,11 @@ export const SCHEDULE_1_LINES: Schedule1LineItem[] = [
     whatThisMeansBn:
       '২০২৫-পরবর্তী কর বছরের জন্য Section 951A-এর নতুন নাম Net CFC Tested Income (NCTI — আগে GILTI বলা হতো) এবং এর হিসাব থেকে পূর্বের QBAI-ভিত্তিক রিটার্ন বাদ দেওয়া হয়েছে।',
     commonSources: ['Form 5471 and applicable schedules.', 'Form 8992.', 'Foreign corporation financial and tax records.', 'Form 8993, where applicable.'],
+    exampleTitleEn: 'Practical Example — 2026 NCTI Calculation (No QBAI Deduction)',
+    exampleEn:
+      'In 2026, a U.S. shareholder owning 100% of a CFC with $40,000 Net CFC Tested Income (Form 8992) can no longer subtract a 10% QBAI tangible return -> $40,000 flows onto Line 8o (evaluate Form 8993 / §962 election if eligible).',
+    exampleBn:
+      '২০২৬ সালে CFC কোম্পানির $40,000 Net CFC Tested Income (Form 8992) থাকলে পুরনো ১০% QBAI ছাড় বাদ যাওয়ায় পুরো $40,000 Line 8o-তে বসবে (প্রযোজ্য ক্ষেত্রে §962 ইলেকশন যাচাই করুন)।',
     preparerReviewEn: [
       'For individual shareholders, evaluate whether a section 962 election is appropriate. Do not automatically apply corporate section 250 deductions or deemed-paid foreign tax credits to an individual without reviewing eligibility.',
       'Use the applicable 2026 forms and review the foreign corporation’s tax year when applying effective-date rules.',
@@ -907,6 +937,11 @@ export const SCHEDULE_1_LINES: Schedule1LineItem[] = [
       ],
     },
     commonSources: ['Schedule C.', 'Schedule F.', 'Partnership and S-corporation K-1s.', 'Qualifying rental business activities.'],
+    exampleTitleEn: 'Practical Example — Single Filer With $310,000 Schedule C Loss',
+    exampleEn:
+      'Single filer has $400,000 W-2 wages and a $310,000 allowable Schedule C net loss (already past basis/at-risk/passive rules). 2026 §461(l) cap is $256,000 -> Deduct $310,000 on Line 3, then add back $54,000 ($310,000 − $256,000) positively on Line 8p (becomes next year’s NOL).',
+    exampleBn:
+      'একজন Single করদাতার $400,000 W-2 ও $310,000 Schedule C লস থাকলে ২০২৬ সীমা $256,000-এর অতিরিক্ত $54,000 ($310,000 − $256,000) Form 461-এর মাধ্যমে Line 8p-তে পজিটিভ (+) Add-back হবে এবং পরের বছর NOL হবে।',
     preparerReviewEn: [
       'Apply basis, at-risk, and passive activity limitations first. Employee wages are not treated as business income for this calculation.',
     ],
@@ -934,6 +969,11 @@ export const SCHEDULE_1_LINES: Schedule1LineItem[] = [
     ],
     updates2026Bn:
       '২০২৬ যোগ্যতা আপডেট: আগে ২৬ বছর বয়সের আগে অন্ধত্ব বা প্রতিবন্ধিতা শুরুর শর্ত ছিল; ২০২৬ থেকে তা বাড়িয়ে ৪৬ বছর বয়সের আগে (Age of onset) করা হয়েছে।',
+    exampleTitleEn: 'Practical Example — ABLE 1099-QA Partial Nonqualified Use ($6,000 Out)',
+    exampleEn:
+      'Client (disability onset at age 38 — newly eligible in 2026 under <46 rule!) takes $6,000 from ABLE (Form 1099-QA: $1,200 earnings) but spends only $4,500 on qualified disability expenses -> 75% is tax-free; 25% nonqualified × $1,200 earnings = $300 taxable on Line 8q (+ Form 5329 10% tax).',
+    exampleBn:
+      '৩৮ বছর বয়সে প্রতিবন্ধিতা শুরু হওয়া ক্লায়েন্ট (২০২৬-এ <৪৬ নিয়মে যোগ্য) ABLE থেকে $6,000 তুলে (মুনাফা $1,200) কেবল $4,500 (৭৫%) যোগ্য কাজে খরচ করলে বাকি ২৫%-এর আনুপাতিক মুনাফা $300 Line 8q-তে করযোগ্য হবে।',
     preparerReviewEn: ['Review distributions, earnings, qualified disability expenses, rollovers, and any applicable additional tax or exception.'],
     preparerReviewBn: 'উত্তোলিত টাকা, মুনাফা, রোলওভার এবং যোগ্য প্রতিবন্ধী খরচ মিলিয়ে কেবল করযোগ্য অংশ 8q-তে দেবেন।',
     proSeriesTipEn: 'Only the earnings portion attributable to excess ABLE distributions over qualified expenses goes on Line 8q.',
@@ -1048,6 +1088,11 @@ export const SCHEDULE_1_LINES: Schedule1LineItem[] = [
       'These amounts may be reported on Form W-2 or Form 1099.',
     ],
     whatThisMeansBn: 'সংশোধনাগার বা কারাগারে থাকাকালীন কাজের বিনিময়ে পাওয়া মজুরি Line 8u-তে রিপোর্ট করা হয়।',
+    exampleTitleEn: 'Practical Example — Inmate W-2 Excluded From EITC ($1,800)',
+    exampleEn:
+      'Taxpayer received a Form W-2 for $1,800 from work performed inside a state prison -> Enter $0 on Form 1040 Line 1a and report $1,800 on Schedule 1 Line 8u so software properly excludes it from EITC.',
+    exampleBn:
+      'স্টেট কারাগারে কাজের জন্য $1,800-এর W-2 পেলে তা Form 1040 Line 1a-তে না দিয়ে Schedule 1 Line 8u-তে বসাবেন—যেন সফটওয়্যার এটিকে EITC-এর জন্য Earned Income না ধরে।',
     preparerReviewEn: [
       'Report qualifying inmate wages on line 8u rather than Form 1040, line 1a. These wages are not earned income for earned income credit (EIC) purposes.',
     ],
@@ -1150,6 +1195,11 @@ export const SCHEDULE_1_LINES: Schedule1LineItem[] = [
     ],
     whatThisMeansBn:
       'Line 8a (NOL -), 8d (FEIE -), 8s (Medicaid Waiver -) এর ঋণাত্মক চিহ্ন এবং 8b, 8c, 8p (+)-এর ধনাত্মক চিহ্ন ঠিক রেখে যোগ করে Line 9 বের করা হয়।',
+    exampleTitleEn: 'Practical Example — Combining Positive & Negative 8a–8z Lines',
+    exampleEn:
+      'Taxpayer has Line 8b Gambling = +$4,000, Line 8c Debt Canceled = +$2,500, and Line 8d FEIE = −$85,000 (NO Lines 1–7 included here) -> Line 9 = +$4,000 + $2,500 − $85,000 = −$78,500.',
+    exampleBn:
+      'Line 8b জুয়া +$4,000, 8c ঋণ মওকুফ +$2,500 এবং 8d FEIE −$85,000 থাকলে (Line 1–7 বাদে) Line 9 = $4,000 + $2,500 − $85,000 = −$78,500 হবে।',
     preparerReviewEn: [
       'NOL deductions (8a), foreign earned income exclusions (8d), and qualifying Medicaid waiver adjustments (8s) generally reduce this total.',
       'Excess business loss adjustments (8p) generally increase it.',
@@ -1174,6 +1224,11 @@ export const SCHEDULE_1_LINES: Schedule1LineItem[] = [
     ],
     whatThisMeansBn:
       'Schedule 1-এর Line 1 থেকে Line 7 (তবে 2b তারিখ বাদে শুধু 2a) এবং Line 9 যোগ হয়ে Line 10 তৈরি হয়, যা সরাসরি Form 1040-এর Line 8-এ চলে যায় এবং Line 9 Total Income-এ যুক্ত হয়।',
+    exampleTitleEn: 'Practical Example — Rolling Lines 1–7 + Line 9 (Skipping 2b Date)',
+    exampleEn:
+      'Schedule 1 has Line 2a Alimony = $12,000, Line 2b Date = 06/15/2017 (ignored!), Line 3 Sch C = $38,000, Line 7 Unemployment = $3,200, and Line 9 = $1,800 -> Schedule 1 Line 10 = $12,000 + $38,000 + $3,200 + $1,800 = $55,000 → flows to Form 1040 Line 8.',
+    exampleBn:
+      'Line 2a অ্যালিমনি $12,000, Line 2b তারিখ 06/15/2017 (যোগ হবে না!), Line 3 Sch C $38,000, Line 7 বেকার ভাতা $3,200 ও Line 9 $1,800 হলে Line 10 = $55,000 যা Form 1040 Line 8-এ যাবে।',
     preparerReviewEn: [
       'Verify Line 2b date is excluded from math and confirm Schedule 1 Line 10 matches Form 1040 Line 8.',
     ],

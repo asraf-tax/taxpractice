@@ -117,11 +117,11 @@ export const ALL_14_SCHEDULES: ScheduleDeepItem[] = [
       'Schedule 1 Form 1040-এর দুটি গুরুত্বপূর্ণ প্রবেশদ্বার: Part I-এ W-2/সুদ/ডিভিডেন্ডের বাইরের অতিরিক্ত আয় জমা হয়ে Line 8-এ যায়, আর Part II-এ Above-the-line ছাড় বাদ দিয়ে AGI (Line 10 → 11a) বের করা হয়।',
     whenRequiredEn: [
       'Taxpayer has business income (Schedule C), rental/K-1 income (Schedule E), farm income (Schedule F), unemployment (1099-G), gambling (W-2G), or taxable 1099-K/canceled debt.',
-      'Taxpayer qualifies for above-the-line deductions such as Educator Expenses (Line 11), HSA (Line 13), half of SE tax (Line 15), SE Health Insurance (Line 17), Traditional IRA (Line 20), or Student Loan Interest (Line 21).',
+      'Taxpayer qualifies for above-the-line deductions such as Pre-K–12 Educator Expenses (Line 11), HSA (Line 13), half of SE tax (Line 15), SE Health Insurance (Line 17), Traditional IRA (Line 20), or Student Loan Interest (Line 21).',
     ],
     whenRequiredBn: [
       'Schedule C, E, F, বেকার ভাতা (1099-G), জুয়া (W-2G) বা অন্যান্য অতিরিক্ত আয় থাকলে Part I লাগে।',
-      'K–12 শিক্ষক খরচ, HSA, SE ট্যাক্সের অর্ধেক, SE স্বাস্থ্য বিমা, Traditional IRA বা স্টুডেন্ট লোন সুদ বাদ দিতে Part II লাগে।',
+      'Pre-K–12 শিক্ষক খরচ (Line 11), HSA, SE ট্যাক্সের অর্ধেক, SE স্বাস্থ্য বিমা, Traditional IRA বা স্টুডেন্ট লোন সুদ বাদ দিতে Part II লাগে।',
     ],
     keyPartsAndLines: [
       {
@@ -139,7 +139,7 @@ export const ALL_14_SCHEDULES: ScheduleDeepItem[] = [
       {
         partOrLine: 'Part II · Lines 11–25 → Line 26',
         titleEn: 'Adjustments to Income (Above-the-Line)',
-        roleEn: 'Subtracts Educator ($300), HSA (8889), 50% SE tax (from Schedule SE), SEP/SIMPLE/IRA, SE Health, CD Penalty, Pre-2019 Alimony paid, and Student Loan Interest (up to $2,500) BEFORE AGI.',
+        roleEn: 'Subtracts Educator ($350; $700 MFJ, Pre-K–12 + Coaches; excess → Sch A), HSA (8889), 50% SE tax (from Schedule SE), SEP/SIMPLE/IRA, SE Health, CD Penalty, Pre-2019 Alimony paid, and Student Loan Interest (up to $2,500) BEFORE AGI.',
         roleBn: 'Standard বা Itemized ডিডাকশন নেওয়া হোক বা না হোক, এই ছাড়গুলো সরাসরি Gross Income কমিয়ে AGI নিচে নামায়।',
       },
     ],
@@ -519,10 +519,10 @@ export const ALL_14_SCHEDULES: ScheduleDeepItem[] = [
         roleBn: 'অনুমোদিত চ্যারিটিতে নগদ বা পণ্য দান ($250+ রসিদ বাধ্যতামূলক; পণ্য >$500 হলে Form 8283 লাগে)।',
       },
       {
-        partOrLine: 'Line 16 · Other Itemized (2026 Gambling 90% Rule)',
-        titleEn: 'Gambling Losses (Capped at 90% in 2026)',
-        roleEn: 'Casual gamblers who itemize can deduct verified gambling losses limited to the lesser of 90% of losses OR total gambling winnings reported on Schedule 1 Line 8b.',
-        roleBn: '২০২৬ নিয়মে শৌখিন জুয়াড়িরা প্রমাণিত লসের সর্বোচ্চ ৯০% অথবা জেতা আয় (Schedule 1 Line 8b)—যেটি কম—তা এখানে বাদ দিতে পারেন।',
+        partOrLine: 'Line 16 · Other Itemized (2026 Gambling 90% & Educator Excess)',
+        titleEn: 'Gambling Losses (90% Limit) & Excess Educator Expenses (>$350)',
+        roleEn: 'Casual gamblers deduct verified gambling losses limited to the lesser of 90% of losses OR total winnings (Sch 1 L8b). Also in 2026 (OBBBA), Pre-K–12 educators & coaches deduct unreimbursed supplies EXCEEDING the $350 Schedule 1 Line 11 cap here without a dollar cap.',
+        roleBn: '২০২৬ নিয়মে জুয়াড়িরা লসের সর্বোচ্চ ৯০% অথবা জেতা আয়—যেটি কম—তা বাদ দেন; পাশাপাশি Pre-K–12 শিক্ষক/কোচদের $350-এর অতিরিক্ত নিজ পকেটের খরচ কোনো সীমা ছাড়াই এখানে বসে।',
       },
     ],
     flowsFrom: [
@@ -1784,7 +1784,7 @@ export const SCHEDULE_INTERCONNECTION_MATRIX: ScheduleChainRow[] = [
     outputsToEn: 'Form 1040 Line 12e (Alternative to Standard Deduction)',
     effectEn: 'Lowers Taxable Income when higher than Standard Deduction',
     effectBn: 'Standard Deduction-এর চেয়ে বেশি হলে Taxable Income কমায়',
-    key2026RuleEn: '2026 SALT $40k ($20k MFS) cap; Gambling loss 90% cap; MFS Itemize lock',
+    key2026RuleEn: '2026 SALT $40k ($20k MFS) cap; Gambling 90% cap; Excess Educator >$350; MFS Itemize lock',
   },
   {
     schedule: 'Schedule SE',
@@ -1824,7 +1824,7 @@ export const SCHEDULE_INTERCONNECTION_MATRIX: ScheduleChainRow[] = [
     outputsToEn: '1040 Line 8 (Part I Total) & 1040 Line 10 (Part II Total)',
     effectEn: 'Adds extra income (L8) and subtracts above-the-line adjustments (L10 → AGI)',
     effectBn: 'অতিরিক্ত আয় (L8) যোগ করে ও Above-the-line ছাড় (L10) বাদ দিয়ে AGI বের করে',
-    key2026RuleEn: 'Before Line 1 handles non-taxable 1099-K; Line 26 fixes AGI before Std Ded',
+    key2026RuleEn: 'Before Line 1 backs out non-taxable 1099-K; Line 11 Educator $350 (Pre-K–12); Line 26 sets AGI',
   },
   {
     schedule: 'Schedule 2',
