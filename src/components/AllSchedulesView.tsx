@@ -27,7 +27,8 @@ interface AllSchedulesViewProps {
   showBengali: boolean;
 }
 
-type SchedulesSubView = 'explorer' | 'form-1099s' | 'connections' | 'router';
+type MainSection = 'schedules' | 'form-1099s';
+type SchedulesSubView = 'explorer' | 'connections' | 'router';
 type GroupFilter = 'all' | ScheduleGroupId;
 
 const LOGICAL_SCHEDULE_ORDER = [
@@ -55,6 +56,7 @@ const ROUTER_CATEGORIES = [
 ] as const;
 
 export default function AllSchedulesView({ showBengali }: AllSchedulesViewProps) {
+  const [mainSection, setMainSection] = useState<MainSection>('schedules');
   const [subView, setSubView] = useState<SchedulesSubView>('explorer');
   const [groupFilter, setGroupFilter] = useState<GroupFilter>('all');
   const [selectedId, setSelectedId] = useState<string>('sch-1');
@@ -116,6 +118,7 @@ export default function AllSchedulesView({ showBengali }: AllSchedulesViewProps)
 
   const jumpToSchedule = (id: string) => {
     if (!scheduleById.has(id)) return;
+    setMainSection('schedules');
     setGroupFilter('all');
     setSearchQuery('');
     setSelectedId(id);
@@ -218,61 +221,124 @@ export default function AllSchedulesView({ showBengali }: AllSchedulesViewProps)
           </div>
         </div>
 
-        {/* Sub-view switcher */}
-        <div className="mt-5 flex flex-wrap gap-2 border-t border-slate-100 pt-4">
+        {/* Primary Pillar Switcher: 14 IRS Schedules vs Information Returns (1099s) */}
+        <div className="mt-5 grid grid-cols-1 gap-3 border-t border-slate-100 pt-4 sm:grid-cols-2">
           <button
             type="button"
-            onClick={() => setSubView('explorer')}
-            className={`inline-flex min-h-[40px] items-center gap-2 rounded-lg border px-4 py-2 text-sm font-semibold transition-colors ${
-              subView === 'explorer'
-                ? 'border-sky-600 bg-sky-600 text-white'
-                : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+            onClick={() => setMainSection('schedules')}
+            className={`flex items-center justify-between rounded-xl border p-4 text-left transition-colors ${
+              mainSection === 'schedules'
+                ? 'border-sky-600 bg-sky-50/90 ring-1 ring-sky-600'
+                : 'border-slate-200 bg-white hover:bg-slate-50'
             }`}
           >
-            <BookOpen className="h-4 w-4" />
-            14 Schedules Deep Explorer
+            <div>
+              <div className="flex items-center gap-2">
+                <Layers
+                  className={`h-4 w-4 ${
+                    mainSection === 'schedules' ? 'text-sky-700' : 'text-slate-500'
+                  }`}
+                />
+                <span className="font-display text-sm font-bold text-slate-900">
+                  Pillar 1 · 14 IRS Schedules (Form 1040)
+                </span>
+              </div>
+              <p className="mt-1 text-xs text-slate-600">
+                Includes: 14 Schedules Explorer · Schedules Flow Matrix · Interactive Schedule Router
+              </p>
+            </div>
+            <span
+              className={`shrink-0 rounded-md px-2.5 py-1 text-xs font-bold ${
+                mainSection === 'schedules'
+                  ? 'bg-sky-600 text-white'
+                  : 'bg-slate-100 text-slate-700'
+              }`}
+            >
+              14 Schedules
+            </span>
           </button>
+
           <button
             type="button"
-            onClick={() => setSubView('form-1099s')}
-            className={`inline-flex min-h-[40px] items-center gap-2 rounded-lg border px-4 py-2 text-sm font-semibold transition-colors ${
-              subView === 'form-1099s'
-                ? 'border-sky-600 bg-sky-600 text-white'
-                : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+            onClick={() => setMainSection('form-1099s')}
+            className={`flex items-center justify-between rounded-xl border p-4 text-left transition-colors ${
+              mainSection === 'form-1099s'
+                ? 'border-indigo-600 bg-indigo-50/90 ring-1 ring-indigo-600'
+                : 'border-slate-200 bg-white hover:bg-slate-50'
             }`}
           >
-            <FileSpreadsheet className="h-4 w-4" />
-            All Form 1099s (22 + SSA/RRB)
-          </button>
-          <button
-            type="button"
-            onClick={() => setSubView('connections')}
-            className={`inline-flex min-h-[40px] items-center gap-2 rounded-lg border px-4 py-2 text-sm font-semibold transition-colors ${
-              subView === 'connections'
-                ? 'border-sky-600 bg-sky-600 text-white'
-                : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
-            }`}
-          >
-            <GitBranch className="h-4 w-4" />
-            Interconnection &amp; Flow Matrix
-          </button>
-          <button
-            type="button"
-            onClick={() => setSubView('router')}
-            className={`inline-flex min-h-[40px] items-center gap-2 rounded-lg border px-4 py-2 text-sm font-semibold transition-colors ${
-              subView === 'router'
-                ? 'border-sky-600 bg-sky-600 text-white'
-                : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
-            }`}
-          >
-            <Calculator className="h-4 w-4" />
-            Interactive Schedule Router
+            <div>
+              <div className="flex items-center gap-2">
+                <FileSpreadsheet
+                  className={`h-4 w-4 ${
+                    mainSection === 'form-1099s' ? 'text-indigo-700' : 'text-slate-500'
+                  }`}
+                />
+                <span className="font-display text-sm font-bold text-slate-900">
+                  Pillar 2 · Information Returns (All Form 1099s)
+                </span>
+              </div>
+              <p className="mt-1 text-xs text-slate-600">
+                Includes: 24 Forms Box Explorer · 1099 Flow Matrix · Interactive 1099 Router
+              </p>
+            </div>
+            <span
+              className={`shrink-0 rounded-md px-2.5 py-1 text-xs font-bold ${
+                mainSection === 'form-1099s'
+                  ? 'bg-indigo-700 text-white'
+                  : 'bg-slate-100 text-slate-700'
+              }`}
+            >
+              22 + SSA/RRB
+            </span>
           </button>
         </div>
+
+        {/* Dedicated Sub-View Bar ONLY for 14 IRS Schedules */}
+        {mainSection === 'schedules' && (
+          <div className="mt-4 flex flex-wrap gap-2 border-t border-slate-100 pt-4">
+            <button
+              type="button"
+              onClick={() => setSubView('explorer')}
+              className={`inline-flex min-h-[40px] items-center gap-2 rounded-lg border px-4 py-2 text-xs font-semibold transition-colors sm:text-sm ${
+                subView === 'explorer'
+                  ? 'border-sky-600 bg-sky-600 text-white'
+                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+              }`}
+            >
+              <BookOpen className="h-4 w-4" />
+              14 Schedules Deep Explorer
+            </button>
+            <button
+              type="button"
+              onClick={() => setSubView('connections')}
+              className={`inline-flex min-h-[40px] items-center gap-2 rounded-lg border px-4 py-2 text-xs font-semibold transition-colors sm:text-sm ${
+                subView === 'connections'
+                  ? 'border-sky-600 bg-sky-600 text-white'
+                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+              }`}
+            >
+              <GitBranch className="h-4 w-4" />
+              Schedules Interconnection &amp; Flow Matrix
+            </button>
+            <button
+              type="button"
+              onClick={() => setSubView('router')}
+              className={`inline-flex min-h-[40px] items-center gap-2 rounded-lg border px-4 py-2 text-xs font-semibold transition-colors sm:text-sm ${
+                subView === 'router'
+                  ? 'border-sky-600 bg-sky-600 text-white'
+                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+              }`}
+            >
+              <Calculator className="h-4 w-4" />
+              Interactive Schedule Router
+            </button>
+          </div>
+        )}
       </section>
 
-      {/* SUB-VIEW 1: DEEP EXPLORER */}
-      {subView === 'explorer' && (
+      {/* PILLAR 1 SUB-VIEW 1: 14 SCHEDULES DEEP EXPLORER */}
+      {mainSection === 'schedules' && subView === 'explorer' && (
         <div className="space-y-5">
           {/* Group Filter + Search Bar */}
           <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
@@ -737,8 +803,8 @@ export default function AllSchedulesView({ showBengali }: AllSchedulesViewProps)
         </div>
       )}
 
-      {/* SUB-VIEW 2: INTERCONNECTION & FLOW MATRIX */}
-      {subView === 'connections' && (
+      {/* PILLAR 1 SUB-VIEW 2: SCHEDULES INTERCONNECTION & FLOW MATRIX */}
+      {mainSection === 'schedules' && subView === 'connections' && (
         <div className="space-y-6">
           {/* 4-Layer Architecture Diagram */}
           <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
@@ -934,8 +1000,8 @@ export default function AllSchedulesView({ showBengali }: AllSchedulesViewProps)
         </div>
       )}
 
-      {/* SUB-VIEW 3: INTERACTIVE SCHEDULE ROUTER SIMULATOR */}
-      {subView === 'router' && (
+      {/* PILLAR 1 SUB-VIEW 3: INTERACTIVE SCHEDULE ROUTER SIMULATOR */}
+      {mainSection === 'schedules' && subView === 'router' && (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Left: Trigger Checkboxes + Quick Presets */}
           <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-xs lg:col-span-7">
@@ -1126,8 +1192,8 @@ export default function AllSchedulesView({ showBengali }: AllSchedulesViewProps)
           </aside>
         </div>
       )}
-      {/* SUB-VIEW 2B: ALL FORM 1099s MASTER GUIDE */}
-      {subView === 'form-1099s' && (
+      {/* PILLAR 2: ALL FORM 1099s (DEDICATED EXPLORER + FLOW MATRIX + 1099 ROUTER) */}
+      {mainSection === 'form-1099s' && (
         <Form1099ExplorerView
           showBengali={showBengali}
           onJumpToSchedule={jumpToSchedule}

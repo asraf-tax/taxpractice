@@ -2254,3 +2254,476 @@ export const ALL_FORM_1099S: Form1099Item[] = [
     ],
   },
 ];
+
+export interface Form1099MatrixRow {
+  formId: string;
+  code: string;
+  layer:
+    | 'Business & Gig'
+    | 'Investments & Property'
+    | 'Gov, Debt & Distress'
+    | 'Retirement & Benefits'
+    | 'Health, 529 & Insurance';
+  payerOrIssuerEn: string;
+  intermediateBridgeEn: string;
+  targetScheduleIds: string[];
+  final1040LinesEn: string;
+  keyRuleEn: string;
+  keyRuleBn: string;
+}
+
+export const FORM_1099_INTERCONNECTION_MATRIX: Form1099MatrixRow[] = [
+  {
+    formId: 'f1099-nec',
+    code: 'Form 1099-NEC',
+    layer: 'Business & Gig',
+    payerOrIssuerEn: 'Clients / Gig Apps ($2,000+ in 2026)',
+    intermediateBridgeEn: 'Schedule C + Schedule SE + Form 8995 (QBI)',
+    targetScheduleIds: ['sch-c', 'sch-se', 'sch-1', 'sch-2'],
+    final1040LinesEn: 'L8 (Income), L10 (50% SE), L13 (QBI), L23 (SE Tax), L25b (Box 4)',
+    keyRuleEn: 'Gross enters Sch C L1; net >=$400 triggers 15.3% SE tax split to Sch 2 & Sch 1 L15',
+    keyRuleBn: 'গ্রস বসে Sch C-তে; নিট >=$400 হলে ১৫.৩% SE ট্যাক্স ভাগ হয়ে Sch 2 ও Sch 1 L15-এ যায়',
+  },
+  {
+    formId: 'f1099-k',
+    code: 'Form 1099-K',
+    layer: 'Business & Gig',
+    payerOrIssuerEn: 'TPSO Apps (>$20k & >200 txns) / Card Processors',
+    intermediateBridgeEn: 'Sch C L1 (Biz) | Sch 1 Before L1 (Loss) | Form 8949 (Personal Gain)',
+    targetScheduleIds: ['sch-c', 'sch-1', 'sch-d'],
+    final1040LinesEn: 'L8 (via Sch C) or L7a (Personal Profit) or $0 Offset',
+    keyRuleEn: 'Split business sales vs. personal reimbursements/used items sold at a loss',
+    keyRuleBn: 'ব্যবসায়িক বিক্রি Sch C-তে, ব্যক্তিগত লস Before Line 1-এ ও ব্যক্তিগত লাভ Form 8949-এ যায়',
+  },
+  {
+    formId: 'f1099-misc',
+    code: 'Form 1099-MISC',
+    layer: 'Business & Gig',
+    payerOrIssuerEn: 'Landlords, Publishers, Sweepstakes ($2k+ / $10+ Royalties)',
+    intermediateBridgeEn: 'Schedule E Part I (Box 1/2) or Schedule 1 Line 8i/8z (Box 3)',
+    targetScheduleIds: ['sch-e', 'sch-1', 'sch-c'],
+    final1040LinesEn: 'L8 (via Sch E L41 or Sch 1 L8i/8z)',
+    keyRuleEn: 'Passive rent/royalty uses Sch E; non-business prizes (Box 3) skip SE tax',
+    keyRuleBn: 'ভাড়া ও রয়্যালটি Sch E-তে, আর অ-ব্যবসায়িক পুরস্কার Sch 1 L8i-তে (SE ট্যাক্স ছাড়া) যায়',
+  },
+  {
+    formId: 'f1099-patr',
+    code: 'Form 1099-PATR',
+    layer: 'Business & Gig',
+    payerOrIssuerEn: 'Agricultural / Supply Cooperatives ($10+)',
+    intermediateBridgeEn: 'Schedule F Lines 3a–3b (+ Schedule SE)',
+    targetScheduleIds: ['sch-f', 'sch-1', 'sch-se'],
+    final1040LinesEn: 'L8 (via Sch F → Sch 1 L6) & L23 (SE Tax)',
+    keyRuleEn: 'Personal living rebates ($1385(b)) excluded; farm rebates taxed on Sch F',
+    keyRuleBn: 'ব্যক্তিগত কেনাকাটার রিবেট করমুক্ত; খামারের লভ্যাংশ Sch F হয়ে Sch 1 L6-এ যায়',
+  },
+  {
+    formId: 'f1099-int',
+    code: 'Form 1099-INT',
+    layer: 'Investments & Property',
+    payerOrIssuerEn: 'Banks, Credit Unions, Treasury ($10+)',
+    intermediateBridgeEn: 'Schedule B Part I (if >$1,500) + Sch 1 L18 (Box 2 Penalty)',
+    targetScheduleIds: ['sch-b', 'sch-1'],
+    final1040LinesEn: 'L2a (Muni Exempt), L2b (Taxable), L10 (Box 2 Penalty Adj.)',
+    keyRuleEn: 'Never net Box 2 out of Box 1; report Box 2 separately on Sch 1 Line 18',
+    keyRuleBn: 'Box 1 ও Box 2 আলাদাভাবে দেখাতে হয়—পেনাল্টি বসে Sch 1 Line 18-এ',
+  },
+  {
+    formId: 'f1099-div',
+    code: 'Form 1099-DIV',
+    layer: 'Investments & Property',
+    payerOrIssuerEn: 'Brokerages, Mutual Funds, ETFs ($10+)',
+    intermediateBridgeEn: 'Schedule B Part II (>$1,500) · Sch D L13 (Box 2a) · Form 1116 / Sch 3 (Box 7)',
+    targetScheduleIds: ['sch-b', 'sch-d', 'sch-3'],
+    final1040LinesEn: 'L3a (Qualified), L3b (Ordinary), L7a (Cap Gain Dist), L20 (FTC)',
+    keyRuleEn: 'Box 1b is a subset INSIDE Box 1a (never add together!); Box 7 <=$300/$600 skips 1116',
+    keyRuleBn: 'Box 1b সবসময় Box 1a-এর ভেতরেই থাকে (যোগ করবেন না); Box 7 যায় Sch 3 L1-এ',
+  },
+  {
+    formId: 'f1099-oid',
+    code: 'Form 1099-OID',
+    layer: 'Investments & Property',
+    payerOrIssuerEn: 'Zero-Coupon & Discount Bond Issuers ($10+)',
+    intermediateBridgeEn: 'Schedule B Part I (Interest) & Bond Basis Tracking',
+    targetScheduleIds: ['sch-b', 'sch-1'],
+    final1040LinesEn: 'L2b (Taxable Interest)',
+    keyRuleEn: 'Taxed yearly as phantom interest, increasing bond cost basis dollar-for-dollar',
+    keyRuleBn: 'প্রতি বছর সুদ হিসেবে ট্যাক্স হয় এবং সমপরিমাণ কস্ট বেসিস বাড়ে',
+  },
+  {
+    formId: 'f1099-b',
+    code: 'Form 1099-B',
+    layer: 'Investments & Property',
+    payerOrIssuerEn: 'Stock Brokers & Barter Exchanges (Any Sale)',
+    intermediateBridgeEn: 'Form 8949 (Wash Sale Code W / Basis Fixes) → Schedule D',
+    targetScheduleIds: ['sch-d', 'sch-2'],
+    final1040LinesEn: 'L7a (Net Gain or max -$3,000/-$1,500 MFS Loss) & NIIT L17',
+    keyRuleEn: '61-day Wash Sale disallows loss (Box 1g) and shifts it into replacement basis',
+    keyRuleBn: 'Form 8949 হয়ে Schedule D-তে যায়; ৬১-দিনের Wash Sale লস স্থগিত থাকে',
+  },
+  {
+    formId: 'f1099-da',
+    code: 'Form 1099-DA',
+    layer: 'Investments & Property',
+    payerOrIssuerEn: '2026 Crypto & Digital Asset Brokers (Sales/Swaps)',
+    intermediateBridgeEn: 'Form 8949 → Schedule D (Check 1040 Page 1 Digital Assets "Yes")',
+    targetScheduleIds: ['sch-d', 'sch-1'],
+    final1040LinesEn: 'L7a (Sales/Swaps) vs. L8 via Sch 1 L8v (Staking/Airdrop Rewards)',
+    keyRuleEn: '2026 adds covered basis; noncovered coins need wallet basis; never put sales on 8v',
+    keyRuleBn: 'বিক্রি ও সোয়্যাপ যাবে Form 8949/Sch D-তে; কেবল Staking/Airdrop যাবে Sch 1 L8v-তে',
+  },
+  {
+    formId: 'f1099-s',
+    code: 'Form 1099-S',
+    layer: 'Investments & Property',
+    payerOrIssuerEn: 'Real Estate Title / Closing Companies',
+    intermediateBridgeEn: 'Form 8949 (Code H for §121) or Form 4797 (if Rental)',
+    targetScheduleIds: ['sch-d', 'sch-e', 'sch-a'],
+    final1040LinesEn: 'L7a (or L8 via 4797 Recapture)',
+    keyRuleEn: 'If 1099-S issued, report even $0-tax §121 home sales on 8949 with Code H',
+    keyRuleBn: 'মূল বাড়িতে ট্যাক্স $0 হলেও 1099-S থাকলে Form 8949-এ Code H দিয়ে দেখাতেই হবে',
+  },
+  {
+    formId: 'f1099-cap',
+    code: 'Form 1099-CAP',
+    layer: 'Investments & Property',
+    payerOrIssuerEn: 'Acquiring Corporations (>$1,000 Control/Merger Payout)',
+    intermediateBridgeEn: 'Form 8949 → Schedule D (unless already on 1099-B)',
+    targetScheduleIds: ['sch-d'],
+    final1040LinesEn: 'L7a (Recognized Gain)',
+    keyRuleEn: 'Check Box 4 before claiming losses on reorganization exchanges; avoid 1099-B duplication',
+    keyRuleBn: 'অধিগ্রহণ/মার্জারের লাভ Form 8949 হয়ে Schedule D-তে যায় (1099-B থাকলে ডাবল করবেন না)',
+  },
+  {
+    formId: 'f1099-g',
+    code: 'Form 1099-G',
+    layer: 'Gov, Debt & Distress',
+    payerOrIssuerEn: 'State Agencies / USDA',
+    intermediateBridgeEn: 'Sch 1 L7 (Unemp) · Sch 1 L1 (State Refund Tax Benefit) · Sch F (Ag)',
+    targetScheduleIds: ['sch-1', 'sch-f', 'sch-a'],
+    final1040LinesEn: 'L8 (via Sch 1) & L25b (Box 4 Fed Withheld)',
+    keyRuleEn: 'Prior-year Standard Deduction = $0 taxable Box 2 State Refund (IRC §111)',
+    keyRuleBn: 'গত বছর Standard Deduction নিলে Box 2 স্টেট রিফান্ড $0 করযোগ্য (Tax Benefit Rule)',
+  },
+  {
+    formId: 'f1099-c',
+    code: 'Form 1099-C',
+    layer: 'Gov, Debt & Distress',
+    payerOrIssuerEn: 'Lenders / Credit Card Issuers ($600+ Canceled Debt)',
+    intermediateBridgeEn: 'Form 982 (Bankruptcy / Insolvency Test) → Schedule 1 Line 8c',
+    targetScheduleIds: ['sch-1', 'sch-d'],
+    final1040LinesEn: 'L8 (Taxable Non-Excluded Canceled Debt)',
+    keyRuleEn: 'Always run IRC §108 Insolvency check before letting Box 2 tax on Sch 1 Line 8c',
+    keyRuleBn: 'Sch 1 Line 8c-তে বসানোর আগে অবশ্যই Form 982 Insolvency/Bankruptcy যাচাই করুন',
+  },
+  {
+    formId: 'f1099-a',
+    code: 'Form 1099-A',
+    layer: 'Gov, Debt & Distress',
+    payerOrIssuerEn: 'Mortgage Lenders (Foreclosure / Abandonment)',
+    intermediateBridgeEn: 'Form 8949 / Form 4797 (Deemed Sale) + 1099-C if Recourse',
+    targetScheduleIds: ['sch-d', 'sch-e', 'sch-1'],
+    final1040LinesEn: 'L7a (Personal Gain) or L8 via Form 4797 (Rental/Business)',
+    keyRuleEn: 'Box 5 Recourse uses FMV (Box 4) + COD; Nonrecourse uses full Debt (Box 2)',
+    keyRuleBn: 'IRS একে সম্পত্তি বিক্রি ধরে: Nonrecourse-এ পুরো Box 2 এবং Recourse-এ Box 4 FMV বসে',
+  },
+  {
+    formId: 'f1099-r',
+    code: 'Form 1099-R',
+    layer: 'Retirement & Benefits',
+    payerOrIssuerEn: 'IRA Custodians, 401(k) Plans, Pensions ($10+)',
+    intermediateBridgeEn: 'Form 8606 (Roth/Nondeductible Basis) & Form 5329 (Code 1 Penalty)',
+    targetScheduleIds: ['sch-2', 'sch-1'],
+    final1040LinesEn: 'L4a/4b (IRA), L5a/5b (401k/Pension), L23 (Sch 2 10% Penalty), L25b',
+    keyRuleEn: 'Code G = $0 taxable Rollover; Code Q = Qualified Roth; Code 1 = 10% Form 5329 check',
+    keyRuleBn: 'Code G রোলওভার করমুক্ত; Code 1 আর্লি উত্তোলনে Form 5329 → Schedule 2 Line 8 পেনাল্টি',
+  },
+  {
+    formId: 'f-ssa1099',
+    code: 'Form SSA-1099',
+    layer: 'Retirement & Benefits',
+    payerOrIssuerEn: 'Social Security Administration (Retirement/SSDI/Survivor)',
+    intermediateBridgeEn: 'Social Security Benefits Worksheet (Provisional Income Test)',
+    targetScheduleIds: ['sch-1', 'sch-a'],
+    final1040LinesEn: 'L6a (Box 5 Gross), L6b (0%–85% Taxable), L25b (Box 6), Sch A (Medicare)',
+    keyRuleEn: 'Line 2a muni interest increases Provisional Income; MFS living together = 85% from $0',
+    keyRuleBn: 'MFS-এ একসাথে থাকলে $0 থেকেই ৮৫% ট্যাক্সেবল; Medicare প্রিমিয়াম Sch A-তে বাদ দেওয়া যায়',
+  },
+  {
+    formId: 'f-rrb1099',
+    code: 'Form RRB-1099 / 1099-R',
+    layer: 'Retirement & Benefits',
+    payerOrIssuerEn: 'U.S. Railroad Retirement Board',
+    intermediateBridgeEn: 'SS Worksheet (Blue Tier 1) · Simplified Method (Green Tier 2)',
+    targetScheduleIds: ['sch-a'],
+    final1040LinesEn: 'L6a/6b (Blue Tier 1) & L5a/5b (Green Tier 2 Pension)',
+    keyRuleEn: 'Keep Blue (Line 6) and Green (Line 5) strictly on separate Form 1040 lines',
+    keyRuleBn: 'নীল RRB-1099 যাবে Line 6-এ আর সবুজ RRB-1099-R যাবে পেনশন হিসেবে Line 5-এ',
+  },
+  {
+    formId: 'f1099-sa',
+    code: 'Form 1099-SA',
+    layer: 'Health, 529 & Insurance',
+    payerOrIssuerEn: 'HSA / Archer MSA Custodians ($1+ Withdrawal)',
+    intermediateBridgeEn: 'Form 8889 / Form 8853 → Sch 1 L8f & Sch 2 L17c',
+    targetScheduleIds: ['sch-1', 'sch-2'],
+    final1040LinesEn: 'L8 (Nonqualified Excess) & L23 (20% Penalty Under 65)',
+    keyRuleEn: 'MUST file Form 8889 even if 100% medical—omission triggers IRS tax + 20% bill',
+    keyRuleBn: 'পুরো টাকা চিকিৎসায় খরচ হলেও Form 8889 না দিলে IRS ২০% পেনাল্টিসহ নোটিশ দেয়',
+  },
+  {
+    formId: 'f1099-qa',
+    code: 'Form 1099-QA',
+    layer: 'Health, 529 & Insurance',
+    payerOrIssuerEn: '529A ABLE Disability Account Administrators',
+    intermediateBridgeEn: 'Pro-Rata Nonqualified Earnings Calc → Form 5329 (10%)',
+    targetScheduleIds: ['sch-1', 'sch-2'],
+    final1040LinesEn: 'L8 (via Sch 1 Line 8q) & L23 (Sch 2 10% Penalty)',
+    keyRuleEn: '2026 onset expanded to <Age 46; only earnings portion of nonqualified use is taxed',
+    keyRuleBn: '২০২৬-এ বয়সসীমা ৪৬ বছর; কেবল অযোগ্য খরচের আনুপাতিক মুনাফা Schedule 1 Line 8q-তে বসে',
+  },
+  {
+    formId: 'f1099-q',
+    code: 'Form 1099-Q',
+    layer: 'Health, 529 & Insurance',
+    payerOrIssuerEn: '529 College Savings Plans & Coverdell ESAs',
+    intermediateBridgeEn: 'AQEE Coordination w/ Form 8863 (AOTC) · Form 5329 if Excess',
+    targetScheduleIds: ['sch-1', 'sch-2', 'sch-3'],
+    final1040LinesEn: '$0 if <=AQEE | Excess Earnings → L8 (Sch 1 L8z) & L23',
+    keyRuleEn: 'Room & board qualifies for 529 (even though not AOTC); carve out $4k AOTC tuition first',
+    keyRuleBn: 'টিউশন ও হোস্টেল সমান বা বেশি হলে ট্যাক্স $0; AOTC-র $4,000 আলাদা রেখে হিসাব করতে হয়',
+  },
+  {
+    formId: 'f1099-ltc',
+    code: 'Form 1099-LTC',
+    layer: 'Health, 529 & Insurance',
+    payerOrIssuerEn: 'Long-Term Care Insurers',
+    intermediateBridgeEn: 'Form 8853 Section C (Required for Per-Diem Box 3)',
+    targetScheduleIds: ['sch-1'],
+    final1040LinesEn: 'L8 (via Sch 1 L8e/8z ONLY if exceeding daily cap & actual care)',
+    keyRuleEn: 'File Form 8853 Section C on per-diem policies even when taxable amount is $0',
+    keyRuleBn: 'Per-diem পলিসিতে ট্যাক্স $0 হলেও রিটার্নে Form 8853 Section C যুক্ত করতেই হবে',
+  },
+  {
+    formId: 'f1099-ls',
+    code: 'Form 1099-LS',
+    layer: 'Health, 529 & Insurance',
+    payerOrIssuerEn: 'Life Settlement Policy Buyers',
+    intermediateBridgeEn: 'Matched with 1099-SB → Sch 1 L8z (CSV Gain) + Form 8949/Sch D (LTCG)',
+    targetScheduleIds: ['sch-d', 'sch-1'],
+    final1040LinesEn: 'L8 (Inside Buildup Ordinary) & L7a (LTCG Excess Above CSV)',
+    keyRuleEn: 'Subtract 1099-SB Box 1 basis; split gain between ordinary income and LTCG',
+    keyRuleBn: '1099-SB Basis বাদ দিয়ে CSV পর্যন্ত সাধারণ আয় (Sch 1) ও বাকিটা LTCG (Sch D)',
+  },
+  {
+    formId: 'f1099-sb',
+    code: 'Form 1099-SB',
+    layer: 'Health, 529 & Insurance',
+    payerOrIssuerEn: 'Insurance Carrier (Upon Reportable Policy Sale)',
+    intermediateBridgeEn: 'Cost Basis & CSV Input for Form 1099-LS Sale',
+    targetScheduleIds: ['sch-d', 'sch-1'],
+    final1040LinesEn: 'Reduces 1099-LS Gain on Form 8949 / Schedule D & Sch 1 L8z',
+    keyRuleEn: 'Never report as income—Box 1 is seller’s nontaxable premium basis',
+    keyRuleBn: 'এটি আয়ের ফর্ম নয়—Box 1 হলো প্রিমিয়াম Basis যা 1099-LS-এর করযোগ্য লাভ কমায়',
+  },
+  {
+    formId: 'f1099-h',
+    code: 'Form 1099-H',
+    layer: 'Health, 529 & Insurance',
+    payerOrIssuerEn: 'Legacy HCTC Advance Program (Expired Post-2021)',
+    intermediateBridgeEn: 'Historical Form 8885 (Do not confuse with 1095-A / Form 8962)',
+    targetScheduleIds: ['sch-3'],
+    final1040LinesEn: 'Legacy Sch 3 (2026 Marketplace uses 1095-A → Sch 3 L9 / Sch 2 L1a)',
+    keyRuleEn: 'Expired IRC §35 program; active 2026 Marketplace health uses Form 1095-A + Form 8962',
+    keyRuleBn: '২০২১-এর পর মেয়াদ শেষ; বর্তমান ২০২৬ হেলথ মার্কেটপ্লেসে Form 1095-A ও Form 8962 চলে',
+  },
+];
+
+export interface Form1099RouterTrigger {
+  id: string;
+  labelEn: string;
+  labelBn: string;
+  category:
+    | 'Business, Gig & Apps'
+    | 'Investments, Crypto & Real Estate'
+    | 'Distress, Debt & Gov'
+    | 'Retirement, Health & College';
+  forms1099Triggered: string[];
+  supportingForms: string[];
+  schedulesTriggered: string[];
+  lines1040: string[];
+  chainSummaryEn: string;
+  chainSummaryBn: string;
+}
+
+export const FORM_1099_ROUTER_TRIGGERS: Form1099RouterTrigger[] = [
+  {
+    id: 'r1099-gig',
+    labelEn: 'Freelance / Rideshare + PayPal or Venmo Payments',
+    labelBn: 'ফ্রিল্যান্সিং/উবার ও PayPal/Venmo অ্যাপ পেমেন্ট',
+    category: 'Business, Gig & Apps',
+    forms1099Triggered: ['f1099-nec', 'f1099-k'],
+    supportingForms: ['Form 8995 (QBI)'],
+    schedulesTriggered: ['sch-c', 'sch-1', 'sch-se', 'sch-2'],
+    lines1040: ['Line 8', 'Line 10', 'Line 13', 'Line 23'],
+    chainSummaryEn:
+      '1099-NEC ($2k+ 2026) + business 1099-K → Schedule C L1 → Sch 1 L3 & Sch SE (if net >=$400); personal-loss 1099-K backs out on Sch 1 "Before Line 1".',
+    chainSummaryBn:
+      'ব্যবসায়িক 1099-NEC/K যাবে Schedule C ও SE-তে; আর 1099-K-তে ব্যক্তিগত লসে বিক্রি থাকলে তা Schedule 1 Before Line 1-এ বাদ যাবে।',
+  },
+  {
+    id: 'r1099-royalty',
+    labelEn: 'Book/Oil Royalties OR Contest Prize/Lawsuit Award',
+    labelBn: 'বই/তেল রয়্যালটি অথবা পুরস্কার/মামলার ক্ষতিপূরণ',
+    category: 'Business, Gig & Apps',
+    forms1099Triggered: ['f1099-misc'],
+    supportingForms: ['Royalty Depletion Check'],
+    schedulesTriggered: ['sch-e', 'sch-1'],
+    lines1040: ['Line 8'],
+    chainSummaryEn:
+      '1099-MISC Box 1/2 (Rent/Passive Royalty) → Schedule E Part I → Sch 1 L5 | Box 3 (Prize/Punitive Award) → Sch 1 L8i/8z (No SE tax).',
+    chainSummaryBn:
+      'Box 1/2 ভাড়া-রয়্যালটি যাবে Schedule E Part I-এ; আর Box 3 পুরস্কার/জরিমানা যাবে Schedule 1 Line 8i/8z-তে (SE ট্যাক্স নেই)।',
+  },
+  {
+    id: 'r1099-farmcoop',
+    labelEn: 'Farm Co-op Dividends + USDA Program Payment',
+    labelBn: 'কৃষি সমবায়ের লভ্যাংশ ও সরকারি কৃষি ভর্তুকি',
+    category: 'Business, Gig & Apps',
+    forms1099Triggered: ['f1099-patr', 'f1099-g'],
+    supportingForms: ['Form 4562 (Farm)'],
+    schedulesTriggered: ['sch-f', 'sch-1', 'sch-se', 'sch-2'],
+    lines1040: ['Line 8', 'Line 10', 'Line 23'],
+    chainSummaryEn:
+      '1099-PATR (farm rebates) + 1099-G Box 7 (USDA) → Schedule F → Sch 1 L6 & Schedule SE.',
+    chainSummaryBn:
+      'সমবায়ের 1099-PATR ও কৃষি অনুদানের 1099-G (Box 7) একসাথে Schedule F হয়ে Sch 1 L6 ও Schedule SE-তে যায়।',
+  },
+  {
+    id: 'r1099-bankdiv',
+    labelEn: 'High Bank Interest / CD Penalty + Stock Dividends & Foreign Tax',
+    labelBn: 'ব্যাংক সুদ, CD ভাঙার জরিমানা, ডিভিডেন্ড ও বিদেশি ট্যাক্স',
+    category: 'Investments, Crypto & Real Estate',
+    forms1099Triggered: ['f1099-int', 'f1099-div', 'f1099-oid'],
+    supportingForms: ['Form 1116 (if FTC >$300/$600)'],
+    schedulesTriggered: ['sch-b', 'sch-1', 'sch-d', 'sch-3'],
+    lines1040: ['Line 2a/2b', 'Line 3a/3b', 'Line 7a', 'Line 10', 'Line 20'],
+    chainSummaryEn:
+      'Interest/OID & Dividends >$1,500 → Schedule B → 1040 L2b/3b; INT Box 2 penalty → Sch 1 L18; DIV Box 2a → Sch D; Box 7 FTC → Sch 3 L1.',
+    chainSummaryBn:
+      'সুদ/OID/ডিভিডেন্ড $1,500+ হলে Schedule B; CD পেনাল্টি Sch 1 L18; Box 2a যাবে Sch D এবং ফরেন ট্যাক্স Sch 3 L1-এ।',
+  },
+  {
+    id: 'r1099-stocks-crypto',
+    labelEn: 'Stocks/ETFs Sold + 2026 Crypto Sales/Swaps',
+    labelBn: 'স্টক/ETF বিক্রি এবং ২০২৬ সালে ক্রিপ্টো বিক্রি বা সোয়্যাপ',
+    category: 'Investments, Crypto & Real Estate',
+    forms1099Triggered: ['f1099-b', 'f1099-da'],
+    supportingForms: ['Form 8949', 'Wallet Basis Log (Noncovered Crypto)'],
+    schedulesTriggered: ['sch-d', 'sch-1'],
+    lines1040: ['Digital Assets = Yes', 'Line 7a', 'Line 8 (Staking 8v)'],
+    chainSummaryEn:
+      '1099-B + 1099-DA sales/swaps → Form 8949 → Schedule D → 1040 L7a (answer Page 1 Digital Assets "Yes"); separate staking rewards → Sch 1 L8v.',
+    chainSummaryBn:
+      '1099-B ও 1099-DA-র বিক্রি যাবে Form 8949 → Schedule D (Line 7a)-তে; Staking থাকলে Sch 1 Line 8v-তে।',
+  },
+  {
+    id: 'r1099-homesale',
+    labelEn: 'Sold Primary Residence, Land, or Rental Property',
+    labelBn: 'বসতবাড়ি, জমি বা ভাড়া দেওয়া প্রপার্টি বিক্রি',
+    category: 'Investments, Crypto & Real Estate',
+    forms1099Triggered: ['f1099-s'],
+    supportingForms: ['Form 8949 (Code H for §121)', 'Form 4797 (if Rental)'],
+    schedulesTriggered: ['sch-d', 'sch-e'],
+    lines1040: ['Line 7a', 'Line 8 (4797 Recapture)'],
+    chainSummaryEn:
+      '1099-S issued on primary home → MUST report on Form 8949 + Code H even if $0 tax; rental sales recapture Sch E depreciation via Form 4797.',
+    chainSummaryBn:
+      '1099-S থাকলে মূল বাড়ির লাভ করমুক্ত হলেও Form 8949-এ Code H দিয়ে দেখাতে হবে; ভাড়াবাড়িতে Form 4797 লাগবে।',
+  },
+  {
+    id: 'r1099-unemp',
+    labelEn: 'Unemployment Benefits or Prior-Year State Tax Refund',
+    labelBn: 'বেকারত্ব ভাতা অথবা গত বছরের স্টেট ট্যাক্স রিফান্ড',
+    category: 'Distress, Debt & Gov',
+    forms1099Triggered: ['f1099-g'],
+    supportingForms: ['Prior-Year Schedule A Tax Benefit Check'],
+    schedulesTriggered: ['sch-1', 'sch-a'],
+    lines1040: ['Line 8', 'Line 25b (Withholding)'],
+    chainSummaryEn:
+      '1099-G Box 1 Unemployment → Sch 1 L7 (withheld tax → L25b); Box 2 State Refund → Sch 1 L1 ONLY if itemized last year w/ tax benefit.',
+    chainSummaryBn:
+      'Box 1 বেকারত্ব ভাতা বসে Sch 1 L7-এ; আর Box 2 স্টেট রিফান্ড কেবল আগের বছর Itemize করে ট্যাক্স কমে থাকলে Line 1-এ বসে।',
+  },
+  {
+    id: 'r1099-foreclosure-debt',
+    labelEn: 'Mortgage Foreclosure OR Settled/Canceled Credit Card Debt',
+    labelBn: 'বাড়ি ফোরক্লোজার অথবা ক্রেডিট কার্ড/ব্যাংক ঋণ মওকুফ',
+    category: 'Distress, Debt & Gov',
+    forms1099Triggered: ['f1099-a', 'f1099-c'],
+    supportingForms: ['Form 982 (Insolvency/Bankruptcy)', 'Form 8949 / 4797'],
+    schedulesTriggered: ['sch-d', 'sch-1'],
+    lines1040: ['Line 7a', 'Line 8'],
+    chainSummaryEn:
+      '1099-A = deemed sale on Form 8949/4797; 1099-C = taxable on Sch 1 L8c UNLESS Form 982 Insolvency or Bankruptcy excludes it.',
+    chainSummaryBn:
+      '1099-A হলো সম্পত্তি বিক্রির হিসাব (8949/4797), আর 1099-C যায় Sch 1 L8c-তে (যদি না Form 982-তে Insolvency মওকুফ মেলে)।',
+  },
+  {
+    id: 'r1099-retire',
+    labelEn: 'IRA / 401(k) Distribution, Rollover, or Social Security',
+    labelBn: 'IRA / 401(k) থেকে উত্তোলন, রোলওভার বা সোশ্যাল সিকিউরিটি',
+    category: 'Retirement, Health & College',
+    forms1099Triggered: ['f1099-r', 'f-ssa1099'],
+    supportingForms: ['Form 5329 (Code 1 Penalty)', 'Form 8606 (Roth Basis)'],
+    schedulesTriggered: ['sch-2', 'sch-a'],
+    lines1040: ['Line 4a/4b', 'Line 5a/5b', 'Line 6a/6b', 'Line 23', 'Line 25b'],
+    chainSummaryEn:
+      '1099-R feeds 1040 L4/L5 (+ Code 1 → Form 5329 → Sch 2 L8); SSA-1099 feeds L6a/6b (0%–85% taxable) & Medicare premiums → Sch A.',
+    chainSummaryBn:
+      '1099-R যায় 1040 L4/L5-এ (Code 1 হলে Sch 2 L8 পেনাল্টি); SSA-1099 যায় L6a/6b-তে ও Medicare প্রিমিয়াম Sch A-তে।',
+  },
+  {
+    id: 'r1099-hsa-able',
+    labelEn: 'HSA Medical Withdrawal OR 2026 ABLE Disability Account',
+    labelBn: 'HSA মেডিকেল কার্ড খরচ বা ABLE প্রতিবন্ধী অ্যাকাউন্ট উত্তোলন',
+    category: 'Retirement, Health & College',
+    forms1099Triggered: ['f1099-sa', 'f1099-qa'],
+    supportingForms: ['Form 8889 (HSA)', 'Form 5329'],
+    schedulesTriggered: ['sch-1', 'sch-2'],
+    lines1040: ['Line 8 (Sch 1 L8f/8q)', 'Line 10 (Sch 1 L13 HSA)', 'Line 23'],
+    chainSummaryEn:
+      '1099-SA requires Form 8889 (excess → Sch 1 L8f + 20% Sch 2); 1099-QA (<age 46 onset in 2026) nonqualified earnings → Sch 1 L8q + 10%.',
+    chainSummaryBn:
+      '1099-SA হলে Form 8889 ফাইল বাধ্যতামূলক (অযোগ্য খরচ → Sch 1 L8f + ২০% পেনাল্টি); 1099-QA অযোগ্য মুনাফা → Sch 1 L8q।',
+  },
+  {
+    id: 'r1099-529-ltc',
+    labelEn: '529 College Savings Withdrawal OR Long-Term Care Benefit',
+    labelBn: '৫২৯ কলেজ অ্যাকাউন্ট উত্তোলন অথবা লং-টার্ম কেয়ার (LTC) বিমা',
+    category: 'Retirement, Health & College',
+    forms1099Triggered: ['f1099-q', 'f1099-ltc'],
+    supportingForms: ['Form 8863 (AOTC Coordination)', 'Form 8853 Section C'],
+    schedulesTriggered: ['sch-1', 'sch-2', 'sch-3'],
+    lines1040: ['Line 20 / 29 (AOTC)', 'Line 8 (Excess Only)', 'Line 23'],
+    chainSummaryEn:
+      '1099-Q stays $0 taxable when <=AQEE (carving out $4k AOTC for Form 8863); 1099-LTC per-diem reconciles on Form 8853 Section C.',
+    chainSummaryBn:
+      '৫২৯ (1099-Q) টিউশন ও হোস্টেলে খরচ হলে $0 ট্যাক্স (AOTC বাদ রেখে); আর Per-diem 1099-LTC-তে Form 8853 Section C লাগে।',
+  },
+  {
+    id: 'r1099-lifesettle',
+    labelEn: 'Sold a Life Insurance Policy (Life Settlement)',
+    labelBn: 'তৃতীয় পক্ষের কাছে লাইফ ইনস্যুরেন্স পলিসি বিক্রি',
+    category: 'Retirement, Health & College',
+    forms1099Triggered: ['f1099-ls', 'f1099-sb'],
+    supportingForms: ['Form 8949'],
+    schedulesTriggered: ['sch-1', 'sch-d'],
+    lines1040: ['Line 7a (LTCG Excess)', 'Line 8 (CSV Ordinary Gain)'],
+    chainSummaryEn:
+      'Subtract 1099-SB Box 1 (premiums paid) from 1099-LS Box 1 (proceeds): gain up to CSV → Sch 1 L8z; gain above CSV → Form 8949 / Sch D.',
+    chainSummaryBn:
+      '1099-LS বিক্রয়মূল্য থেকে 1099-SB-এর প্রিমিয়াম Basis বাদ দিয়ে CSV পর্যন্ত Sch 1 L8z ও বাকিটা Schedule D-তে যায়।',
+  },
+];
+
