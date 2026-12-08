@@ -562,34 +562,40 @@ export const SCHEDULE_1_LINES: Schedule1LineItem[] = [
     whatThisMeansBn:
       'বিদেশে কাজ বা ব্যবসা করে অর্জিত আয় প্রথমে নির্ধারিত লাইনে দেখাতে হয়; তারপর Foreign tax home এবং Bona fide residence বা Physical presence test পূরণ করলে Form 2555-এর মাধ্যমে Line 8d-তে ঋণাত্মক (-) অঙ্ক হিসেবে ছাড় পাওয়া যায়।',
     updates2026En: [
-      '2026 maximum: The maximum foreign earned income exclusion is $132,900 per qualifying person, subject to qualifying days and other requirements. The foreign housing exclusion, when applicable, is separately calculated on Form 2555.',
+      '2026 FEIE max: $132,900 per qualifying person ($265,800 MFJ if both work & qualify abroad); prorated for partial qualifying years.',
+      '2026 Foreign Housing: Max standard housing expense limit $39,870 minus $21,264 annual base housing amount = up to $18,606 standard benefit (higher in designated high-cost cities). Employees claim Housing Exclusion on Line 8d; self-employed claim Housing Deduction on Part II Line 24j.',
     ],
-    updates2026Bn: '২০২৬-এ যোগ্য প্রতি ব্যক্তির জন্য সর্বোচ্চ Foreign Earned Income Exclusion সীমা হলো $132,900।',
+    updates2026Bn: '২০২৬-এ জনপ্রতি সর্বোচ্চ FEIE সীমা $132,900 ($265,800 দম্পতি) এবং স্ট্যান্ডার্ড হাউজিং সীমা $39,870 (বেস ফ্লোর $21,264 বাদে অতিরিক্ত অংশ)।',
     commonSources: [
-      'Foreign wage or business records.',
-      'Travel history and passport records.',
-      'Foreign residence and tax-home information.',
-      'Employer records and Form 2555 worksheets.',
+      'Foreign wage or business records (physically performed abroad).',
+      'Travel history and passport U.S. entry/exit records (330+ full days).',
+      'Foreign lease/utility records (rent, utilities excl. phone, residential parking, furniture rental).',
+      'Form 2555 & Foreign Earned Income Tax Worksheet (Tax-Stacking).',
     ],
-    exampleTitleEn: 'Foreign Self-Employment Income ($80,000)',
+    exampleTitleEn: 'Foreign Self-Employment Income ($80,000) vs Texas Remote Trap',
     exampleEn:
-      'The client has $80,000 of foreign self-employment income and qualifies for the exclusion. Report the business income on Schedule C, calculate the allowable exclusion on Form 2555, and report the resulting exclusion on line 8d.',
+      'Client working in Bangladesh with $80,000 foreign SE income -> reports $80,000 on Schedule C, excludes -$80,000 on Line 8d via Form 2555 (but STILL owes 15.3% Schedule SE tax!). Contrast: Worker physically living in Texas working remotely for a BD bank = U.S.-source ($0 FEIE)!',
     exampleBn:
-      'ক্লায়েন্ট বিদেশে স্ব-কর্মসংস্থানে $80,000 আয় করলে প্রথমে পুরো $80,000 Schedule C-তে দেখাবেন, তারপর Form 2555 দিয়ে Line 8d-তে -$80,000 মাইনাস করবেন (তবে Schedule C-এর Self-Employment ট্যাক্স বহাল থাকবে)।',
+      'বাংলাদেশে বসে $80,000 স্ব-কর্মসংস্থান আয় করলে Schedule C ও Line 8d (-$80,000) বসবে (কিন্তু ১৫.৩% SE ট্যাক্স বহাল থাকবে)। তবে টেক্সাসে বসে রিমোট কাজ করলে $0 FEIE!',
     preparerReviewEn: [
-      'The exclusion generally does not eliminate U.S. self-employment tax.',
-      'It does not apply to interest, dividends, capital gains, or pensions. Ordinary passive rental income generally is not foreign earned income.',
-      'Do not claim a foreign tax credit for foreign taxes allocable to excluded income.',
+      'Tax-Stacking Rule: Use the Foreign Earned Income Tax Worksheet — remaining income above $132,900 is taxed at higher stacked marginal brackets, NOT starting at 10%.',
+      'FEIE does NOT eliminate 15.3% SE tax, blocks Earned Income Tax Credit (EITC) and refundable Additional Child Tax Credit (ACTC), and bars FTC on excluded income.',
+      'Revoking an FEIE election restricts re-election for the next 5 tax years without IRS approval.',
     ],
     preparerReviewBn:
-      'এই ছাড় পেলেও U.S. Self-Employment ট্যাক্স বাদ যায় না, প্যাসিভ আয় (সুদ/ডিভিডেন্ড/পেনশন/ভাড়া) এতে আসে না এবং বাদ দেওয়া আয়ের ওপর Foreign Tax Credit নেওয়া যায় না।',
-    proSeriesTipEn: 'Verify foreign income is entered FIRST on Wages/Sch C before Form 2555 creates the negative offset on Line 8d.',
-    proSeriesTipBn: 'ProSeries-এ আগে মূল আয়ের জায়গায় বিদেশি আয় বসান, নাহলে Form 2555-এর মাইনাস এন্ট্রি আয় শূন্যের নিচে নামিয়ে দেবে।',
+      'সতর্কতা: বাকি আয়ে Tax-Stacking রেট বসে, Self-Employment ট্যাক্স বাদ যায় না, EITC ও রিফান্ডেবল ACTC বন্ধ হয়, excluded আয়ে FTC মেলে না এবং FEIE বাতিল করলে ৫ বছর আর নেওয়া যায় না!',
+    proSeriesTipEn: 'Verify foreign income is entered FIRST on Wages/Sch C before Form 2555 creates the negative offset on Line 8d, and separately check FBAR (FinCEN 114 >$10k) & Form 8938.',
+    proSeriesTipBn: 'ProSeries-এ আগে মূল আয়ের জায়গায় বিদেশি আয় বসান এবং FBAR ($10k+) ও Form 8938 আলাদাভাবে চেক করুন।',
     termNotes: [
       {
         term: 'Bona Fide Residence vs Physical Presence',
         meaningEn: 'Two Form 2555 qualification tests: Bona Fide Residence = living uninterrupted in a foreign country for an entire calendar tax year; Physical Presence = being physically abroad for at least 330 full days in any 12-month period.',
         meaningBn: 'Form 2555 ছাড়ের দুটি শর্ত: ১) Bona Fide Residence (পুরো ১ কর বছর বিদেশে বসবাস), অথবা ২) Physical Presence (টানা ১২ মাসের মধ্যে অন্তত ৩৩০ পূর্ণ দিন আমেরিকার বাইরে অবস্থান)।',
+      },
+      {
+        term: 'Tax-Stacking Worksheet & 5-Year Revocation Bar',
+        meaningEn: 'Unexcluded income stacks ON TOP of FEIE-excluded dollars for tax bracket rates; revoking FEIE locks the taxpayer out for 5 tax years without IRS consent.',
+        meaningBn: 'অবশিষ্ট আয় বাদ দেওয়া $132,900-এর ওপরের ট্যাক্স স্তরে হিসাব হয়; আর FEIE প্রত্যাহার করলে ৫ বছর আর ক্লেম করা যায় না।',
       },
     ],
   },

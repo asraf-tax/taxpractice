@@ -9,6 +9,14 @@ import { SESSION_05_SECTIONS } from '../data/session05Data';
 import { SESSIONS_01_02_03_TOPICS } from '../data/sessions010203Data';
 import { NavTargetTab, TAX_ACRONYMS_DATA } from '../data/taxAcronymsData';
 import { CATEGORY_META, TAX_NODES } from '../data/taxatlas/taxKnowledgeGraph';
+import {
+  FOREIGN_10_MISTAKES,
+  FOREIGN_2026_AMOUNTS,
+  FOREIGN_2026_DEADLINES,
+  FOREIGN_CASE_STUDIES,
+  FTC_INCOME_CATEGORIES,
+  OTHER_INTERNATIONAL_FORMS,
+} from '../data/foreignIncomeData';
 
 export type SearchScopeFilter =
   | 'all'
@@ -77,8 +85,14 @@ const SYNONYM_MAP: Record<string, string[]> = {
   business: ['schedule c', 'llc', '1065', '1120-s', 'qbi'],
   bhara: ['schedule e', 'rental', '25000'],
   rental: ['schedule e', 'line 5', 'passive'],
-  bideshi: ['foreign', '2555', 'fbar', '8938', '1116', 'feie'],
-  foreign: ['fbar', 'fatca', '8938', '2555', 'feie', '1116'],
+  bideshi: ['foreign', '2555', 'fbar', '8938', '1116', 'feie', 'ftc', 'bangladesh'],
+  foreign: ['fbar', 'fatca', '8938', '2555', 'feie', '1116', 'ftc', 'housing'],
+  feie: ['2555', '132900', 'physical presence', 'bona fide', 'housing', 'tax-stacking'],
+  ftc: ['1116', 'foreign tax credit', 'passive', 'general', 'carryback', 'carryforward'],
+  '2555': ['feie', 'housing', '132900', '39870', '21264', '2350'],
+  '1116': ['ftc', 'foreign tax credit', '300', '600', 'passive', 'carryover'],
+  bangladesh: ['foreign', 'feie', 'ftc', 'fbar', '30000', '1500'],
+  dubai: ['uae', 'feie', '0% tax', '120000'],
   shishu: ['child tax credit', 'ctc', '8812', 'dependent', 'eic'],
   child: ['ctc', 'actc', '8812', 'eic', '2441', 'qc'],
   dependent: ['qc', 'qr', 'ctc', 'odc', '5300'],
@@ -586,6 +600,116 @@ export function getSearchIndex(): SearchDocument[] {
     });
   }
 
+  // 12. Foreign Income Exclusion (Form 2555) & Foreign Tax Credit (Form 1116)
+  for (const amt of FOREIGN_2026_AMOUNTS) {
+    const blob = `Foreign Income FEIE 2555 Housing ${amt.particularEn} ${amt.particularBn} ${amt.amount2026} ${amt.noteEn} ${amt.noteBn}`;
+    docs.push({
+      id: `search-${amt.id}`,
+      scope: 'form-1040',
+      categoryLabel: 'Foreign Income · Form 2555 Limits (2026)',
+      badgeText: `FEIE · ${amt.amount2026}`,
+      title: `${amt.particularEn} — ${amt.amount2026}`,
+      subtitleBn: amt.particularBn,
+      summaryEn: amt.noteEn,
+      summaryBn: amt.noteBn,
+      keyFacts: [`2026 IRS Amount: ${amt.amount2026}`, amt.noteEn],
+      whereItGoes: 'Form 2555 → Schedule 1 Line 8d (or Line 24j Housing Deduction for SE)',
+      aliases: ['FEIE', 'Form 2555', 'Foreign Housing', amt.amount2026],
+      searchBlob: norm(blob),
+      targetTab: 'foreign-income',
+      itemId: 'feie',
+      drillQuery: 'FEIE',
+    });
+  }
+
+  for (const cat of FTC_INCOME_CATEGORIES) {
+    const blob = `FTC Form 1116 Foreign Tax Credit Basket Category ${cat.categoryEn} ${cat.categoryBn} ${cat.examplesEn} ${cat.noteEn} ${cat.noteBn}`;
+    docs.push({
+      id: `search-${cat.id}`,
+      scope: 'form-1040',
+      categoryLabel: 'Foreign Tax Credit · Form 1116 Basket',
+      badgeText: 'FTC · Form 1116',
+      title: `${cat.categoryEn} (Form 1116)`,
+      subtitleBn: cat.categoryBn,
+      summaryEn: `${cat.examplesEn}. ${cat.noteEn}`,
+      summaryBn: `${cat.examplesBn} — ${cat.noteBn}`,
+      keyFacts: [cat.examplesEn, cat.noteEn],
+      whereItGoes: 'Form 1116 → Schedule 3 Line 1',
+      aliases: ['FTC', 'Form 1116', cat.categoryEn],
+      searchBlob: norm(blob),
+      targetTab: 'foreign-income',
+      itemId: 'ftc-1116',
+      drillQuery: 'FTC',
+    });
+  }
+
+  for (const cs of FOREIGN_CASE_STUDIES) {
+    const blob = `Foreign Income Case Study FEIE FTC ${cs.titleEn} ${cs.titleBn} ${cs.countryTag} ${cs.recommendedMethod} ${cs.analysisEn.join(' ')} ${cs.keyTakeawayEn}`;
+    docs.push({
+      id: `search-${cs.id}`,
+      scope: 'form-1040',
+      categoryLabel: `Foreign Income · ${cs.number}`,
+      badgeText: cs.recommendedMethod,
+      title: cs.titleEn,
+      subtitleBn: cs.titleBn,
+      summaryEn: cs.keyTakeawayEn,
+      summaryBn: cs.keyTakeawayBn,
+      keyFacts: [...cs.assumptionsEn, ...cs.analysisEn],
+      whereItGoes: `Recommended Method: ${cs.recommendedMethod}`,
+      exampleEn: cs.tableRows.map((r) => `${r.labelEn}: ${r.amount}`).join(' · '),
+      aliases: [cs.number, cs.countryTag, cs.recommendedMethod, 'FEIE', 'FTC'],
+      searchBlob: norm(blob),
+      targetTab: 'foreign-income',
+      itemId: cs.id,
+      drillQuery: 'FEIE FTC',
+    });
+  }
+
+  for (const f of OTHER_INTERNATIONAL_FORMS) {
+    const blob = `International Foreign Form Reporting ${f.formCode} ${f.purposeEn} ${f.purposeBn} ${f.thresholdOrTriggerEn} ${f.thresholdOrTriggerBn}`;
+    docs.push({
+      id: `search-${f.id}`,
+      scope: 'form-1040',
+      categoryLabel: 'Foreign Income · International Forms',
+      badgeText: f.formCode.split(' ')[0],
+      title: `${f.formCode} — ${f.purposeEn}`,
+      subtitleBn: f.purposeBn,
+      summaryEn: f.thresholdOrTriggerEn,
+      summaryBn: f.thresholdOrTriggerBn,
+      keyFacts: [f.purposeEn, f.thresholdOrTriggerEn],
+      whereItGoes: 'Separate International Reporting (Form 1040 / FEIE does NOT exempt FBAR/8938!)',
+      aliases: [f.formCode, 'FBAR', '8938', '5471', '3520', 'PFIC'],
+      searchBlob: norm(blob),
+      targetTab: 'foreign-income',
+      itemId: f.id,
+      drillQuery: 'FBAR',
+    });
+  }
+
+  docs.push({
+    id: 'search-foreign-deadlines',
+    scope: 'form-1040',
+    categoryLabel: 'Foreign Income · 2026 Deadlines & 10 Traps',
+    badgeText: 'Jun 15 · Form 2350',
+    title: '2026 Expat Deadlines (Apr 15, Jun 15, Oct 15, Form 2350) & 10 Common Mistakes',
+    subtitleBn: 'বিদেশে থাকা করদাতাদের ২০২৬ ডেডলাইন (১৫ জুন / Form 2350) ও ১০টি সাধারণ ভুল',
+    summaryEn: FOREIGN_2026_DEADLINES.map((d) => `${d.particularsEn}: ${d.deadline2026}`).join(' | '),
+    summaryBn: FOREIGN_2026_DEADLINES.map((d) => `${d.particularsBn}: ${d.deadline2026}`).join(' | '),
+    keyFacts: FOREIGN_10_MISTAKES.slice(0, 5).map((m) => `#${m.no} Avoid: ${m.mistakeEn} -> ${m.correctEn}`),
+    whereItGoes: 'Form 4868 (Oct 15) · Living Abroad Automatic Extension (June 15) · Form 2350',
+    aliases: ['June 15', 'Form 2350', 'Expat Deadline', 'FEIE Mistakes', 'Tax Stacking'],
+    searchBlob: norm(
+      [
+        'Foreign Income Deadlines June 15 October 15 Form 2350 Revocation 5 years Tax Stacking',
+        ...FOREIGN_2026_DEADLINES.map((d) => `${d.particularsEn} ${d.deadline2026} ${d.detailEn}`),
+        ...FOREIGN_10_MISTAKES.map((m) => `${m.mistakeEn} ${m.correctEn} ${m.mistakeBn}`),
+      ].join(' ')
+    ),
+    targetTab: 'foreign-income',
+    itemId: 'forms-traps',
+    drillQuery: 'FEIE',
+  });
+
   cachedIndex = docs;
   return docs;
 }
@@ -729,6 +853,7 @@ export const SEARCH_QUICK_CHIPS: { label: string; query: string }[] = [
   { label: 'Pre-K Educator', query: 'Pre-K' },
   { label: '1099-DA Crypto', query: '1099-DA' },
   { label: '1099-K $20k', query: '1099-K' },
+  { label: 'FEIE & FTC (2555/1116)', query: 'FEIE FTC' },
   { label: 'FBAR / 8938', query: 'FBAR' },
   { label: 'FICA / FUTA', query: 'FICA FUTA' },
 ];

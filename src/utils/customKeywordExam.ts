@@ -31,6 +31,16 @@ import {
 } from '../data/taxatlas/auditAndCasesEn';
 import { TAX_NODES } from '../data/taxatlas/taxKnowledgeGraph';
 import {
+  FOREIGN_10_MISTAKES,
+  FOREIGN_2026_DEADLINES,
+  FOREIGN_2026_OVERVIEW,
+  FOREIGN_CASE_STUDIES,
+  FTC_INCOME_CATEGORIES,
+  OTHER_INTERNATIONAL_FORMS,
+  PART_A_FEIE_DETAILS,
+  PART_B_FTC_RULES,
+} from '../data/foreignIncomeData';
+import {
   GeneratorFn,
   SessionScope,
   getAllGeneratorPools,
@@ -86,6 +96,7 @@ export const QUICK_MICRO_TOPICS: { label: string; query: string }[] = [
   { label: 'EFTPS', query: 'EFTPS' },
   { label: 'Form 8332 / HOH', query: '8332' },
   { label: 'MFS Traps', query: 'MFS' },
+  { label: 'Foreign Income (FEIE / FTC)', query: 'Foreign Income' },
   { label: 'FBAR / 8938', query: 'FBAR' },
   { label: 'Form 2848 / EA Part 3', query: '2848' },
   { label: 'Business Entities (1065/1120S)', query: '1120-S' },
@@ -328,6 +339,108 @@ function buildKnowledgeCards(): KnowledgeCard[] {
       ),
       ...PART2_DOCUMENT_TABLE.map((r) => `${r.line} ${r.adjustmentEn} ${r.commonDocument}`),
       ...PART2_INTERVIEW_CHECKLIST.map((q) => `${q.lineRef} ${q.questionEn} ${q.whatToCollectEn}`),
+    ]
+      .join(' | ')
+      .toLowerCase(),
+  });
+
+  // 3c. Foreign Income Exclusion (Form 2555) & Foreign Tax Credit (Form 1116)
+  cards.push({
+    id: 'foreign-feie-2555',
+    session: 'Form 1040 & IRS',
+    refLabel: 'Form 2555 (FEIE & Housing) → Schedule 1 Line 8d / Line 24j',
+    titleEn: 'Foreign Earned Income Exclusion (FEIE $132,900) & Housing ($39,870 / $21,264)',
+    titleBn: 'বিদেশি আয়ের ছাড় (FEIE $132,900) ও হাউজিং ($39,870 / $21,264)',
+    ruleEn: FOREIGN_2026_OVERVIEW.worldwideRuleEn,
+    ruleBn: FOREIGN_2026_OVERVIEW.worldwideRuleBn,
+    extraFactsEn: [
+      '2026 FEIE cap = $132,900 ($265,800 MFJ if both work abroad & qualify); prorated for partial qualifying years.',
+      '2026 Housing: $39,870 standard max minus $21,264 annual base = $18,606 max standard benefit (Exclusion on Line 8d for employees; Deduction on Line 24j for self-employed).',
+      PART_A_FEIE_DETAILS.testAPhysicalEn,
+      PART_A_FEIE_DETAILS.remoteWorkTrapEn,
+      PART_A_FEIE_DETAILS.taxStackingRuleEn,
+      ...PART_A_FEIE_DETAILS.trapsSection8.map((t) => t.ruleEn),
+    ],
+    extraFactsBn: [
+      '২০২৬ FEIE সীমা $132,900 ($265,800 দম্পতি); হাউজিং $39,870 সীমা ও $21,264 বেস ফ্লোর।',
+      PART_A_FEIE_DETAILS.testAPhysicalBn,
+      PART_A_FEIE_DETAILS.remoteWorkTrapBn,
+      ...PART_A_FEIE_DETAILS.trapsSection8.map((t) => t.ruleBn),
+    ],
+    exampleEn: FOREIGN_CASE_STUDIES[0].keyTakeawayEn,
+    exampleBn: FOREIGN_CASE_STUDIES[0].keyTakeawayBn,
+    reviewEn: FOREIGN_2026_OVERVIEW.noDoubleBenefitRuleEn,
+    reviewBn: FOREIGN_2026_OVERVIEW.noDoubleBenefitRuleBn,
+    softwareTipEn: 'Report foreign wages/Sch C profit FIRST, then run Form 2555 for negative offset on Line 8d and check the Foreign Earned Income Tax Worksheet.',
+    softwareTipBn: 'আগে মূল আয়ের জায়গায় বিদেশি আয় বসান, তারপর Form 2555 ও Tax-Stacking ওয়ার্কশিট চেক করুন।',
+    searchBlob: [
+      'foreign income feie form 2555 132900 265800 39870 21264 physical presence 330 days bona fide residence texas remote housing exclusion deduction line 8d line 24j tax-stacking 5 years revocation se tax eitc actc',
+      PART_A_FEIE_DETAILS.remoteWorkTrapEn,
+      PART_A_FEIE_DETAILS.taxStackingRuleEn,
+    ]
+      .join(' | ')
+      .toLowerCase(),
+  });
+
+  cards.push({
+    id: 'foreign-ftc-1116',
+    session: 'Form 1040 & IRS',
+    refLabel: 'Form 1116 (FTC) → Schedule 3 Line 1',
+    titleEn: 'Foreign Tax Credit (Form 1116), 5 Baskets, $300/$600 Direct Election & 1/10 Carryover',
+    titleBn: 'ফরেন ট্যাক্স ক্রেডিট (Form 1116), ৫টি বাস্কেট, $300/$600 নিয়ম ও ১/১০ ক্যারীওভার',
+    ruleEn: `${PART_B_FTC_RULES.formula} | ${PART_B_FTC_RULES.allowedRuleEn}`,
+    ruleBn: `${PART_B_FTC_RULES.formulaBn} | ${PART_B_FTC_RULES.allowedRuleBn}`,
+    extraFactsEn: [
+      'A taxpayer does NOT need to live abroad to claim FTC (e.g., Texas resident earning $10k Bangladesh bank interest with $1,500 tax withheld).',
+      ...FTC_INCOME_CATEGORIES.map((c) => `${c.categoryEn}: ${c.examplesEn}`),
+      ...PART_B_FTC_RULES.directElectionConditionsEn,
+      PART_B_FTC_RULES.carryoverRuleEn,
+      PART_B_FTC_RULES.paidVsAccruedEn,
+    ],
+    extraFactsBn: [
+      'আমেরিকায় বসবাস করলেও (যেমন টেক্সাস) বিদেশি ব্যাংকের সুদে কাটা ট্যাক্সে FTC নেওয়া যায়।',
+      ...FTC_INCOME_CATEGORIES.map((c) => `${c.categoryBn}: ${c.examplesBn}`),
+      PART_B_FTC_RULES.carryoverRuleBn,
+    ],
+    exampleEn: FOREIGN_CASE_STUDIES[2].keyTakeawayEn,
+    exampleBn: FOREIGN_CASE_STUDIES[2].keyTakeawayBn,
+    reviewEn: 'Do not claim FTC for foreign property tax, VAT/sales tax, customs duties, foreign Social Security, or taxes on FEIE-excluded wages.',
+    reviewBn: 'বিদেশি VAT, প্রোপার্টি ট্যাক্স বা Form 2555-এ বাদ দেওয়া বেতনের ওপর FTC নেওয়া যাবে না।',
+    softwareTipEn: 'Separate Form 1116 per income basket (Passive vs General vs Foreign Branch) and track 1-yr carryback / 10-yr carryforward schedules.',
+    softwareTipBn: 'Passive, General ও Foreign Branch-এর জন্য আলাদা আলাদা Form 1116 তৈরি করুন।',
+    searchBlob: [
+      'foreign income ftc form 1116 passive general foreign branch treaty 951a carryback 1 year carryforward 10 years 300 600 direct election paid accrued bangladesh canada dubai texas bank interest',
+      ...FTC_INCOME_CATEGORIES.map((c) => `${c.categoryEn} ${c.examplesEn}`),
+      ...FOREIGN_CASE_STUDIES.map((cs) => `${cs.titleEn} ${cs.keyTakeawayEn}`),
+    ]
+      .join(' | ')
+      .toLowerCase(),
+  });
+
+  cards.push({
+    id: 'foreign-intl-forms-traps',
+    session: 'Form 1040 & IRS',
+    refLabel: 'International Forms (FBAR / 8938 / 5471 / 3520) & Deadlines',
+    titleEn: 'Other International Forms (FBAR, 8938, 5471, 3520, 8621), June 15 / Form 2350 & 10 Traps',
+    titleBn: 'অন্যান্য আন্তর্জাতিক ফর্ম (FBAR/8938/5471/3520), ১৫ জুন ডেডলাইন ও ১০ ভুল',
+    ruleEn: 'FBAR (FinCEN 114) > $10,000 aggregate foreign accounts anytime; Form 1040 or FEIE does NOT exempt FBAR or Form 8938!',
+    ruleBn: 'মোট বিদেশি অ্যাকাউন্ট >$10,000 হলেই FBAR বাধ্যতামূলক; 1040 বা FEIE ফাইল করলে FBAR/8938 মাফ হয় না!',
+    extraFactsEn: [
+      ...OTHER_INTERNATIONAL_FORMS.map((f) => `${f.formCode}: ${f.thresholdOrTriggerEn}`),
+      ...FOREIGN_2026_DEADLINES.map((d) => `${d.particularsEn}: ${d.deadline2026}`),
+      ...FOREIGN_10_MISTAKES.map((m) => `Mistake #${m.no}: ${m.mistakeEn} -> ${m.correctEn}`),
+    ],
+    extraFactsBn: [
+      ...OTHER_INTERNATIONAL_FORMS.map((f) => `${f.formCode}: ${f.thresholdOrTriggerBn}`),
+      ...FOREIGN_2026_DEADLINES.map((d) => `${d.particularsBn}: ${d.deadline2026}`),
+      ...FOREIGN_10_MISTAKES.slice(0, 5).map((m) => `ভুল #${m.no}: ${m.mistakeBn} -> ${m.correctBn}`),
+    ],
+    softwareTipEn: 'Living abroad extends filing to June 15 automatically, NOT payment (interest runs from April 15); use Form 2350 if extra time is needed to meet 330 days.',
+    softwareTipBn: 'বিদেশে থাকলে অটোমেটিক ১৫ জুন পর্যন্ত ফাইলিং সময় পান (তবে সুদ ১৫ এপ্রিল থেকেই শুরু); ৩৩০ দিন পূর্ণ করতে Form 2350 লাগে।',
+    searchBlob: [
+      'foreign income fbar fincen 114 form 8938 5471 8865 8858 3520 3520-a 8621 pfic 8833 8992 8993 june 15 april 15 october 15 form 2350 30000 bangladesh bank mistakes',
+      ...OTHER_INTERNATIONAL_FORMS.map((f) => `${f.formCode} ${f.purposeEn}`),
+      ...FOREIGN_10_MISTAKES.map((m) => m.mistakeEn),
     ]
       .join(' | ')
       .toLowerCase(),

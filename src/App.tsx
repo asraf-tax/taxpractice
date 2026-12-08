@@ -15,6 +15,7 @@ import PayrollView from './components/PayrollView';
 import Sessions010203View from './components/Sessions010203View';
 import AllSchedulesView, { SchedulesHubSection } from './components/AllSchedulesView';
 import GlobalSearchModal from './components/GlobalSearchModal';
+import ForeignIncomeView from './components/ForeignIncomeView';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { NavTargetTab } from './data/taxAcronymsData';
@@ -29,6 +30,7 @@ type ActiveTab =
   | 'schedules-hub'
   | 'payroll'
   | 'income-flow'
+  | 'foreign-income'
   | 'tricks-tables';
 
 type DropdownKey = 'form-1040' | 'schedules-1099s';
@@ -70,6 +72,13 @@ const FORM_1040_ITEMS: SubNavOption[] = [
     label: 'Line 9 Income Flow',
     subtitleEn: 'End-to-End Routing Diagram from Docs to 1040',
     subtitleBn: 'ডকুমেন্ট থেকে Form 1040 Line 9 ফ্লো চার্ট',
+  },
+  {
+    id: 'f1040-foreign',
+    tab: 'foreign-income',
+    label: 'Foreign Income (FEIE & FTC)',
+    subtitleEn: 'Form 2555 ($132,900), Housing ($39,870), Form 1116 FTC & FBAR',
+    subtitleBn: 'Form 2555 ($132,900), হাউজিং, Form 1116 FTC ও FBAR',
   },
 ];
 
@@ -239,7 +248,8 @@ export default function App() {
     activeTab === 'sessions-01-03' ||
     activeTab === 'session-04' ||
     activeTab === 'session-05' ||
-    activeTab === 'income-flow';
+    activeTab === 'income-flow' ||
+    activeTab === 'foreign-income';
 
   const isSchedulesActive = activeTab === 'schedule-1' || activeTab === 'schedules-hub';
 
@@ -606,6 +616,9 @@ export default function App() {
           <PayrollView showBengali={showBengali} itemIntent={itemIntent} />
         )}
         {activeTab === 'income-flow' && <IncomeFlowView showBengali={showBengali} />}
+        {activeTab === 'foreign-income' && (
+          <ForeignIncomeView showBengali={showBengali} itemIntent={itemIntent} />
+        )}
         {activeTab === 'tricks-tables' && (
           <TricksAndTablesView
             showBengali={showBengali}

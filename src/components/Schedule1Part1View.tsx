@@ -953,10 +953,10 @@ export default function Schedule1Part1View({
             </div>
             <div className="flex flex-wrap items-center gap-2">
               {[
-                { id: 'p2-line-15', label: '1. Line 15 · 50% SE Tax' },
-                { id: 'p2-line-16', label: '2. Line 16 · SEP / Solo 401(k)' },
-                { id: 'p2-line-17', label: '3. Line 17 · SE Health Ins (7206)' },
-                { id: 'p2-line-20', label: 'Line 20 · Trad & Roth IRA ($7,500/$8,600)' },
+                { id: 'p2-line-15', label: '1. Line 15 · Deductible Part of SE Tax' },
+                { id: 'p2-line-16', label: '2. Line 16 · SEP, SIMPLE & Qualified Plans' },
+                { id: 'p2-line-17', label: '3. Line 17 · SE Health Insurance' },
+                { id: 'p2-line-20', label: 'Line 20 · IRA Deduction (Trad & Roth)' },
               ].map((btn) => {
                 const active = part2SubView === 'p2-lines' && activePart2Item.id === btn.id;
                 return (
@@ -1564,7 +1564,7 @@ export default function Schedule1Part1View({
                   </label>
 
                   <label className="space-y-1">
-                    <span className="font-medium text-slate-700">Line 15 · 50% SE Tax (Sch SE)</span>
+                    <span className="font-medium text-slate-700">Line 15 · Deductible Part of SE Tax</span>
                     <input
                       type="number"
                       value={p2L15SeTaxHalf}
@@ -1574,7 +1574,7 @@ export default function Schedule1Part1View({
                   </label>
 
                   <label className="space-y-1">
-                    <span className="font-medium text-slate-700">Line 16 · SEP / SIMPLE / Solo 401(k)</span>
+                    <span className="font-medium text-slate-700">Line 16 · Self-Employed SEP, SIMPLE &amp; Qualified Plans</span>
                     <input
                       type="number"
                       value={p2L16SepSimple}
@@ -1584,7 +1584,7 @@ export default function Schedule1Part1View({
                   </label>
 
                   <label className="space-y-1">
-                    <span className="font-medium text-slate-700">Line 17 · SE Health Insurance</span>
+                    <span className="font-medium text-slate-700">Line 17 · Self-Employed Health Insurance</span>
                     <input
                       type="number"
                       value={p2L17SeHealth}
@@ -1594,7 +1594,7 @@ export default function Schedule1Part1View({
                   </label>
 
                   <label className="space-y-1">
-                    <span className="font-medium text-slate-700">Line 18 · Early Withdrawal Penalty (CD)</span>
+                    <span className="font-medium text-slate-700">Line 18 · Penalty on Early Withdrawal of Savings</span>
                     <input
                       type="number"
                       value={p2L18CdPenalty}
@@ -1614,7 +1614,7 @@ export default function Schedule1Part1View({
                   </label>
 
                   <label className="space-y-1">
-                    <span className="font-medium text-slate-700">Line 20 · Traditional IRA Deduction</span>
+                    <span className="font-medium text-slate-700">Line 20 · IRA Deduction</span>
                     <input
                       type="number"
                       value={p2L20Ira}

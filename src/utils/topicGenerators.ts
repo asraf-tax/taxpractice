@@ -27,7 +27,8 @@ export type TopicFocus =
   | 'adj-ded-cred-amend'
   | 'business-entities'
   | 'irs-representation'
-  | 'taxatlas-cases';
+  | 'taxatlas-cases'
+  | 'foreign-income';
 
 export interface TopicFocusOption {
   id: TopicFocus;
@@ -144,6 +145,12 @@ export const TOPIC_FOCUS_OPTIONS: TopicFocusOption[] = [
     session: 'Form 1040 & IRS',
     labelEn: 'Form 1040 Critical Cases, IRS Audits & Decision Matrix',
     labelBn: 'Form 1040 ক্রিটিক্যাল কেস, IRS অডিট ও ডিসিশন ম্যাট্রিক্স',
+  },
+  {
+    id: 'foreign-income',
+    session: 'Form 1040 & IRS',
+    labelEn: 'Foreign Income: FEIE (2555), Housing, FTC (1116) & FBAR/8938',
+    labelBn: 'বিদেশি আয়: FEIE (2555), হাউজিং, FTC (1116) ও FBAR/8938',
   },
 ];
 
@@ -3510,6 +3517,222 @@ export const EXTRA_TOPIC_SINGLES: TaggedGenerator[] = [
       );
     },
   },
+  // FOREIGN INCOME SINGLE 1: FEIE Limit ($132,900) & Texas Remote Sourcing Trap
+  {
+    topic: 'foreign-income',
+    session: 'Form 1040 & IRS',
+    gen: (uid) => {
+      const name = pick(NAMES);
+      const salary = pick([145000, 160000, 180000, 200000]);
+      const rem = salary - 132900;
+      return buildQuestion(
+        uid,
+        'Form 1040 & IRS',
+        'FEIE (Form 2555) · 2026 Cap & Tax-Stacking',
+        `${name} lives and physically works in Bangladesh throughout all of 2026 (meeting Physical Presence with 345 days abroad) earning a ${fmt(salary)} salary. What is the maximum 2026 Form 2555 FEIE exclusion on Schedule 1 Line 8d, and how is the remaining ${fmt(rem)} taxed?`,
+        `${name} পুরো ২০২৬ সাল বাংলাদেশে অবস্থান ও কাজ করে (৩৪৫ দিন বিদেশে) ${fmt(salary)} বেতন পেয়েছেন। Schedule 1 Line 8d-তে ২০২৬ সালের সর্বোচ্চ Form 2555 FEIE ছাড় কত এবং অবশিষ্ট ${fmt(rem)}-এ কীভাবে ট্যাক্স বসবে?`,
+        [
+          {
+            textEn: `-${fmt(132900)} on Schedule 1 Line 8d; the remaining ${fmt(rem)} is taxed at higher stacked brackets via the Foreign Earned Income Tax Worksheet`,
+            textBn: `Schedule 1 Line 8d-তে -${fmt(132900)} বাদ যাবে; বাকি ${fmt(rem)} Tax-Stacking নিয়মে ওপরের উচ্চ হারে করযোগ্য হবে`,
+            isCorrect: true,
+          },
+          {
+            textEn: `-${fmt(132900)} on Schedule 1 Line 8d; the remaining ${fmt(rem)} starts fresh in the lowest 10%/12% tax brackets`,
+            textBn: `Schedule 1 Line 8d-তে -${fmt(132900)} বাদ যাবে এবং বাকি ${fmt(rem)} সর্বনিম্ন ১০%/১২% স্তর থেকে শুরু হবে`,
+            isCorrect: false,
+          },
+          {
+            textEn: `-${fmt(salary)} full exclusion (unlimited for U.S. citizens abroad); $0 taxable income`,
+            textBn: `পুরো ${fmt(salary)} বাদ যাবে (বিদেশি আয়ে কোনো সীমা নেই); $0 করযোগ্য আয়`,
+            isCorrect: false,
+          },
+          {
+            textEn: `$0 FEIE — Form 2555 only applies when working for a U.S.-incorporated company`,
+            textBn: `$0 FEIE — কেবল আমেরিকান কোম্পানিতে চাকরি করলেই Form 2555 পাওয়া যায়`,
+            isCorrect: false,
+          },
+        ],
+        `Answer: Max 2026 FEIE = $132,900 per qualifying individual (reported as -$132,900 on Schedule 1 Line 8d), and the remaining ${fmt(rem)} uses the Foreign Earned Income Tax Worksheet (Tax-Stacking Rule).`,
+        `উত্তর: ২০২৬ সর্বোচ্চ FEIE = $132,900 (-$132,900 হিসেবে Schedule 1 Line 8d-তে বসে), এবং অবশিষ্ট ${fmt(rem)} Tax-Stacking ওয়ার্কশিটে ওপরের ট্যাক্স স্তরে হিসাব হয়।`,
+        'Report foreign salary on Form 1040 FIRST, apply -$132,900 on Sch 1 Line 8d, and run the Tax-Stacking Worksheet.',
+        'আগে 1040-এ আয় বসিয়ে Schedule 1 Line 8d-তে -$132,900 দেখান এবং Tax-Stacking ওয়ার্কশিট চেক করুন।'
+      );
+    },
+  },
+  // FOREIGN INCOME SINGLE 2: Remote Work Sourcing Trap (Texas -> Bangladesh Bank)
+  {
+    topic: 'foreign-income',
+    session: 'Form 1040 & IRS',
+    gen: (uid) => {
+      const name = pick(NAMES);
+      const salary = pick([80000, 95000, 110000]);
+      return buildQuestion(
+        uid,
+        'Form 1040 & IRS',
+        'FEIE Sourcing · Physical Work Location',
+        `${name} lives in Texas all of 2026 and works remotely from a home office in Dallas for a company headquartered in Dhaka, Bangladesh, which deposits ${fmt(salary)} directly into ${name}'s Bangladesh bank account. How much FEIE can ${name} claim on Form 2555?`,
+        `${name} পুরো ২০২৬ সাল টেক্সাসে বসবাস করে ডালাস থেকে রিমোটলি ঢাকার একটি কোম্পানিতে কাজ করেছেন এবং কোম্পানি ${fmt(salary)} সরাসরি ${name}-এর বাংলাদেশি ব্যাংক অ্যাকাউন্টে দিয়েছে। Form 2555-এ কত FEIE পাবেন?`,
+        [
+          {
+            textEn: `$0 FEIE — income is U.S.-source because ${name} physically performed the work in Texas (and check FBAR if BD account > $10,000!)`,
+            textBn: `$0 FEIE — কাজটি টেক্সাসে বসে করায় এটি U.S.-source আয় (তবে বাংলাদেশ অ্যাকাউন্ট > $10,000 হলে FBAR চেক করতে হবে!)`,
+            isCorrect: true,
+          },
+          {
+            textEn: `-${fmt(salary)} full FEIE because the employer is foreign and funds landed in a Bangladesh bank account`,
+            textBn: `পুরো ${fmt(salary)} FEIE পাবেন কারণ নিয়োগকর্তা বিদেশি এবং টাকা বাংলাদেশি ব্যাংকে এসেছে`,
+            isCorrect: false,
+          },
+          {
+            textEn: `-${fmt(salary)} FEIE only if a U.S. Form W-2 was NOT issued`,
+            textBn: `U.S. W-2 না দিলে তবেই ${fmt(salary)} FEIE পাওয়া যাবে`,
+            isCorrect: false,
+          },
+          {
+            textEn: '50% of salary qualifies as foreign earned income',
+            textBn: 'বেতনের ৫০% বিদেশি আয় হিসেবে ছাড় পাবে',
+            isCorrect: false,
+          },
+        ],
+        `Answer: $0 FEIE. Salary sourcing follows where the employee PHYSICALLY performs the services (Texas = U.S.-source), regardless of employer country or bank account location. Still check FBAR (FinCEN 114) if Bangladesh account balances exceeded $10,000!`,
+        `উত্তর: $0 FEIE। কাজের ভৌত অবস্থান (টেক্সাস) অনুযায়ী আয় কোন দেশের তা নির্ধারিত হয়—ব্যাংক বা কোম্পানির দেশ অনুযায়ী নয়। তবে বিদেশি ব্যাংক অ্যাকাউন্ট >$10,000 হলে FBAR লাগবে।`,
+        'Always verify physical work location and passport dates before opening Form 2555.',
+        'Form 2555 করার আগে সবসময় ক্লায়েন্ট শারীরিকভাবে কোথায় কাজ করেছেন তা যাচাই করুন।'
+      );
+    },
+  },
+  // FOREIGN INCOME SINGLE 3: Foreign Housing Exclusion vs Deduction ($39,870 / $21,264)
+  {
+    topic: 'foreign-income',
+    session: 'Form 1040 & IRS',
+    gen: (uid) => {
+      const rentPlusUtil = pick([30000, 35000, 38000, 42000]);
+      const capped = Math.min(rentPlusUtil, 39870);
+      const benefit = Math.max(0, capped - 21264);
+      const isSe = Math.random() > 0.5;
+      return buildQuestion(
+        uid,
+        'Form 1040 & IRS',
+        '2026 Foreign Housing ($39,870 / $21,264)',
+        `A qualifying 2026 expat (${isSe ? 'self-employed abroad on Schedule C' : 'employed abroad on wages'}) has ${fmt(rentPlusUtil)} of allowable foreign rent and utilities (excluding telephone & mortgage principal). Using the 2026 standard limit ($39,870) and base housing amount ($21,264), what is the potential housing benefit and where does it report?`,
+        `বিদেশে বসবাসরত একজন যোগ্য করদাতার (${isSe ? 'স্ব-কর্মসংস্থিত / Schedule C' : 'চাকরিজীবী'}) ২০২৬-এ বাসাভাড়া ও ইউটিলিটি (টেলিফোন বাদে) খরচ হয়েছে ${fmt(rentPlusUtil)}। স্ট্যান্ডার্ড সীমা ($39,870) ও বেস ($21,264) ব্যবহার করলে কত হাউজিং বেনিফিট হবে এবং কোথায় বসবে?`,
+        [
+          {
+            textEn: `${fmt(benefit)} (${isSe ? 'Foreign Housing Deduction → Schedule 1 Part II Line 24j' : 'Foreign Housing Exclusion → Schedule 1 Part I Line 8d'})`,
+            textBn: `${fmt(benefit)} (${isSe ? 'Housing Deduction → Schedule 1 Line 24j' : 'Housing Exclusion → Schedule 1 Line 8d'})`,
+            isCorrect: true,
+          },
+          {
+            textEn: `${fmt(benefit)} (${isSe ? 'Schedule 1 Part I Line 8d' : 'Schedule 1 Part II Line 24j'})`,
+            textBn: `${fmt(benefit)} (${isSe ? 'Schedule 1 Line 8d' : 'Schedule 1 Line 24j'})`,
+            isCorrect: false,
+          },
+          {
+            textEn: `${fmt(rentPlusUtil)} full expenses deducted dollar-for-dollar with no $21,264 base subtraction`,
+            textBn: `$21,264 বেস বাদ না দিয়েই পুরো ${fmt(rentPlusUtil)} বাদ যাবে`,
+            isCorrect: false,
+          },
+          {
+            textEn: '$0 — mortgage principal and foreign rent never qualify on Form 2555',
+            textBn: '$0 — বিদেশে কোনো বাসাভাড়ার ওপরই ছাড় মেলে না',
+            isCorrect: false,
+          },
+        ],
+        `Answer: Cap actual housing at $39,870 (${fmt(capped)}), then subtract the 2026 base housing amount ($21,264) = ${fmt(benefit)}. Employees report the Housing Exclusion on Line 8d; self-employed taxpayers report the Housing Deduction on Schedule 1 Line 24j.`,
+        `উত্তর: সর্বোচ্চ $39,870 সীমা ধরে (${fmt(capped)}) তার থেকে $21,264 বেস বাদ দিলে ${fmt(benefit)} পাওয়া যায়। চাকরিজীবীরা পান Line 8d-তে এবং স্ব-কর্মসংস্থিতরা পান Line 24j-তে।`,
+        'Qualifying housing includes rent, utilities (NO telephone), residential parking, and furniture rental — NOT home purchase, mortgage principal, or domestic labor.',
+        'ভাড়া, ইউটিলিটি (টেলিফোন নয়), পার্কিং ও আসবাব ভাড়া এতে আসে—বাড়ি কেনা বা মর্টগেজের আসল নয়।'
+      );
+    },
+  },
+  // FOREIGN INCOME SINGLE 4: FTC Limitation Formula & Carryover
+  {
+    topic: 'foreign-income',
+    session: 'Form 1040 & IRS',
+    gen: (uid) => {
+      const ww = 100000;
+      const fs = pick([20000, 30000, 40000]);
+      const usTax = pick([15000, 18000, 20000]);
+      const limit = Math.round(usTax * (fs / ww));
+      const paid = limit + pick([1500, 2500, 3000]);
+      const excess = paid - limit;
+      return buildQuestion(
+        uid,
+        'Form 1040 & IRS',
+        'Form 1116 · FTC Limit & Carryover',
+        `A taxpayer has ${fmt(fs)} of foreign-source taxable income, ${fmt(ww)} of worldwide taxable income, ${fmt(usTax)} of U.S. income tax before FTC, and paid ${fmt(paid)} in qualifying foreign income taxes (single basket). What is the Allowed FTC on Schedule 3 Line 1 and the unused carryover?`,
+        `একজন করদাতার বিদেশি করযোগ্য আয় ${fmt(fs)}, মোট বিশ্বব্যাপী করযোগ্য আয় ${fmt(ww)}, FTC-র আগে U.S. ইনকাম ট্যাক্স ${fmt(usTax)} এবং বিদেশে পরিশোধিত যোগ্য ইনকাম ট্যাক্স ${fmt(paid)}। Schedule 3 Line 1-এ কত FTC অনুমোদিত হবে ও কত ক্যারীওভার থাকবে?`,
+        [
+          {
+            textEn: `Allowed FTC = ${fmt(limit)}; Unused ${fmt(excess)} carries BACK 1 year then FORWARD 10 years`,
+            textBn: `অনুমোদিত FTC = ${fmt(limit)}; অব্যবহৃত ${fmt(excess)} ১ বছর ব্যাক এবং ১০ বছর ফরওয়ার্ড হবে`,
+            isCorrect: true,
+          },
+          {
+            textEn: `Allowed FTC = ${fmt(paid)} in full (dollar-for-dollar refund on Schedule 3); $0 carryover`,
+            textBn: `পুরো ${fmt(paid)} অনুমোদিত হবে; কোনো ক্যারীওভার নেই`,
+            isCorrect: false,
+          },
+          {
+            textEn: `Allowed FTC = ${fmt(limit)}; Unused ${fmt(excess)} carries BACK 3 years then FORWARD 5 years`,
+            textBn: `অনুমোদিত FTC = ${fmt(limit)}; অব্যবহৃত ${fmt(excess)} ৩ বছর ব্যাক ও ৫ বছর ফরওয়ার্ড`,
+            isCorrect: false,
+          },
+          {
+            textEn: `Allowed FTC = $0 unless the taxpayer lived outside the United States for at least 330 days`,
+            textBn: `৩৩০ দিন বিদেশে না থাকলে FTC = $0`,
+            isCorrect: false,
+          },
+        ],
+        `Answer: FTC Limit = ${fmt(usTax)} × (${fmt(fs)} ÷ ${fmt(ww)}) = ${fmt(limit)}. Allowed FTC = lesser of ${fmt(paid)} paid or ${fmt(limit)} limit = ${fmt(limit)}. The excess ${fmt(excess)} carries back 1 year (to 2025) and forward up to 10 years within the same income category.`,
+        `উত্তর: FTC সীমা = ${fmt(usTax)} × (${fmt(fs)} ÷ ${fmt(ww)}) = ${fmt(limit)}। এর চেয়ে বেশি দেওয়া ${fmt(excess)} ১ বছর পেছনে (২০২৫) ও ১০ বছর সামনে নেওয়া যাবে।`,
+        'Always track Form 1116 carryovers SEPARATELY by category (Passive vs General vs Foreign Branch).',
+        'Form 1116-এর অব্যবহৃত ক্রেডিট প্রতিটি ক্যাটাগরি অনুযায়ী আলাদাভাবে হিসাব রাখবেন।'
+      );
+    },
+  },
+  // FOREIGN INCOME SINGLE 5: Expat Deadlines (June 15 / Form 2350) & Direct Election / Texas BD Case
+  {
+    topic: 'foreign-income',
+    session: 'Form 1040 & IRS',
+    gen: (uid) => {
+      const name = pick(NAMES);
+      return buildQuestion(
+        uid,
+        'Form 1040 & IRS',
+        '2026 Expat Deadlines & Direct FTC ($300/$600)',
+        `Which statement accurately reflects 2026 international filing deadlines and Form 1116 rules for taxpayer ${name}?`,
+        `${name}-এর ২০২৬ সালের আন্তর্জাতিক ডেডলাইন ও Form 1116 নিয়ম নিয়ে নিচের কোন বক্তব্যটি সঠিক?`,
+        [
+          {
+            textEn: 'Living abroad grants an automatic extension to FILE until June 15, 2027 (but interest runs from April 15); Form 2350 grants extra time to meet FEIE tests; Form 1116 is waived only if passive tax <= $300 ($600 MFJ)',
+            textBn: 'বিদেশে থাকলে অটোমেটিক ১৫ জুন পর্যন্ত ফাইলিং সময় মেলে (তবে সুদ ১৫ এপ্রিল থেকেই); ৩৩০ দিন পূর্ণ করতে Form 2350 লাগে; এবং কেবল <=$300/$600 Passive ট্যাক্সেই Form 1116 ছাড়া সরাসরি ক্রেডিট মেলে',
+            isCorrect: true,
+          },
+          {
+            textEn: 'Living abroad extends both filing AND tax payment interest-free until October 15, 2027 without filing any form',
+            textBn: 'বিদেশে থাকলে কোনো ফর্ম ছাড়াই ১৫ অক্টোবর পর্যন্ত বিনা সুদে ট্যাক্স জমা দেওয়া যায়',
+            isCorrect: false,
+          },
+          {
+            textEn: 'Claiming FEIE on Form 2555 automatically satisfies FBAR (FinCEN 114) and Form 8938 reporting if total tax is $0',
+            textBn: 'Form 2555-এ ট্যাক্স $0 হলে আলাদাভাবে FBAR বা Form 8938 দিতে হয় না',
+            isCorrect: false,
+          },
+          {
+            textEn: 'A taxpayer living in Texas with $1,500 Bangladesh bank tax withheld cannot claim FTC and can instead exclude the interest using Form 2555',
+            textBn: 'টেক্সাসের বাসিন্দা বাংলাদেশ ব্যাংকের $1,500 ট্যাক্সে FTC পাবেন না বরং Form 2555 দিয়ে সুদ বাদ দেবেন',
+            isCorrect: false,
+          },
+        ],
+        'Answer: U.S. citizens abroad get an automatic 2-month filing extension to June 15, 2027 (payment interest still starts April 15), Form 4868 extends to Oct 15, and Form 2350 requests extra time to qualify for FEIE. Form 1116 is skipped only when all foreign income is passive on payee statements and tax <= $300 ($600 MFJ).',
+        'উত্তর: বিদেশে থাকা নাগরিকদের ফাইলিং ১৫ জুন পর্যন্ত অটোমেটিক (কিন্তু সুদ ১৫ এপ্রিল থেকেই); ৩৩০ দিনের সময় পেতে Form 2350 লাগে; আর কেবল <=$300/$600 প্যাসিভ ট্যাক্সে Form 1116 লাগে না।',
+        'Never skip FBAR ($10,000+ aggregate anytime) — Form 1040/FEIE does NOT cover FBAR or Form 8938.',
+        'মোট বিদেশি অ্যাকাউন্ট >$10,000 হলেই FBAR আলাদাভাবে ফাইল করুন—FEIE দিলে তা মাফ হয় না।'
+      );
+    },
+  },
 ];
 
 export const EXTRA_TOPIC_MULTIS: TaggedGenerator[] = [
@@ -4388,6 +4611,116 @@ export const EXTRA_TOPIC_MULTIS: TaggedGenerator[] = [
         'উত্তর: Code W HSA দুবার বাদ দেওয়া যায় না; 1099-INT Box 2 আলাদা করে Line 18-এ বসে; Pre-2019 Alimony-তে SSN/তারিখ লাগে এবং 24a–24k যোগ হয়ে Line 25-এ যায়।',
         'Double-check these high-frequency traps: MFS = $0 Student Loan Interest, Civilian Move = $0 Form 3903, W-2 Code W = no double deduction.',
         'তিনটি বড় ফাঁদ: MFS-এ স্টুডেন্ট লোন $0, বেসরকারি মুভিং $0, আর W-2 Code W দুবার বাদ দেওয়া যায় না।'
+      );
+    },
+  },
+
+  // Foreign Income Multi 1: FEIE (Form 2555) Qualification, Tax-Stacking & Side Effects
+  {
+    topic: 'foreign-income',
+    session: 'Form 1040 & IRS',
+    gen: (uid) => {
+      const numCorrect = Math.random() > 0.5 ? 2 : 3;
+      const correctPool = [
+        {
+          textEn: '2026 FEIE cap is $132,900 per qualifying individual ($265,800 combined MFJ if both work abroad), prorated for partial qualifying years',
+          textBn: '২০২৬ FEIE সীমা জনপ্রতি $132,900 ($265,800 দম্পতি) এবং আংশিক বছরে দিনের অনুপাতে প্রোরেট হয়',
+        },
+        {
+          textEn: 'Income remaining above FEIE uses the Tax-Stacking Worksheet (taxed at higher marginal rates, NOT starting at 10%)',
+          textBn: 'FEIE বাদ দিয়ে বাকি আয়ে Tax-Stacking ওয়ার্কশিট অনুযায়ী ওপরের উচ্চ ট্যাক্স রেট বসে',
+        },
+        {
+          textEn: 'Claiming FEIE does NOT eliminate 15.3% SE tax, blocks EITC/refundable ACTC, and revoking FEIE bars re-election for 5 years',
+          textBn: 'FEIE নিলে ১৫.৩% SE ট্যাক্স মাফ হয় না, EITC/ACTC বন্ধ হয় এবং বাতিল করলে ৫ বছর আর নেওয়া যায় না',
+        },
+        {
+          textEn: 'Both Form 2555 (FEIE) and Form 1116 (FTC) can be used on the same return ONLY for DIFFERENT income (e.g., FEIE on foreign salary + FTC on bank interest)',
+          textBn: 'ভিন্ন ভিন্ন আয়ের ক্ষেত্রে (যেমন বেতনে FEIE ও সুদে FTC) একই রিটার্নে Form 2555 ও 1116 দুটোই ব্যবহার করা যায়',
+        },
+      ];
+      const distractorPool = [
+        {
+          textEn: 'Foreign bank interest, foreign dividends, and Social Security benefits qualify for the $132,900 Form 2555 exclusion',
+          textBn: 'বিদেশি ব্যাংকের সুদ, ডিভিডেন্ড ও পেনশনও Form 2555-এ $132,900 ছাড় পায়',
+        },
+        {
+          textEn: 'Foreign taxes paid on income excluded under Form 2555 can also be claimed as a Foreign Tax Credit on Form 1116',
+          textBn: 'Form 2555 দিয়ে বাদ দেওয়া আয়ের ওপর দেওয়া বিদেশি ট্যাক্স দিয়ে Form 1116 FTC-ও নেওয়া যায়',
+        },
+        {
+          textEn: 'Home purchase costs, mortgage principal, and telephone bills qualify for the Foreign Housing Exclusion',
+          textBn: 'বাড়ি কেনার খরচ, মর্টগেজের আসল ও ফোনের বিল Foreign Housing ছাড়ে গণ্য হয়',
+        },
+      ];
+      return buildMultiQuestion(
+        uid,
+        'Form 1040 & IRS',
+        'Multi-Select · FEIE 2555 & Housing Rules',
+        'Auditing a 2026 Form 2555 (FEIE & Foreign Housing) tax return, which statements are TRUE? Select all that apply.',
+        '২০২৬ Form 2555 (FEIE ও হাউজিং) রিটার্ন যাচাই করার সময় নিচের কোন বক্তব্যগুলো সঠিক? সঠিক সবগুলো সিলেক্ট করুন।',
+        correctPool,
+        distractorPool,
+        numCorrect,
+        'Answer: 2026 FEIE caps at $132,900 ($265,800 MFJ) prorated; remaining income stacks at higher brackets; SE tax/5-yr revocation/EITC-ACTC traps apply; and FEIE + FTC may coexist only on separate income streams. Interest/dividends, double-dipping FTC, and mortgage principal/phone bills are ineligible.',
+        'উত্তর: ২০২৬ সীমা $132,900, বাকি আয়ে Tax-Stacking, SE ট্যাক্স/EITC/৫-বছরের ফাঁদ থাকে এবং ভিন্ন আয়ে FEIE+FTC একসাথে চলে। সুদ, মর্টগেজ বা ডাবল ক্রেডিট অবৈধ।',
+        'Verify 330+ days abroad (Physical Presence) or full-year Bona Fide Residence + physical work location.',
+        'অবশ্যই বিদেশে ৩৩০+ দিন বা পুরো বছরের অবস্থান এবং কাজ করার স্থান যাচাই করুন।'
+      );
+    },
+  },
+
+  // Foreign Income Multi 2: FTC (Form 1116) Categories, Eligible Taxes & International Reporting
+  {
+    topic: 'foreign-income',
+    session: 'Form 1040 & IRS',
+    gen: (uid) => {
+      const numCorrect = Math.random() > 0.5 ? 2 : 3;
+      const correctPool = [
+        {
+          textEn: 'Use SEPARATE Forms 1116 for distinct income categories (Passive, General, Foreign Branch, Treaty-Resourced, Section 951A)',
+          textBn: 'আলাদা আয়ের ক্যাটাগরির (Passive, General, Foreign Branch ইত্যাদি) জন্য আলাদা আলাদা Form 1116 করতে হয়',
+        },
+        {
+          textEn: 'Taxpayers living inside the U.S. (e.g., Texas) may claim FTC for foreign income tax withheld on foreign bank interest',
+          textBn: 'আমেরিকায় (যেমন টেক্সাসে) বসবাস করেও বিদেশি ব্যাংক সুদের কাটা ট্যাক্সে FTC নেওয়া যায়',
+        },
+        {
+          textEn: 'Foreign individual income tax, salary withholding, and dividend/interest tax qualify for FTC; VAT, sales tax, property tax, and customs duties do NOT',
+          textBn: 'বিদেশি আয়কর ও সুদ/ডিভিডেন্ডে কাটা ট্যাক্স FTC-তে আসে; কিন্তু VAT, সেলস ট্যাক্স, প্রোপার্টি ট্যাক্স ও শুল্ক আসে না',
+        },
+        {
+          textEn: 'FBAR (FinCEN 114 > $10k) and Form 8938 are separate filings — filing Form 1040 or FEIE does NOT satisfy them (watch Form 3520, 5471, 8621 too!)',
+          textBn: 'FBAR (FinCEN 114 >$10k) ও Form 8938 আলাদা ফাইলিং—1040 বা FEIE ফাইল করলেই এগুলো মাফ হয় না',
+        },
+      ];
+      const distractorPool = [
+        {
+          textEn: 'Combine foreign bank interest and foreign salary onto a single General-category Form 1116 to maximize the credit',
+          textBn: 'বেশি ক্রেডিট পেতে বিদেশি ব্যাংক সুদ ও বেতন একই Form 1116-এ যোগ করে দেবেন',
+        },
+        {
+          textEn: 'Foreign VAT, property tax, and foreign customs duties qualify dollar-for-dollar on Form 1116',
+          textBn: 'বিদেশি VAT, প্রোপার্টি ট্যাক্স ও কাস্টমস শুল্কের ওপর Form 1116 ক্রেডিট পাওয়া যায়',
+        },
+        {
+          textEn: 'FTC carryback is 5 years and carryforward is 2 years regardless of income category',
+          textBn: 'অব্যবহৃত FTC ৫ বছর ব্যাক ও ২ বছর ফরওয়ার্ড হয়',
+        },
+      ];
+      return buildMultiQuestion(
+        uid,
+        'Form 1040 & IRS',
+        'Multi-Select · FTC Baskets, Eligible Taxes & FBAR',
+        'Reviewing Foreign Tax Credit (Form 1116) and International Reporting compliance, which rules are ACCURATE? Select all that apply.',
+        'Form 1116 (FTC) এবং আন্তর্জাতিক রিপোর্টিং নিয়ম নিয়ে নিচের কোন তথ্যগুলো সঠিক? সবগুলো সিলেক্ট করুন।',
+        correctPool,
+        distractorPool,
+        numCorrect,
+        'Answer: Separate Forms 1116 per basket (never mix Passive & General); U.S. residents can claim FTC; only net income/withholding taxes qualify (not VAT/property tax/customs); unused credits carry back 1 yr / forward 10 yrs; and FBAR/8938 apply separately from Form 1040/FEIE.',
+        'উত্তর: প্রতিটি বাস্কেটের জন্য আলাদা Form 1116 লাগে; আমেরিকায় বসেও FTC মেলে; VAT/প্রোপার্টি ট্যাক্স বাদ; এবং FBAR/8938 আলাদাভাবে ফাইল করতে হয়।',
+        'Compare Complete Methods (FEIE vs FTC vs Combined) on overall tax, SE tax, EITC/ACTC & carryovers — never pick solely on largest exclusion.',
+        'শুধু বড় অঙ্ক দেখে নয়, বরং সামগ্রিক ট্যাক্স, ACTC ও ক্যারীওভার মিলিয়ে FEIE, FTC বা Combined পদ্ধতি বেছে নিন।'
       );
     },
   },

@@ -15,6 +15,7 @@ export type NavTargetTab =
   | 'schedules-hub'
   | 'payroll'
   | 'income-flow'
+  | 'foreign-income'
   | 'tricks-tables';
 
 export interface TaxAcronymEntry {
@@ -308,17 +309,17 @@ export const TAX_ACRONYMS_DATA: TaxAcronymEntry[] = [
   {
     id: 'acr-feie',
     acronym: 'FEIE (Form 2555)',
-    aliases: ['Foreign Earned Income Exclusion', 'Form 2555'],
+    aliases: ['Foreign Earned Income Exclusion', 'Form 2555', 'Physical Presence Test', 'Bona Fide Residence'],
     fullForm: 'Foreign Earned Income Exclusion',
     category: 'Form 1040 & Income',
     whereReported: 'Form 2555 -> Negative number on Schedule 1 Line 8d (Housing Deduction -> Line 24j)',
-    key2026RuleEn: '2026 FEIE cap: $132,900 per qualifying expat passing the Physical Presence Test (330 full days abroad) or Bona Fide Residence Test.',
-    meaningEn: 'Allows U.S. citizens/residents living and working abroad to exclude up to $132,900 (2026) of foreign wages/self-employment income from U.S. income tax (does NOT waive Schedule SE tax!).',
-    meaningBn: 'বিদেশে ৩৩০ দিন থাকা বা স্থায়ী বাসিন্দা U.S. নাগরিকদের বিদেশি আয়ের সর্বোচ্চ $132,900 (২০২৬) পর্যন্ত ইনকাম ট্যাক্স থেকে বাদ যায় (Form 2555 → Line 8d)। তবে SE ট্যাক্স মওকুফ হয় না।',
-    exampleEn: 'U.S. designer living in Berlin earns $110,000 -> Files Form 2555 -> Shows -$110,000 on Schedule 1 Line 8d, wiping out federal income tax on wages (unless electing FTC Form 1116 instead).',
-    exampleBn: 'বার্লিনে বসবাসরত মার্কিন কর্মী $110,000 আয় করলে Form 2555 দিয়ে Schedule 1 Line 8d-তে -$110,000 বাদ দেবেন।',
-    targetTab: 'schedule-1',
-    targetHint: 'Schedule 1 Part I Line 8d & Part II Line 24j',
+    key2026RuleEn: '2026 FEIE cap: $132,900 ($265,800 MFJ combined) + Housing max $39,870 above $21,264 base; requires 330+ days abroad (PPT) or full-year Bona Fide Residence; revocation bars re-election for 5 yrs.',
+    meaningEn: 'Allows U.S. citizens/residents living and working abroad to exclude up to $132,900 (2026) of foreign wages/self-employment income from U.S. income tax (uses Tax-Stacking Worksheet; does NOT waive Schedule SE tax; blocks EITC/ACTC!).',
+    meaningBn: 'বিদেশে ৩৩০ দিন থাকা বা স্থায়ী বাসিন্দা U.S. নাগরিকদের বিদেশি আয়ের সর্বোচ্চ $132,900 (২০২৬, ও হাউজিং $39,870/$21,264) ইনকাম ট্যাক্স থেকে বাদ যায় (Form 2555 → Line 8d)। তবে SE ট্যাক্স মাফ হয় না এবং EITC/ACTC বন্ধ হয়।',
+    exampleEn: 'U.S. expat in Dubai earns $120,000 -> Files Form 2555 -> Shows -$120,000 on Schedule 1 Line 8d (works even with $0 foreign tax paid!).',
+    exampleBn: 'দুবাইয়ে কর্মরত মার্কিন কর্মী $120,000 আয় করলে Form 2555 দিয়ে Schedule 1 Line 8d-তে -$120,000 বাদ দেবেন।',
+    targetTab: 'foreign-income',
+    targetHint: 'Foreign Income (FEIE & FTC) · Form 2555 & Schedule 1 Line 8d',
   },
   {
     id: 'acr-ftc',
@@ -326,14 +327,14 @@ export const TAX_ACRONYMS_DATA: TaxAcronymEntry[] = [
     aliases: ['Foreign Tax Credit', 'Form 1116'],
     fullForm: 'Foreign Tax Credit',
     category: 'Form 1040 & Income',
-    whereReported: 'Form 1116 -> Schedule 3 Line 1 (Direct up to $300 Single / $600 MFJ passive tax on 1099-DIV/INT)',
-    key2026RuleEn: 'Dollar-for-dollar credit for foreign income taxes paid (avoid double taxation); skip Form 1116 election if strictly passive foreign tax <= $300 Single / $600 MFJ.',
-    meaningEn: 'Reduces U.S. income tax dollar-for-dollar for income taxes already paid to a foreign country on the same income (unused credits carry back 1 yr / forward 10 yrs).',
-    meaningBn: 'বিদেশে কোনো আয়ের ওপর আগে থেকেই ইনকাম ট্যাক্স দিয়ে থাকলে ডাবল ট্যাক্স ঠেকাতে Form 1116 দিয়ে ডলারের বিপরীতে ডলার ক্রেডিট পাওয়া যায় (<= $300/$600 প্যাসিভ হলে Form 1116 লাগে না)।',
-    exampleEn: 'Brokerage 1099-DIV Box 7 shows $180 foreign tax paid on international ETFs -> claim $180 directly on Schedule 3 Line 1 without even needing Form 1116!',
-    exampleBn: '1099-DIV Box 7-এ $180 বিদেশি ট্যাক্স কাটা থাকলে (Single <= $300) Form 1116 ছাড়াই সরাসরি Schedule 3 Line 1-এ $180 ক্রেডিট মেলে।',
-    targetTab: 'schedules-hub',
-    targetHint: 'Schedule 3 · Credits',
+    whereReported: 'Form 1116 (Passive/General/Branch/Treaty/951A) -> Schedule 3 Line 1 ($300/$600 direct passive cap)',
+    key2026RuleEn: 'Dollar-for-dollar credit capped at U.S. Tax × (Foreign Taxable ÷ Worldwide Taxable). Unused credits carry back 1 yr / forward 10 yrs per basket; taxpayers inside the U.S. can claim it too!',
+    meaningEn: 'Reduces U.S. income tax dollar-for-dollar for qualifying foreign income taxes paid (separate Form 1116 per basket: Passive, General, Foreign Branch, Treaty, 951A). Skip Form 1116 only if strictly passive foreign tax <= $300 Single / $600 MFJ.',
+    meaningBn: 'বিদেশে ইনকাম ট্যাক্স দিলে ডাবল ট্যাক্স ঠেকাতে Form 1116-এ ক্রেডিট পাওয়া যায় (আমেরিকায় বসে ব্যাংক সুদের ট্যাক্সেও প্রযোজ্য; ১ বছর ব্যাক / ১০ বছর ফরওয়ার্ড; <= $300/$600 প্যাসিভ হলে Form 1116 লাগে না)।',
+    exampleEn: 'Texas resident pays $1,500 Bangladesh bank tax on $10,000 interest -> claims Passive FTC on Form 1116 → Schedule 3 Line 1 without living abroad!',
+    exampleBn: 'টেক্সাসের বাসিন্দা বাংলাদেশের ব্যাংক সুদে $1,500 ট্যাক্স দিলে আমেরিকায় বসেই Form 1116-এ FTC ক্রেডিট নিতে পারবেন!',
+    targetTab: 'foreign-income',
+    targetHint: 'Foreign Income (FEIE & FTC) · Form 1116 & Schedule 3 Line 1',
   },
   {
     id: 'acr-nol',
@@ -768,8 +769,8 @@ export const TAX_ACRONYMS_DATA: TaxAcronymEntry[] = [
     meaningBn: 'বিদেশে সব ব্যাংক অ্যাকাউন্ট মিলিয়ে বছরের যেকোনো ১ দিনের মোট ব্যালেন্স $10,000 ছাড়ালেই আলাদাভাবে FBAR (FinCEN 114) ফাইল করা বাধ্যতামূলক (Schedule B Part III); আর বড় অংকে Form 8938 লাগে।',
     exampleEn: 'U.S. resident moves $12,000 through a foreign bank account for just 3 days to buy family property -> ends year at $500 -> MUST file FBAR (FinCEN 114)!',
     exampleBn: 'বিদেশি অ্যাকাউন্টে মাত্র ৩ দিনের জন্য $12,000 রেখে বছর শেষে $500 থাকলেও FBAR ফাইল করা বাধ্যতামূলক!',
-    targetTab: 'schedules-hub',
-    targetHint: 'All 14 Schedules · Schedule B Part III',
+    targetTab: 'foreign-income',
+    targetHint: 'Foreign Income · Other International Forms (FBAR & 8938)',
   },
   {
     id: 'acr-obbba-seed',

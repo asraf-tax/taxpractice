@@ -133,7 +133,7 @@ export const SCHEDULE_1_PART_2_LINES: Schedule1Part2LineItem[] = [
   {
     id: 'p2-line-12',
     lineNumber: 'Line 12',
-    titleEn: 'Certain Business Expenses of Reservists, Performing Artists & Fee-Basis Govt Officials',
+    titleEn: 'Certain Business Expenses of Reservists, Performing Artists, and Fee-Basis Government Officials',
     titleBn: 'রিজার্ভিস্ট, পারফর্মিং আর্টিস্ট ও ফি-ভিত্তিক সরকারি কর্মকর্তার ব্যবসার খরচ (Form 2106)',
     category: 'Special / Info Only',
     shortHookEn: 'Requires Form 2106 — applies ONLY to Armed Forces Reservists, Qualified Performing Artists, and Fee-Basis Officials.',
@@ -231,7 +231,7 @@ export const SCHEDULE_1_PART_2_LINES: Schedule1Part2LineItem[] = [
   {
     id: 'p2-line-14',
     lineNumber: 'Line 14',
-    titleEn: 'Moving Expenses for Members of the Armed Forces (Form 3903)',
+    titleEn: 'Moving Expenses for Members of the Armed Forces',
     titleBn: 'সশস্ত্র বাহিনীর সদস্যদের স্থানান্তর খরচ (Form 3903)',
     category: 'Special / Info Only',
     shortHookEn: 'Civilian moving expenses are NOT deductible; strictly for active-duty U.S. Armed Forces (& intelligence community) on orders.',
@@ -269,9 +269,10 @@ export const SCHEDULE_1_PART_2_LINES: Schedule1Part2LineItem[] = [
   {
     id: 'p2-line-15',
     lineNumber: 'Line 15',
-    titleEn: 'Deductible Part of Self-Employment Tax (Trio Step 1)',
+    titleEn: 'Deductible Part of Self-Employment Tax',
     titleBn: 'Self-Employment Tax-এর ৫০% ডিডাকশন — SE Trio ধাপ ১ (Schedule SE)',
     category: 'Self-Employed',
+    highPriorityTag: 'SE Trio · Step 1 (Core)',
     phaseOutSingleEn: 'No Phase-out',
     phaseOutJointEn: 'No Phase-out',
     proSeriesCommandEn: 'Automatic Flow: No manual entry needed — flows automatically from Schedule SE based on Schedule C/F/K-1 income',
@@ -341,8 +342,8 @@ export const SCHEDULE_1_PART_2_LINES: Schedule1Part2LineItem[] = [
   {
     id: 'p2-line-16',
     lineNumber: 'Line 16',
-    titleEn: 'Self-Employed SEP, SIMPLE, and Solo 401(k) Plans (Trio Step 2)',
-    titleBn: 'স্ব-কর্মসংস্থিতদের SEP, SIMPLE ও Solo 401(k) প্ল্যান — SE Trio ধাপ ২',
+    titleEn: 'Self-Employed SEP, SIMPLE, and Qualified Retirement Plans',
+    titleBn: 'স্ব-কর্মসংস্থিতদের SEP, SIMPLE ও কোয়ালিফাইড রিটায়ারমেন্ট প্ল্যান (Solo 401k সহ)',
     category: 'Self-Employed',
     highPriorityTag: 'SE Trio · Step 2 (Core)',
     phaseOutSingleEn: 'No Phase-out',
@@ -420,10 +421,10 @@ export const SCHEDULE_1_PART_2_LINES: Schedule1Part2LineItem[] = [
   {
     id: 'p2-line-17',
     lineNumber: 'Line 17',
-    titleEn: 'Self-Employed Health Insurance Deduction (Trio Step 3 · Form 7206)',
-    titleBn: 'স্ব-কর্মসংস্থিতদের হেলথ ইনস্যুরেন্স — SE Trio ধাপ ৩ (Form 7206)',
+    titleEn: 'Self-Employed Health Insurance Deduction',
+    titleBn: 'স্ব-কর্মসংস্থিতদের হেলথ ইনস্যুরেন্স ডিডাকশন — SE Trio ধাপ ৩ (Form 7206)',
     category: 'Self-Employed',
-    highPriorityTag: 'SE Trio · Step 3 (Core)',
+    highPriorityTag: 'SE Trio · Step 3 (Form 7206)',
     phaseOutSingleEn: 'No Phase-out',
     phaseOutJointEn: 'No Phase-out',
     proSeriesCommandEn: 'Press F6 -> Type "7206" -> Open Form 7206 Wks -> Enter total qualified insurance premiums paid',
@@ -529,7 +530,7 @@ export const SCHEDULE_1_PART_2_LINES: Schedule1Part2LineItem[] = [
   {
     id: 'p2-line-19',
     lineNumber: 'Line 19a / 19b / 19c',
-    titleEn: 'Alimony Paid (+ Recipient SSN 19b & Agreement Date 19c)',
+    titleEn: 'Alimony Paid',
     titleBn: 'প্রদানকৃত অ্যালিমনি — Pre-2019 (19a টাকা, 19b SSN ও 19c তারিখ)',
     category: 'Special / Info Only',
     shortHookEn: 'ONLY agreements executed before Jan 1, 2019 qualify! Must enter Recipient SSN (19b) & Agreement Date (19c — info only, not added).',
@@ -589,8 +590,8 @@ export const SCHEDULE_1_PART_2_LINES: Schedule1Part2LineItem[] = [
   {
     id: 'p2-line-20',
     lineNumber: 'Line 20',
-    titleEn: 'Traditional IRA Deduction (+ Roth IRA Rules, Form 8606 & Backdoor Roth)',
-    titleBn: 'Traditional IRA ডিডাকশন (এবং Roth IRA, Form 8606 ও Backdoor Roth তুলনা)',
+    titleEn: 'IRA Deduction',
+    titleBn: 'IRA ডিডাকশন (Traditional IRA এবং Roth IRA / Form 8606 তুলনা)',
     category: 'Retirement & Education',
     highPriorityTag: '2026 Limits · Trad + Roth',
     phaseOutSingleEn: '$81,000 – $91,000 (if covered at work; No Phase-out if uncovered)',
@@ -675,7 +676,7 @@ export const SCHEDULE_1_PART_2_LINES: Schedule1Part2LineItem[] = [
   {
     id: 'p2-line-21',
     lineNumber: 'Line 21',
-    titleEn: 'Student Loan Interest Deduction (Form 1098-E)',
+    titleEn: 'Student Loan Interest Deduction',
     titleBn: 'শিক্ষা ঋণের সুদ ডিডাকশন (Student Loan Interest — Form 1098-E)',
     category: 'Retirement & Education',
     phaseOutSingleEn: '$85,000 – $100,000 ($0 at $100k+)',
@@ -756,7 +757,7 @@ export const SCHEDULE_1_PART_2_LINES: Schedule1Part2LineItem[] = [
   {
     id: 'p2-line-23',
     lineNumber: 'Line 23',
-    titleEn: 'Archer MSA Deduction (Form 8853)',
+    titleEn: 'Archer MSA Deduction',
     titleBn: 'আর্চার MSA ডিডাকশন (HSA-র মতো — Form 8853)',
     category: 'Special / Info Only',
     shortHookEn: 'Legacy medical savings account deduction (like HSA) for existing Archer MSA holders via Form 8853.',
@@ -782,8 +783,8 @@ export const SCHEDULE_1_PART_2_LINES: Schedule1Part2LineItem[] = [
   },
   {
     id: 'p2-line-24',
-    lineNumber: 'Lines 24a–24k, 24z → Line 25',
-    titleEn: 'Other Adjustments (Jury Duty, Attorney Fees, Form 2555 Housing, K-1 1041 Excess & More)',
+    lineNumber: 'Lines 24a–24z → Line 25',
+    titleEn: 'Other Adjustments & Total Other Adjustments',
     titleBn: 'অন্যান্য অ্যাডজাস্টমেন্ট (Line 24a–24z → যোগফল Line 25)',
     category: 'Special / Info Only',
     shortHookEn: 'Lines 24a–24z capture specialized adjustments (Jury duty pay repaid 24a, Attorney fees 24h/24i, Form 2555 Housing 24j, 1041 K-1 excess 24k), summed on Line 25.',
@@ -885,8 +886,8 @@ export const SCHEDULE_1_PART_2_LINES: Schedule1Part2LineItem[] = [
       },
       {
         term: '24j Form 2555 Housing Deduction vs Line 8d',
-        meaningEn: 'Self-employed U.S. expats use Line 24j for the foreign housing deduction; foreign W-2 employees use the Foreign Housing Exclusion inside Line 8d.',
-        meaningBn: 'বিদেশে থাকা স্ব-কর্মসংস্থিত আমেরিকানরা অতিরিক্ত বাসাভাড়ার ছাড় Line 24j-তে পান (আর চাকরিজীবীরা পান Line 8d-তে)।',
+        meaningEn: 'Self-employed U.S. expats use Line 24j for the foreign housing deduction; foreign W-2 employees use the Foreign Housing Exclusion inside Line 8d. 2026 standard limit = $39,870 minus $21,264 annual base (e.g., $35,000 rent/utilities -> $13,736 benefit); mortgage principal & phone bills do NOT qualify.',
+        meaningBn: 'বিদেশে থাকা স্ব-কর্মসংস্থিতরা ২০২৬-এ $21,264 বেস বাদে সর্বোচ্চ $39,870 সীমার ভেতরের বাড়িভাড়া/ইউটিলিটি (ফোন ছাড়া) খরচ Line 24j-তে পান; চাকরিজীবীরা পান Line 8d-তে।',
       },
       {
         term: '24k K-1 (Form 1041) §67(e) Excess Deductions',
@@ -898,7 +899,7 @@ export const SCHEDULE_1_PART_2_LINES: Schedule1Part2LineItem[] = [
   {
     id: 'p2-line-26',
     lineNumber: 'Line 26',
-    titleEn: 'Total Adjustments to Income (Flows to Form 1040 Line 10)',
+    titleEn: 'Total Adjustments to Income',
     titleBn: 'মোট Adjustments to Income (যায় Form 1040 Line 10-এ)',
     category: 'Core Adjustment',
     shortHookEn: 'Sum of Lines 11–23 + Line 25 (excluding 19b SSN & 19c Date) — flows directly to Form 1040 Line 10!',
@@ -959,25 +960,25 @@ export const PART2_DOCUMENT_TABLE: Part2DocMapRow[] = [
     commonDocument: 'Military Orders / Receipts (Form 3903)',
   },
   {
-    adjustmentEn: 'Deductible SE Tax (50% of Sch SE — Trio Step 1)',
+    adjustmentEn: 'Deductible Part of Self-Employment Tax',
     adjustmentBn: 'SE ট্যাক্সের ৫০% ডিডাকশন (Trio ধাপ ১)',
     line: 'Line 15',
     commonDocument: 'Schedule SE (auto 50%; subtracts BEFORE L16 & L17)',
   },
   {
-    adjustmentEn: 'SEP ($72k) / SIMPLE ($17k) / Solo 401(k) (Trio Step 2)',
+    adjustmentEn: 'Self-Employed SEP, SIMPLE, and Qualified Retirement Plans',
     adjustmentBn: 'স্ব-কর্মসংস্থিত রিটায়ারমেন্ট প্ল্যান (Trio ধাপ ২)',
     line: 'Line 16',
     commonDocument: 'Custodian Records / Keogh-SEP Worksheet (20% after L15)',
   },
   {
-    adjustmentEn: 'Self-Employed Health Insurance (Form 7206 — Trio Step 3)',
+    adjustmentEn: 'Self-Employed Health Insurance Deduction',
     adjustmentBn: 'স্ব-কর্মসংস্থিত স্বাস্থ্য বিমা (Form 7206 — Trio ধাপ ৩)',
     line: 'Line 17',
     commonDocument: 'Form 7206 / Premium Receipts / 1095-A (+ Form 8962 loop) / W-2 Box 1 (S-Corp)',
   },
   {
-    adjustmentEn: 'Early Withdrawal Penalty',
+    adjustmentEn: 'Penalty on Early Withdrawal of Savings',
     adjustmentBn: 'CD ভাঙানোর ব্যাংক জরিমানা',
     line: 'Line 18',
     commonDocument: 'Form 1099-INT (Box 2)',
@@ -989,8 +990,8 @@ export const PART2_DOCUMENT_TABLE: Part2DocMapRow[] = [
     commonDocument: 'Divorce Agreement, Payment Records & Recipient SSN',
   },
   {
-    adjustmentEn: 'Traditional IRA Deduction ($0 for Roth / Backdoor -> 8606)',
-    adjustmentBn: 'Traditional IRA ডিডাকশন (Roth/Backdoor হলে Form 8606)',
+    adjustmentEn: 'IRA Deduction (Traditional IRA; Roth/Backdoor -> 8606)',
+    adjustmentBn: 'IRA ডিডাকশন (Roth/Backdoor হলে Form 8606)',
     line: 'Line 20',
     commonDocument: 'Form 5498 / Form 8606 (Nondeductible & Backdoor Roth) / W-2 Box 13',
   },
@@ -1082,7 +1083,7 @@ export const PART2_PHASEOUT_PROSERIES_MATRIX: Part2PhaseOutProSeriesRow[] = [
   },
   {
     line: 'Line 15',
-    itemEn: 'Self-Employment Tax (50%)',
+    itemEn: 'Deductible Part of Self-Employment Tax',
     itemBn: 'SE ট্যাক্সের ৫০% ডিডাকশন',
     phaseOutSingleEn: 'No Phase-out',
     phaseOutJointEn: 'No Phase-out',
@@ -1092,8 +1093,8 @@ export const PART2_PHASEOUT_PROSERIES_MATRIX: Part2PhaseOutProSeriesRow[] = [
   },
   {
     line: 'Line 16',
-    itemEn: 'Self-Employed Retirement',
-    itemBn: 'SEP / SIMPLE / Solo 401(k)',
+    itemEn: 'Self-Employed SEP, SIMPLE, and Qualified Retirement Plans',
+    itemBn: 'SEP / SIMPLE ও কোয়ালিফাইড প্ল্যান',
     phaseOutSingleEn: 'No Phase-out',
     phaseOutJointEn: 'No Phase-out',
     hardConditionsEn: 'Capped up to $72,000 (SEP / Solo 401k <50; $80k 50+; $83,250 ages 60–63) or $17,000 (SIMPLE) based on net profit minus Line 15.',
@@ -1102,7 +1103,7 @@ export const PART2_PHASEOUT_PROSERIES_MATRIX: Part2PhaseOutProSeriesRow[] = [
   },
   {
     line: 'Line 17',
-    itemEn: 'Self-Employed Health Ins.',
+    itemEn: 'Self-Employed Health Insurance Deduction',
     itemBn: 'স্ব-কর্মসংস্থিত স্বাস্থ্য বিমা',
     phaseOutSingleEn: 'No Phase-out',
     phaseOutJointEn: 'No Phase-out',
@@ -1112,7 +1113,7 @@ export const PART2_PHASEOUT_PROSERIES_MATRIX: Part2PhaseOutProSeriesRow[] = [
   },
   {
     line: 'Line 18',
-    itemEn: 'Early CD Withdrawal Penalty',
+    itemEn: 'Penalty on Early Withdrawal of Savings',
     itemBn: 'সময়ের আগে CD ভাঙানোর জরিমানা',
     phaseOutSingleEn: 'No Phase-out',
     phaseOutJointEn: 'No Phase-out',
@@ -1122,7 +1123,7 @@ export const PART2_PHASEOUT_PROSERIES_MATRIX: Part2PhaseOutProSeriesRow[] = [
   },
   {
     line: 'Line 19a–c',
-    itemEn: 'Alimony Paid (Pre-2019)',
+    itemEn: 'Alimony Paid',
     itemBn: 'প্রদানকৃত অ্যালিমনি (Pre-2019)',
     phaseOutSingleEn: 'No Phase-out',
     phaseOutJointEn: 'No Phase-out',
@@ -1132,8 +1133,8 @@ export const PART2_PHASEOUT_PROSERIES_MATRIX: Part2PhaseOutProSeriesRow[] = [
   },
   {
     line: 'Line 20',
-    itemEn: 'Traditional IRA Deduction (+ Roth Check)',
-    itemBn: 'Traditional IRA (Case A/B/C) ও Roth',
+    itemEn: 'IRA Deduction',
+    itemBn: 'IRA ডিডাকশন (Case A/B/C ও Roth)',
     phaseOutSingleEn: '$81,000 – $91,000 (Case A if covered at work)',
     phaseOutJointEn: '$129,000 – $149,000 (Case A) | $242,000 – $252,000 (Case B spouse only) | None (Case C)',
     hardConditionsEn: 'Cap $7,500 ($8,600 age 50+). Case C (neither covered): No phase-out! Roth IRA = $0 on Line 20 (direct $153k–$168k Single / $242k–$252k MFJ; Backdoor -> Form 8606).',
